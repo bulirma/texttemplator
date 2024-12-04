@@ -1,0 +1,18 @@
+#include "texttemplator/Util.h"
+
+
+bool substr_eq(const std::string& substr, const std::string& text, std::size_t begin, std::size_t end) {
+    std::size_t text_length = text.size();
+    // check for text boundaries
+    if (begin >= text_length || end > text_length) {
+        throw "indices out of boundaries";
+    }
+
+    if (end - begin != substr.size()) { return false; }
+    std::size_t substr_i = 0;
+    for (std::size_t i = begin; i < end; ++i) {
+        if (text[i] != substr[substr_i]) { return false; }
+        ++substr_i;
+    }
+    return true;
+}
