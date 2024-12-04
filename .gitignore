@@ -1,4 +1,4 @@
 build/
+.cache/
 breakpoints.txt
 compile_commands.json
-*.sh

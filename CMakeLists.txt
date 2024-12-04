@@ -1,4 +1,6 @@
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.29)
+
+set(CMAKE_CXX_STANDARD 20)
 
 project(
     texttemplator
@@ -10,10 +12,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Library settings
 set(LIBRARY_NAME "${PROJECT_NAME}")
 set(LIBRARY_SOURCES
-    src/TextTemplate.cpp
-    src/lexer/TemplateDirectives.cpp
-    src/lexer/Token.cpp
-    src/lexer/Lexer.cpp
     src/Util.cpp
 )
 
