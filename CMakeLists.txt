@@ -15,13 +15,25 @@ set(LIBRARY_SOURCES
     src/Util.cpp
 )
 
+include(FetchContent)
+
+FetchContent_Declare(
+    spdlog
+    GIT_REPOSITORY https://github.com/gabime/spdlog.git
+    GIT_TAG v1.15.1
+)
+
+FetchContent_MakeAvailable(spdlog)
+
 add_library(${LIBRARY_NAME} STATIC ${LIBRARY_SOURCES})
 target_include_directories(${LIBRARY_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(${LIBRARY_NAME} PROPERTIES VERSION ${PROJECT_VERSION})
 
-# Example executable settings
+target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
+
+
 add_executable(example
     example/Main.cpp
 )
 
-target_link_libraries(example PRIVATE ${LIBRARY_NAME})
+target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)

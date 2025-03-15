@@ -1,0 +1,7 @@
+#ifndef _TEXTTEMPLATOR_ASTREE_H_
+#define _TEXTTEMPLATOR_ASTREE_H_
+
+class ASTree {
+};
+
+#endif // !_TEXTTEMPLATOR_ASTREE_H_
