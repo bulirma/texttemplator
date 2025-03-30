@@ -15,37 +15,37 @@ enum class DirectiveType { BLOCK, EXPRESSION, COMMENT };
 
 struct TemplateDirectives {
 private:
-    std::string block_start_;
-    std::string block_end_;
-    std::string expression_start_;
-    std::string expression_end_;
-    std::string comment_start_;
-    std::string comment_end_;
+    std::string m_block_start;
+    std::string m_block_end;
+    std::string m_expression_start;
+    std::string m_expression_end;
+    std::string m_comment_start;
+    std::string m_comment_end;
 public:
     TemplateDirectives();
     void set_block_directive(const std::string& block_start, const std::string& block_end);
     void set_block_directive(std::string&& block_start, std::string&& block_end);
     void set_expression_directive(const std::string& expression_start, const std::string& expression_end);
     void set_expression_directive(std::string&& expression_start, std::string&& expression_end);
-    void set_comment_directive(const std::string& comment_start, const std::string& comment_end);
-    void set_comment_directive(std::string&& comment_start, std::string&& comment_end);
+    void set_comment_directive(const std::string& comment_start, const std::string& commentend);
+    void set_comment_directive(std::string&& comment_start, std::string&& commentend);
     inline std::string block_start() const {
-        return block_start_;
+        return m_block_start;
     }
     inline std::string block_end() const {
-        return block_end_;
+        return m_block_end;
     }
     inline std::string expression_start() const {
-        return expression_start_;
+        return m_expression_start;
     }
     inline std::string expression_end() const {
-        return expression_end_;
+        return m_expression_end;
     }
     inline std::string comment_start() const {
-        return comment_start_;
+        return m_comment_start;
     }
     inline std::string comment_end() const {
-        return comment_end_;
+        return m_comment_end;
     }
 };
 

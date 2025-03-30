@@ -1,0 +1,26 @@
+#ifndef _TEXTTEMPLATOR_LEXER_COMMON_H_
+#define _TEXTTEMPLATOR_LEXER_COMMON_H_
+
+
+#include <cstddef>
+
+
+enum class Environment { TEXT, TMPL_COMMENT, CONTROL, EOS };
+
+struct Position {
+public:
+    std::size_t m_column;
+    std::size_t m_index;
+    std::size_t m_line;
+
+    Position(): m_column(1), m_index(0), m_line(1) {}
+
+    void set(const Position& position) {
+        m_column = position.m_column;
+        m_index = position.m_index;
+        m_line = position.m_line;
+    }
+};
+
+
+#endif // !_TEXTTEMPLATOR_LEXER_COMMON_H_

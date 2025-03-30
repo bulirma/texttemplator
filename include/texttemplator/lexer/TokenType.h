@@ -13,7 +13,13 @@ constexpr char TRUE[]               = "true";
 constexpr char FALSE[]              = "false";
 constexpr char NIL[]                = "nil";
 
-constexpr char NEWLINE_CHAR             = '\n';
+#if defined(_WIN32) || defined(_WIN64)
+constexpr char NEWLINE[]       = "\r\n";
+#else
+constexpr char NEWLINE[]       = "\n";
+#endif
+
+
 constexpr char QUOT_MARK_CHAR           = '"';
 constexpr char BACKSLASH_CHAR           = '\\';
 constexpr char UNDERSCORE_CHAR          = '_';

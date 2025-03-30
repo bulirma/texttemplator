@@ -13,6 +13,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(LIBRARY_NAME "${PROJECT_NAME}")
 set(LIBRARY_SOURCES
     src/Util.cpp
+
+    # Lexer
+    src/lexer/Token.cpp
+    src/lexer/TextReader.cpp
 )
 
 include(FetchContent)
@@ -23,7 +27,14 @@ FetchContent_Declare(
     GIT_TAG v1.15.1
 )
 
+FetchContent_Declare(
+    catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG v3.8.0
+)
+
 FetchContent_MakeAvailable(spdlog)
+FetchContent_MakeAvailable(catch2)
 
 add_library(${LIBRARY_NAME} STATIC ${LIBRARY_SOURCES})
 target_include_directories(${LIBRARY_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -32,8 +43,12 @@ set_target_properties(${LIBRARY_NAME} PROPERTIES VERSION ${PROJECT_VERSION})
 target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 
 
-add_executable(example
-    example/Main.cpp
-)
+add_executable(example example/Main.cpp)
+add_executable(lexerreader_test tests/lexer/TextReader_Test.cpp)
 
-target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
+target_link_libraries(example PRIVATE ${LIBRARY_NAME})
+target_link_libraries(lexerreader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain)
+
+include(CTest)
+include(Catch)
+catch_discover_tests(lexerreader_test)

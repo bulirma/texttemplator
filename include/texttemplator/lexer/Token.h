@@ -68,11 +68,15 @@ constexpr std::array<std::string_view, static_cast<std::size_t>(TokenType::UNDEF
 class Token {
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 protected:
-    TokenType type_;
-    std::size_t line_;
-    std::size_t start_column_;
+    TokenType m_type;
+    std::size_t m_line;
+    std::size_t m_start_column;
 public:
     Token(TokenType type, std::size_t line, std::size_t start_column);
+
+    inline TokenType type() const { return m_type; }
+    inline std::size_t line() const { return m_line; }
+    inline std::size_t start_column() const { return m_start_column; }
 };
 
 class TextContentToken: public Token {
@@ -80,10 +84,12 @@ class TextContentToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    std::string text_;
+    std::string m_text;
 public:
     TextContentToken(TokenType type, std::size_t line, std::size_t start_column, const std::string& text);
     TextContentToken(TokenType type, std::size_t line, std::size_t start_column, std::string&& text);
+
+    inline const std::string& text() const { return m_text; }
 };
 
 class BoolLitToken: public Token {
@@ -91,9 +97,11 @@ class BoolLitToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    bool value_;
+    bool m_value;
 public:
     BoolLitToken(std::size_t line, std::size_t start_column, bool value);
+
+    inline bool value() const { return m_value; }
 };
 
 class IntLitToken: public Token {
@@ -101,9 +109,11 @@ class IntLitToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    std::int64_t value_;
+    std::int64_t m_value;
 public:
     IntLitToken(std::size_t line, std::size_t start_column, std::int64_t value);
+
+    inline std::int64_t value() const { return m_value; }
 };
 
 class FloatLitToken: public Token {
@@ -111,9 +121,11 @@ class FloatLitToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    std::double_t value_;
+    std::double_t m_value;
 public:
     FloatLitToken(std::size_t line, std::size_t start_column, std::double_t value);
+
+    inline std::double_t value() const { return m_value; }
 };
 
 #endif // !_TEXTTEMPLATOR_TOKEN_H_
