@@ -1,36 +1,29 @@
+#include "texttemplator/Alias.h"
 #include "texttemplator/lexer/TextReader.h"
-#include "texttemplator/Util.h"
 #include "texttemplator/lexer/Common.h"
+#include "texttemplator/lexer/Reader.h"
 #include "texttemplator/lexer/Token.h"
 #include "texttemplator/lexer/TokenType.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 
 TextReader::TextReader(Position& position,
-                       std::vector<std::unique_ptr<Token>>* token_list_ptr,
+                       token_list_t* token_list_ptr,
                        const std::string& text,
                        const std::string& comment_block_start,
                        const std::string& control_block_start,
                        const std::string& expression_start):
-    m_position(position), m_token_list_ptr(token_list_ptr), m_text(text), m_comment_start(comment_block_start),
-    m_control_start(control_block_start), m_expression_start(expression_start) {}
+    Reader(position, token_list_ptr, text),
+    m_comment_start(comment_block_start),
+    m_control_start(control_block_start),
+    m_expression_start(expression_start),
+    m_trim_comment_start(comment_block_start + MINUS_CHAR),
+    m_trim_control_start(control_block_start + MINUS_CHAR),
+    m_trim_expression_start(expression_start + MINUS_CHAR) {}
 
-std::size_t TextReader::is_token_at(const std::string& token_text, std::size_t index) {
-    std::size_t supposive_end = index + token_text.size();
-    if (supposive_end > m_text.size()) {
-        return static_cast<std::size_t>(0);
-    }
-    bool eq = substr_eq(token_text, m_text, index, supposive_end);
-    return eq ? supposive_end - index : 0;
-}
 
-void TextReader::consume_token(Position& position, TokenType type, std::size_t length) {
-    m_token_list_ptr->push_back(std::make_unique<Token>(type, position.m_line, position.m_column));
-    position.m_index += length;
-    position.m_column += length;
-}
-
-std::tuple<TokenType, std::size_t> TextReader::search_token(Position& position) {
+std::tuple<TokenType, ts_t> TextReader::search_token(Position& position) {
     TokenType type = TokenType::UNDEFINED;
-    std::size_t token_length;
+    ts_t token_length;
 
     for (; position.m_index < m_text.size(); ++position.m_index) {
         token_length = is_token_at(NEWLINE, position.m_index);
@@ -40,15 +33,33 @@ std::tuple<TokenType, std::size_t> TextReader::search_token(Position& position) 
             position.m_column = 1;
         }
 
+        token_length = is_token_at(m_trim_comment_start, position.m_index);
+        if (token_length > 0) {
+            type = TokenType::TRIM_TMPL_COMMENT_OPEN;
+            break;
+        }
+
         token_length = is_token_at(m_comment_start, position.m_index);
         if (token_length > 0) {
             type = TokenType::TMPL_COMMENT_OPEN;
             break;
         }
 
+        token_length = is_token_at(m_trim_control_start, position.m_index);
+        if (token_length > 0) {
+            type = TokenType::TRIM_BLOCK_OPEN;
+            break;
+        }
+
         token_length = is_token_at(m_control_start, position.m_index);
         if (token_length > 0) {
             type = TokenType::BLOCK_OPEN;
+            break;
+        }
+
+        token_length = is_token_at(m_trim_expression_start, position.m_index);
+        if (token_length > 0) {
+            type = TokenType::TRIM_EXPR_OPEN;
             break;
         }
 
@@ -61,7 +72,7 @@ std::tuple<TokenType, std::size_t> TextReader::search_token(Position& position) 
         ++position.m_column;
     }
 
-    return std::tuple<TokenType, std::size_t>(type, token_length);
+    return std::tuple<TokenType, ts_t>(type, token_length);
 }
 
 Environment TextReader::read() {
@@ -71,7 +82,7 @@ Environment TextReader::read() {
     auto result = search_token(p);
 
     TokenType type = std::get<0>(result);
-    std::size_t token_length = std::get<1>(result);
+    ts_t token_length = std::get<1>(result);
 
     std::string&& text = m_text.substr(m_position.m_index, p.m_index - m_position.m_index);
     m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::TEXT,
@@ -80,19 +91,27 @@ Environment TextReader::read() {
 
     switch (type) {
         case TokenType::TMPL_COMMENT_OPEN:
-            consume_token(p, TokenType::TMPL_COMMENT_OPEN, token_length);
+        case TokenType::TRIM_TMPL_COMMENT_OPEN:
             environment = Environment::TMPL_COMMENT;
             break;
         case TokenType::BLOCK_OPEN:
-            consume_token(p, TokenType::BLOCK_OPEN, token_length);
-            environment = Environment::CONTROL;
-            break;
+        case TokenType::TRIM_BLOCK_OPEN:
         case TokenType::EXPR_OPEN:
-            consume_token(p, TokenType::EXPR_OPEN, token_length);
+        case TokenType::TRIM_EXPR_OPEN:
             environment = Environment::CONTROL;
             break;
         default:
             environment = Environment::EOS;
+            break;
+    }
+
+    if (type == TokenType::TMPL_COMMENT_OPEN) {
+        // ignore non trimming comment
+        // manually update position
+        p.m_index += token_length;
+        p.m_column += token_length;
+    } else if (type != TokenType::UNDEFINED) {
+        consume_token(p, type, token_length);
     }
 
     m_position.set(p);

@@ -6,23 +6,28 @@
 #include <vector>
 
 #include "texttemplator/lexer/Common.h"
+#include "texttemplator/lexer/Reader.h"
 #include "texttemplator/lexer/Token.h"
 
 
-class TemplateCommentReader {
+class TemplateCommentReader: Reader {
+    using Reader::Reader;
+    using Reader::is_token_at;
+    using Reader::consume_token;
+
 private:
-    Position& m_position;
-    std::vector<std::unique_ptr<Token>>* m_token_list_ptr;
-    const std::string& m_text;
     const std::string m_comment_end;
+    const std::string m_trim_comment_end;
+
+    std::tuple<TokenType, ts_t> search_token(Position& position) override;
 
 public:
     TemplateCommentReader(Position& position,
-                          std::vector<std::unique_ptr<Token>>* token_list_ptr,
+                          token_list_t* token_list_ptr,
                           const std::string& text,
                           const std::string& comment_block_end);
 
-    Environment read();
+    Environment read() override;
 };
 
 

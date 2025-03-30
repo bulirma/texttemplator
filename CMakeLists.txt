@@ -14,9 +14,18 @@ set(LIBRARY_NAME "${PROJECT_NAME}")
 set(LIBRARY_SOURCES
     src/Util.cpp
 
+    # TextTemplate
+
     # Lexer
+    src/lexer/Lexer.cpp
+    src/lexer/TemplateDirectives.cpp
     src/lexer/Token.cpp
+    src/lexer/ControlReader.cpp
     src/lexer/TextReader.cpp
+    src/lexer/TemplateCommentReader.cpp
+    src/lexer/CharConsumer.cpp
+    src/lexer/NumberConsumer.cpp
+    src/lexer/WordConsumer.cpp
 )
 
 include(FetchContent)
@@ -43,10 +52,10 @@ set_target_properties(${LIBRARY_NAME} PROPERTIES VERSION ${PROJECT_VERSION})
 target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 
 
-add_executable(example example/Main.cpp)
+#add_executable(example example/Main.cpp)
 add_executable(lexerreader_test tests/lexer/TextReader_Test.cpp)
 
-target_link_libraries(example PRIVATE ${LIBRARY_NAME})
+#target_link_libraries(example PRIVATE ${LIBRARY_NAME})
 target_link_libraries(lexerreader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain)
 
 include(CTest)

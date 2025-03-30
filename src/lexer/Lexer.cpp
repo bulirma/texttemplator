@@ -6,6 +6,7 @@
 #include <memory>
 #include <utility>
 
+#include "texttemplator/Alias.h"
 #include "texttemplator/lexer/Lexer.h"
 #include "texttemplator/lexer/TextReader.h"
 #include "texttemplator/lexer/Token.h"
@@ -16,7 +17,7 @@
 
 //TokenizationResult::TokenizationResult(): m_success(true) {}
 //
-//TokenizationResult::TokenizationResult(std::size_t line, std::size_t column):
+//TokenizationResult::TokenizationResult(ts_t line, ts_t column):
 //    m_line(line), m_column(column), m_success(false) {}
 
 Lexer::Lexer(const TemplateDirectives& template_directives, bool log):
@@ -37,8 +38,7 @@ void Lexer::tokenize(const std::string& text_template_text) {
     while (environment != Environment::EOS) {
         switch (environment) {
             case Environment::TEXT:
-                environment = text_reader.read();
-            default:
+                text_reader.read();
                 break;
         }
     }
@@ -57,15 +57,15 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    m_current_line = 1;
 //    m_current_column = 1;
 //
-//    std::size_t text_length = text_template_text.size();
+//    ts_t text_length = text_template_text.size();
 //
-//    std::size_t end = 0;
+//    ts_t end = 0;
 //
 //    m_environment = Environment::TEXT;
 //
 //    bool control_block_success = true;
 //
-//    for (std::size_t index = 0; index < text_length;) {
+//    for (ts_t index = 0; index < text_length;) {
 //        switch (m_environment) {
 //            case Environment::TEXT:
 //                m_consume_text_block(text_template_text, index, end);
@@ -90,10 +90,10 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return result;
 //}
 //
-//void Lexer::m_consume_white_space(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//void Lexer::m_consume_white_space(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
-//    std::size_t index = begin;
+//    ts_t index = begin;
 //
 //    for (; index < text_length; ++index) {
 //        char character = text[index];
@@ -110,15 +110,15 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    }
 //}
 //
-//void Lexer::m_consume_comment_line(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//void Lexer::m_consume_comment_line(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
 //    if (text[begin] != MINUS_CHAR || text[begin + 1] != MINUS_CHAR) {
 //        end = begin;
 //        return;
 //    }
 //
-//    std::size_t index = begin + 2;
+//    ts_t index = begin + 2;
 //    m_current_column += 2;
 //
 //    for (; index < text_length; ++index) {
@@ -131,8 +131,8 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    end = index;
 //}
 //
-//TokenType Lexer::m_consume_special_operator(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//TokenType Lexer::m_consume_special_operator(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
 //    TokenType type = TokenType::UNDEFINED;
 //
@@ -246,8 +246,8 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return type;
 //}
 //
-//TokenType Lexer::m_consume_number(const std::string& text, std::size_t begin, std::size_t& end, number_result& result) {
-//    std::size_t text_length = text.size();
+//TokenType Lexer::m_consume_number(const std::string& text, ts_t begin, ts_t& end, number_result& result) {
+//    ts_t text_length = text.size();
 //
 //    bool is_int = true;
 //    bool is_negative = false;
@@ -259,7 +259,7 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //        is_negative = true;
 //    }
 //
-//    for (std::size_t i = begin; i < text_length; ++i) {
+//    for (ts_t i = begin; i < text_length; ++i) {
 //        char digit = text[i];
 //        if (digit == UNDERSCORE_CHAR) { continue; }
 //        if (!std::isdigit(digit)) { 
@@ -300,7 +300,7 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //
 //    int order = 1;
 //
-//    for (std::size_t i = end + 1; i < text_length; ++i) {
+//    for (ts_t i = end + 1; i < text_length; ++i) {
 //        char digit = text[i];
 //        if (digit == UNDERSCORE_CHAR) { 
 //            ++m_current_column;
@@ -329,9 +329,9 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return TokenType::FLOAT_LIT;
 //}
 //
-//TokenType Lexer::m_consume_string(const std::string& text, std::size_t begin, std::size_t& end,
+//TokenType Lexer::m_consume_string(const std::string& text, ts_t begin, ts_t& end,
 //                                     std::string& result) {
-//    std::size_t text_length = text.size();
+//    ts_t text_length = text.size();
 //
 //    if (!result.empty()) {
 //        result.clear();
@@ -343,10 +343,10 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    }
 //
 //    // line initial white space start column
-//    std::size_t liws_end_column = m_current_column;
+//    ts_t liws_end_column = m_current_column;
 //    bool liws = false;
 //
-//    std::size_t index = begin + 1;
+//    ts_t index = begin + 1;
 //
 //    for (; index < text_length; ++index) {
 //        char character = text[index];
@@ -383,14 +383,14 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //}
 //
 //TokenType Lexer::m_consume_identifier(const std::string& text,
-//                                         std::size_t begin, std::size_t& end, std::string& name) {
-//    std::size_t text_length = text.size();
+//                                         ts_t begin, ts_t& end, std::string& name) {
+//    ts_t text_length = text.size();
 //
 //    if (!name.empty()) {
 //        name.clear();
 //    }
 //
-//    for (std::size_t i = begin; i < text_length; ++i) {
+//    for (ts_t i = begin; i < text_length; ++i) {
 //        char character = text[i];
 //        
 //        if (!(std::isalpha(character) || std::isdigit(character) || character == UNDERSCORE_CHAR)) {
@@ -414,10 +414,10 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return TokenType::IDENTIFIER;
 //}
 //
-//TokenType Lexer::m_consume_keyword(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//TokenType Lexer::m_consume_keyword(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
-//    std::size_t index = begin;
+//    ts_t index = begin;
 //
 //    for (; index < text_length; ++index) {
 //        if (std::isspace(text[index])) {
@@ -472,9 +472,9 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return TokenType::UNDEFINED;
 //}
 //
-//TokenType Lexer::m_consume_control_block_end(const std::string& text, std::size_t begin, std::size_t& end) {
+//TokenType Lexer::m_consume_control_block_end(const std::string& text, ts_t begin, ts_t& end) {
 //    auto is_token = [&text, begin, &end, this](const std::string& token_text) {
-//        std::size_t supposive_end = begin + token_text.size();
+//        ts_t supposive_end = begin + token_text.size();
 //        if (supposive_end > text.size()) {
 //            return false;
 //        }
@@ -504,12 +504,12 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return TokenType::UNDEFINED;
 //}
 //
-//bool Lexer::m_consume_control_block(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//bool Lexer::m_consume_control_block(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
 //    TokenType type = TokenType::UNDEFINED;
-//    std::size_t line = m_current_line;
-//    std::size_t column = m_current_column;
+//    ts_t line = m_current_line;
+//    ts_t column = m_current_column;
 //
 //    auto update_pos = [&line, &column, this]() {
 //        line = m_current_line;
@@ -519,7 +519,7 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    number_result number;
 //    std::string str;
 //
-//    std::size_t index = begin;
+//    ts_t index = begin;
 //
 //    m_consume_white_space(text, index, end);
 //    update_pos();
@@ -616,11 +616,11 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    return true;
 //}
 //
-//void Lexer::m_consume_tmpl_comment_block(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//void Lexer::m_consume_tmpl_comment_block(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
-//    auto is_token_at = [&text, &end, this](const std::string& token_text, std::size_t index) {
-//        std::size_t supposive_end = index + token_text.size();
+//    auto is_token_at = [&text, &end, this](const std::string& token_text, ts_t index) {
+//        ts_t supposive_end = index + token_text.size();
 //        if (supposive_end > text.size()) {
 //            return false;
 //        }
@@ -632,10 +632,10 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //        return eq;
 //    };
 //
-//    std::size_t line = m_current_line;
-//    std::size_t column = m_current_column;
+//    ts_t line = m_current_line;
+//    ts_t column = m_current_column;
 //
-//    std::size_t index = begin;
+//    ts_t index = begin;
 //
 //    for (; index < text_length; ++index) {
 //        line = m_current_line;
@@ -659,11 +659,11 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //    m_environment = Environment::TEXT;
 //}
 //
-//void Lexer::m_consume_text_block(const std::string& text, std::size_t begin, std::size_t& end) {
-//    std::size_t text_length = text.size();
+//void Lexer::m_consume_text_block(const std::string& text, ts_t begin, ts_t& end) {
+//    ts_t text_length = text.size();
 //
-//    auto is_token_at = [&text, &end, this](const std::string& token_text, std::size_t index) {
-//        std::size_t supposive_end = index + token_text.size();
+//    auto is_token_at = [&text, &end, this](const std::string& token_text, ts_t index) {
+//        ts_t supposive_end = index + token_text.size();
 //        if (supposive_end > text.size()) {
 //            return false;
 //        }
@@ -675,12 +675,12 @@ void Lexer::tokenize(const std::string& text_template_text) {
 //        return eq;
 //    };
 //
-//    std::size_t text_line = m_current_line;
-//    std::size_t text_column = m_current_column;
-//    std::size_t line = m_current_line;
-//    std::size_t column = m_current_column;
+//    ts_t text_line = m_current_line;
+//    ts_t text_column = m_current_column;
+//    ts_t line = m_current_line;
+//    ts_t column = m_current_column;
 //
-//    std::size_t index = begin;
+//    ts_t index = begin;
 //
 //    TokenType type = TokenType::UNDEFINED;
 //

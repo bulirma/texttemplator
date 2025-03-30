@@ -1,0 +1,22 @@
+#ifndef _TEXTTEMPLAT0R_ALIAS_H_
+#define _TEXTTEMPLAT0R_ALIAS_H_
+
+
+#include <cmath>
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <vector>
+
+
+class Token;
+
+using ts_t = std::size_t;
+using i64_t = std::int64_t;
+using dbl_t = std::double_t;
+using str_t = std::string;
+
+using token_list_t = std::vector<std::unique_ptr<Token>>;
+
+
+#endif // _TEXTTEMPLATER_ALIAS_H_
