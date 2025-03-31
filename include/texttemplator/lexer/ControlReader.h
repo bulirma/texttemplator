@@ -1,5 +1,5 @@
-#ifndef _TEXTTEMPLATOR_TEXT_READER_H_
-#define _TEXTTEMPLATOR_TEXT_READER_H_
+#ifndef _TEXTTEMPLATOR_CONTROL_READER_H_
+#define _TEXTTEMPLATOR_CONTROL_READER_H_
 
 
 #include "texttemplator/lexer/CharConsumer.h"
@@ -19,14 +19,17 @@ private:
     const std::string m_expression_end;
     const std::string m_trim_control_end;
     const std::string m_trim_expression_end;
-    const WordConsumer m_word_consumer;
-    const CharConsumer m_char_consumer;
-    const NumberConsumer m_number_consumer;
+    WordConsumer m_word_consumer;
+    CharConsumer m_char_consumer;
+    NumberConsumer m_number_consumer;
 
     bool consume_end(Position& position);
     void consume_white_space(Position& position);
     void consume_line(Position& position);
     bool consume_string(Position& position);
+    bool consume_identifier(Position& position);
+
+    std::tuple<TokenType, ts_t> search_token([[maybe_unused]] Position& position) override;
 
 public:
     ControlReader(Position& position,
@@ -39,4 +42,4 @@ public:
 };
 
 
-#endif // !_TEXTTEMPLATOR_TEXT_READER_H_
+#endif // !_TEXTTEMPLATOR_CONTROL_READER_H_

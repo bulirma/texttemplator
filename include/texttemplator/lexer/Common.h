@@ -2,10 +2,11 @@
 #define _TEXTTEMPLATOR_LEXER_COMMON_H_
 
 
+#include "texttemplator/Alias.h"
 #include <cstddef>
 
 
-enum class Environment { TEXT, TMPL_COMMENT, CONTROL, EOS };
+enum class Environment { TEXT, TMPL_COMMENT, CONTROL, EOS, ERROR };
 
 struct Position {
 public:
@@ -19,6 +20,17 @@ public:
         m_column = position.m_column;
         m_index = position.m_index;
         m_line = position.m_line;
+    }
+
+    void inc_col(ts_t length = 1) {
+        m_index += length;
+        m_column += length;
+    }
+
+    void inc_line() {
+        ++m_index;
+        ++m_line;
+        m_column = 1;
     }
 };
 

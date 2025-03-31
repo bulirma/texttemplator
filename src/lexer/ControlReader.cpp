@@ -1,4 +1,7 @@
 #include "texttemplator/lexer/ControlReader.h"
+
+#include <stdexcept>
+
 #include "texttemplator/lexer/Common.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
@@ -16,6 +19,10 @@ ControlReader::ControlReader(Position& position,
     m_word_consumer(token_list_ptr, text),
     m_char_consumer(token_list_ptr, text),
     m_number_consumer(token_list_ptr, text) {}
+
+std::tuple<TokenType, ts_t> ControlReader::search_token([[maybe_unused]] Position& position) {
+    throw std::logic_error("Not implemented (shouldn't be used for class ControlReader)");
+}
 
 bool ControlReader::consume_end(Position& position) {
     TokenType type = TokenType::UNDEFINED;
@@ -41,8 +48,7 @@ bool ControlReader::consume_end(Position& position) {
             std::make_unique<Token>(type, m_position.m_line, m_position.m_column));
     }
 
-    m_position.m_index += token_length;
-    m_position.m_column += token_length;
+    m_position.inc_col(token_length);
 
     return found_end;
 }
@@ -53,7 +59,9 @@ void ControlReader::consume_white_space(Position& position) {
         if (!std::isspace(character)) {
             break;
         }
-        if (is_token_at(NEWLINE, position.m_index)) {
+        ts_t l = is_token_at(NEWLINE, position.m_index);
+        if (l > 0) {
+            position.m_index += l - 1;
             ++position.m_line;
             position.m_column = 1;
         } else {
@@ -64,7 +72,9 @@ void ControlReader::consume_white_space(Position& position) {
 
 void ControlReader::consume_line(Position& position) {
     for (; position.m_index < m_text.size(); ++position.m_index) {
-        if (is_token_at(NEWLINE, position.m_index)) {
+        ts_t l = is_token_at(NEWLINE, position.m_index);
+        if (l > 0) {
+            position.m_index += l;
             ++position.m_line;
             position.m_column = 1;
             break;
@@ -74,8 +84,62 @@ void ControlReader::consume_line(Position& position) {
 }
 
 bool ControlReader::consume_string(Position& position) {
-    // TODO
-    return false;
+    Position p = position;
+
+    if (m_text[position.m_index] != SINGLE_QUOT_MARK_CHAR) {
+        return false;
+    }
+    p.inc_col();
+
+    for (; p.m_index < m_text.size(); ++p.m_index) {
+        ts_t l = is_token_at(NEWLINE, p.m_index);
+        if (l > 0) {
+            p.m_index += l;
+            ++p.m_line;
+            p.m_column = 1;
+        }
+        if (m_text[p.m_index] == SINGLE_QUOT_MARK_CHAR && m_text[p.m_index - 1] != BACKSLASH_CHAR) {
+            break;
+        }
+        ++position.m_column;
+    }
+
+    ts_t length = p.m_index - position.m_index + 1;
+    std::string text = m_text.substr(position.m_index + 1, length);
+
+    m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::STRING_LIT,
+                                                                   m_position.m_line,
+                                                                   m_position.m_column, text));
+
+    position.set(p);
+
+    return true;
+}
+
+bool ControlReader::consume_identifier(Position& position) {
+    Position p = position;
+
+    for (; p.m_index < m_text.size(); ++p.m_index) {
+        if (!(isalnum(m_text[p.m_index]) || m_text[p.m_index] == UNDERSCORE_CHAR)) {
+            break;
+        }
+    }
+
+    if (p.m_index == position.m_index) {
+        return false;
+    }
+
+    ts_t length = p.m_index - position.m_index;
+    p.m_column += length;
+    std::string text = m_text.substr(position.m_index + 1, length);
+
+    m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::IDENTIFIER,
+                                                                   m_position.m_line,
+                                                                   m_position.m_column, text));
+
+    position.set(p);
+
+    return true;
 }
 
 Environment ControlReader::read() {
@@ -84,9 +148,32 @@ Environment ControlReader::read() {
             return Environment::TEXT;
         }
         consume_white_space(m_position);
-        //m_word_consumer
 
-        // TODO
+        TokenType type = m_word_consumer.consume(m_position);
+        if (type == TokenType::COMMENT_LINE) {
+            consume_line(m_position);
+        }
+        if (type != TokenType::UNDEFINED) {
+            continue;
+        }
+
+        if (m_char_consumer.consume(m_position) != TokenType::UNDEFINED) {
+            continue;
+        }
+
+        if (m_number_consumer.consume(m_position) != TokenType::UNDEFINED) {
+            continue;
+        }
+
+        if (consume_string(m_position)) {
+            continue;
+        }
+
+        if (consume_identifier(m_position)) {
+            continue;
+        }
+
+        return Environment::ERROR;
     }
 
     return Environment::EOS;

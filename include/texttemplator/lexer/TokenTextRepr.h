@@ -35,7 +35,7 @@ constexpr char INT_DIV_OP[]             = "//";
 constexpr char COMMENT[]                = "--";
 
 
-constexpr char QUOT_MARK_CHAR           = '"';
+constexpr char SINGLE_QUOT_MARK_CHAR    = '\'';
 constexpr char BACKSLASH_CHAR           = '\\';
 constexpr char UNDERSCORE_CHAR          = '_';
 constexpr char DOT_CHAR                 = '.';
@@ -58,6 +58,8 @@ constexpr char BRACKET_OPEN_CHAR        = '[';
 constexpr char BRACKET_CLOSE_CHAR       = ']';
 constexpr char BRACE_OPEN_CHAR          = '{';
 constexpr char BRACE_CLOSE_CHAR         = '}';
+
+//constexpr std::size_t NEWLINE_LENGTH    = sizeof(NEWLINE) / sizeof(char);
 
 
 constexpr std::array<std::string_view, static_cast<std::size_t>(TokenType::UNDEFINED) + 1> TokenTypeRepr = {
