@@ -1,0 +1,6 @@
+#ifndef _TEXTTEMPLATOR_BOOL_NODE_H_
+#define _TEXTTEMPLATOR_BOOL_NODE_h_
+
+
+
+#endif // !_TEXTTEMPLATOR_BOOL_NODE_h_

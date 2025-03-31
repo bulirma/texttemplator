@@ -1,5 +1,5 @@
-#ifndef _TEXTTEMPLAT0R_TOKENIZER_H_
-#define _TEXTTEMPLAT0R_TOKENIZER_H_
+#ifndef _TEXTTEMPLATOR_TOKENIZER_H_
+#define _TEXTTEMPLATOR_TOKENIZER_H_
 
 #include <cmath>
 #include <cstddef>
@@ -77,4 +77,4 @@ public:
 //    TokenizationResult tokenize(const std::string& text_template_text);
 //};
 
-#endif // _TEXTTEMPLATER_TOKENIZER_H_
+#endif // _TEXTTEMPLATOR_TOKENIZER_H_

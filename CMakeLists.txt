@@ -15,6 +15,7 @@ set(LIBRARY_SOURCES
     src/Util.cpp
 
     # TextTemplate
+    src/Context.cpp
 
     # Lexer
     src/lexer/Lexer.cpp
@@ -26,6 +27,9 @@ set(LIBRARY_SOURCES
     src/lexer/CharConsumer.cpp
     src/lexer/NumberConsumer.cpp
     src/lexer/WordConsumer.cpp
+
+    # AST
+    src/ast/node/ForNode.cpp
 )
 
 include(FetchContent)
