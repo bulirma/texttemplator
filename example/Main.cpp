@@ -21,8 +21,12 @@ int main() {
     //std::cout << position.m_index << " " << position.m_line << " " << position.m_column << std::endl;
     
 
-    Context ctx;
-    ctx.set_var<i64_t>("a", 7);
+    //Context ctx;
+    //ctx.set_var<i64_t>("a", 7);
+    
+    std::string s = "s";
+    std::string t = "s";
+    s.append(t);
 
     return 0;
 }

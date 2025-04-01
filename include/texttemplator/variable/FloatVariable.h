@@ -1,0 +1,35 @@
+#ifndef _TEXTTEMPLATOR_FLOAT_VARIABLE_H_
+#define _TEXTTEMPLATOR_FLOAT_VARIABLE_H_
+
+
+#include <string>
+
+#include "texttemplator/Alias.h"
+#include "texttemplator/variable/Variable.h"
+
+
+class FloatVariable: public Variable {
+    using Variable::Variable;
+private:
+    dbl_t m_value;
+
+public:
+    FloatVariable(const std::string& name, dbl_t value): Variable(name), m_value(value) {}
+
+    using Variable::name;
+
+    inline void value(dbl_t value) {
+        m_value = value;
+    }
+
+    inline dbl_t value() {
+        return m_value;
+    }
+
+    VarType type() const override {
+        return VarType::FLOAT;
+    }
+};
+
+
+#endif // !_TEXTTEMPLATOR_FLOAT_VARIABLE_H_

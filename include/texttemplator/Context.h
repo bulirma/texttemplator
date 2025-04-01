@@ -3,6 +3,7 @@
 
 
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -10,9 +11,12 @@
 #include <vector>
 
 #include "texttemplator/Alias.h"
-#include "texttemplator/Type.h"
-#include "texttemplator/ast/PrimitiveVariable.h"
-#include "texttemplator/ast/ComplexVariable.h"
+#include "texttemplator/variable/AssocArrVariable.h"
+#include "texttemplator/variable/BoolVariable.h"
+#include "texttemplator/variable/FloatVariable.h"
+#include "texttemplator/variable/IntVariable.h"
+#include "texttemplator/variable/StrVariable.h"
+#include "texttemplator/variable/Variable.h"
 
 
 class Context {
@@ -22,24 +26,55 @@ private:
 
 public:
     Context(): m_memory("memory"), m_strs() {}
-    
-    template<ctx_var_typename T>
-    void set_var(const std::string& name, T value) {
-        Variable<T> var(name, value);
-        //m_memory.emplace(std::make_pair(var.name(), std::move(var)));
+
+    std::optional<bool> get_bool(std::string name) {
+        Variable* var = m_memory.get_var(name);
+        if (var->type() == VarType::BOOL) {
+            return dynamic_cast<BoolVariable*>(var)->value();
+        }
+        return std::nullopt;
     }
 
-    template<ctx_var_typename T>
-    std::optional<T> get_var(std::string name) {
-        //auto it = m_memory.find(name);
-        //if (it == m_memory.end()) {
-        //    return std::nullopt;
-        //}
-        //if (typeid(it->second) != typeid(T)) {
-        //    // TODO: exception
-        //    throw "exception";
-        //}
-        //return it->second;
+    void set_bool(const std::string& name, bool value) {
+        m_memory.set_var(name, std::make_unique<BoolVariable>(name, value));
+    }
+
+    std::optional<i64_t> get_int(std::string name) {
+        Variable* var = m_memory.get_var(name);
+        if (var->type() == VarType::INT) {
+            return dynamic_cast<IntVariable*>(var)->value();
+        }
+        return std::nullopt;
+    }
+
+    void set_int(const std::string& name, i64_t value) {
+        m_memory.set_var(name, std::make_unique<IntVariable>(name, value));
+    }
+
+    std::optional<dbl_t> get_float(std::string name) {
+        Variable* var = m_memory.get_var(name);
+        if (var->type() == VarType::FLOAT) {
+            return dynamic_cast<FloatVariable*>(var)->value();
+        }
+        return std::nullopt;
+    }
+
+    void set_float(const std::string& name, dbl_t value) {
+        m_memory.set_var(name, std::make_unique<FloatVariable>(name, value));
+    }
+
+    std::optional<std::string> get_str(std::string name) {
+        Variable* var = m_memory.get_var(name);
+        if (var->type() == VarType::FLOAT) {
+            std::string value = dynamic_cast<StrVariable*>(var)->value();
+            return value;
+        }
+        return std::nullopt;
+    }
+
+    void set_str(const std::string& name, const std::string& value) {
+        m_strs.push_back(value);
+        m_memory.set_var(name, std::make_unique<StrVariable>(name, m_strs.size() - 1, m_strs));
     }
 };
 

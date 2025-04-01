@@ -1,0 +1,9 @@
+#ifndef _TEXTTEMPLATOR_INT_EXPR_NODE_H_
+#define _TEXTTEMPLATOR_INT_EXPR_NODE_H_
+
+
+class IntExprNode {
+};
+
+
+#endif // !_TEXTTEMPLATOR_INT_EXPR_NODE_H_

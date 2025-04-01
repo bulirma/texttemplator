@@ -15,8 +15,6 @@ set(LIBRARY_SOURCES
     src/Util.cpp
     src/Alias.cpp
     src/Context.cpp
-    src/Type.cpp
-    src/VarType.cpp
 
     # TextTemplate
     #src/Context.cpp

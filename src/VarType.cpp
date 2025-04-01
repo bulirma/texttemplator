@@ -1,1 +1,0 @@
-#include "texttemplator/VarType.h"
