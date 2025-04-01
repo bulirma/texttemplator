@@ -77,6 +77,7 @@ constexpr std::array<std::string_view, static_cast<std::size_t>(TokenType::UNDEF
     "TRIM_TMPL_COMMENT_OPEN",
     "TRIM_TMPL_COMMENT_CLOSE",
     "IDENTIFIER",
+    "NEWLINE",
     "ASSIGNMENT_OP",
     "SUM_OP",
     "MULT_OP",

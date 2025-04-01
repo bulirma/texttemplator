@@ -1,4 +1,6 @@
 #include "texttemplator/Util.h"
+#include <sstream>
+#include <string>
 
 
 bool substr_eq(const std::string& substr, const std::string& text, std::size_t begin, std::size_t end) {
@@ -15,4 +17,16 @@ bool substr_eq(const std::string& substr, const std::string& text, std::size_t b
         ++substr_i;
     }
     return true;
+}
+
+std::vector<std::string> split(const std::string& text, char delim) {
+    std::vector<std::string> tokens;
+    std::stringstream stream(text);
+    std::string token;
+
+    while (std::getline(stream, token, delim)) {
+        tokens.push_back(token);
+    }
+
+    return tokens;
 }

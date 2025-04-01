@@ -14,6 +14,7 @@ enum class TokenType {
     TRIM_TMPL_COMMENT_OPEN, TRIM_TMPL_COMMENT_CLOSE,
 
     IDENTIFIER,
+    NEWLINE,
 
     ASSIGNMENT_OP,
 

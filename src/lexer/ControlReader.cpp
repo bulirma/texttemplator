@@ -61,6 +61,9 @@ void ControlReader::consume_white_space(Position& position) {
         }
         ts_t l = is_token_at(NEWLINE, position.m_index);
         if (l > 0) {
+            m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::NEWLINE,
+                                                                           position.m_line,
+                                                                           position.m_column));
             position.m_index += l - 1;
             ++position.m_line;
             position.m_column = 1;
@@ -74,6 +77,9 @@ void ControlReader::consume_line(Position& position) {
     for (; position.m_index < m_text.size(); ++position.m_index) {
         ts_t l = is_token_at(NEWLINE, position.m_index);
         if (l > 0) {
+            m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::NEWLINE,
+                                                                           position.m_line,
+                                                                           position.m_column));
             position.m_index += l;
             ++position.m_line;
             position.m_column = 1;

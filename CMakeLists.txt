@@ -13,9 +13,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(LIBRARY_NAME "${PROJECT_NAME}")
 set(LIBRARY_SOURCES
     src/Util.cpp
+    src/Alias.cpp
+    src/Context.cpp
+    src/Type.cpp
+    src/VarType.cpp
 
     # TextTemplate
-    src/Context.cpp
+    #src/Context.cpp
 
     # Lexer
     src/lexer/Lexer.cpp
@@ -56,10 +60,10 @@ set_target_properties(${LIBRARY_NAME} PROPERTIES VERSION ${PROJECT_VERSION})
 target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 
 
-#add_executable(example example/Main.cpp)
+add_executable(example example/Main.cpp)
 add_executable(lexerreader_test tests/lexer/TextReader_Test.cpp)
 
-#target_link_libraries(example PRIVATE ${LIBRARY_NAME})
+target_link_libraries(example PRIVATE ${LIBRARY_NAME})
 target_link_libraries(lexerreader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain)
 
 include(CTest)
