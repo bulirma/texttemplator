@@ -32,6 +32,9 @@ set(LIBRARY_SOURCES
 
     # AST
     src/ast/node/ForNode.cpp
+    src/ast/node/SumNode.cpp
+    src/ast/node/IndexNode.cpp
+    src/ast/node/RangeNode.cpp
 )
 
 include(FetchContent)

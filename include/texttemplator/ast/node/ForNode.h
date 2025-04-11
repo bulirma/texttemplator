@@ -2,7 +2,17 @@
 #define _TEXTTEMPLATOR_FOR_NODE_H_
 
 
-class ForNode {
+#include <memory>
+
+#include "texttemplator/ast/node/ContainerNode.h"
+#include "texttemplator/ast/node/ExprNode.h"
+
+
+class ForNode: ContainerNode {
+private:
+    std::unique_ptr<ExprNode> m_init;
+    std::unique_ptr<ExprNode> m_condition;
+    std::unique_ptr<ExprNode> m_step;
 
 };
 

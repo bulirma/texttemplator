@@ -30,12 +30,12 @@ class TextContentToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    std::string m_text;
+    str_t m_text;
 public:
     TextContentToken(TokenType type, ts_t line, ts_t start_column, const std::string& text);
     TextContentToken(TokenType type, ts_t line, ts_t start_column, std::string&& text);
 
-    inline const std::string& text() const { return m_text; }
+    inline const str_t& text() const { return m_text; }
 };
 
 class BoolLitToken: public Token {
@@ -55,11 +55,11 @@ class IntLitToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    std::int64_t m_value;
+    i64_t m_value;
 public:
-    IntLitToken(ts_t line, ts_t start_column, std::int64_t value);
+    IntLitToken(ts_t line, ts_t start_column, i64_t value);
 
-    inline std::int64_t value() const { return m_value; }
+    inline i64_t value() const { return m_value; }
 };
 
 class FloatLitToken: public Token {
@@ -67,11 +67,11 @@ class FloatLitToken: public Token {
 
     friend std::ostream& operator<<(std::ostream& stream, const Token& token);
 private:
-    std::double_t m_value;
+    dbl_t m_value;
 public:
-    FloatLitToken(ts_t line, ts_t start_column, std::double_t value);
+    FloatLitToken(ts_t line, ts_t start_column, dbl_t value);
 
-    inline std::double_t value() const { return m_value; }
+    inline dbl_t value() const { return m_value; }
 };
 
 #endif // !_TEXTTEMPLATOR_TOKEN_H_

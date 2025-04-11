@@ -22,5 +22,7 @@ using str_ptr = ts_t;
 using token_list_t = std::vector<std::unique_ptr<Token>>;
 using node_list_t = std::vector<std::unique_ptr<Node>>;
 
+using const_token_list_it_t = token_list_t::const_iterator;
+
 
 #endif // _TEXTTEMPLATER_ALIAS_H_
