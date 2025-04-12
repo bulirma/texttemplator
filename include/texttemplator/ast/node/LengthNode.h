@@ -5,9 +5,10 @@
 #include <memory>
 
 #include "texttemplator/ast/node/ExprNode.h"
+#include "texttemplator/ast/node/UnOpExprNode.h"
 
 
-class LengthNode: public ExprNode {
+class LengthNode: public UnOpExprNode {
 private:
     std::unique_ptr<ExprNode> m_operand;
 

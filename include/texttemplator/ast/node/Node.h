@@ -28,7 +28,7 @@ enum class NodeType {
 
 class Node {
 protected:
-    Position m_position;
+    //Position m_position;
 
 public:
     virtual ~Node() {}

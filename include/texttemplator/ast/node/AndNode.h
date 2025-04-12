@@ -3,12 +3,10 @@
 
 
 #include "texttemplator/ast/node/Node.h"
-#include "texttemplator/ast/parser/Parser.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 
 
 class AndNode: public BinOpExprNode {
-    friend Parser;
 
 public:
     bool is_intifiable() const override;

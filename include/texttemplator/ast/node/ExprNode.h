@@ -5,8 +5,18 @@
 #include "texttemplator/ast/node/Node.h"
 
 
-class ExprNode: Node {
+class ExprNode: public Node {
+    friend class Parser;
+protected:
+    bool m_is_silent;
+
+    inline void set_silent(bool silent = true) {
+        m_is_silent = silent;
+    }
+
 public:
+    ExprNode(): m_is_silent(false) {}
+
     virtual bool is_intifiable() const = 0;
     virtual bool is_floatifiable() const = 0;
     virtual bool is_boolifiable() const = 0;

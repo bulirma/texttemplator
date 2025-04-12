@@ -12,5 +12,5 @@ TextTemplate::TextTemplate(const std::string& text_template, const TemplateDirec
 void TextTemplate::execute() {
     tokenizer_.tokenize(text_template_text_);
     text_template_text_.clear();
-    std::cout << tokenizer_;
+    //std::cout << tokenizer_;
 }

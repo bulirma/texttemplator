@@ -7,11 +7,8 @@
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/ExprNode.h"
 
-class ExpressionParser;
 
 class RangeNode: public ExprNode {
-    friend ExpressionParser;
-
 private:
     std::unique_ptr<ExprNode> m_source;
     std::unique_ptr<ExprNode> m_begin;

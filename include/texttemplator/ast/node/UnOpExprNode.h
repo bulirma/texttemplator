@@ -8,6 +8,7 @@
 
 
 class UnOpExprNode: public ExprNode {
+    friend class ExpressionParser;
 protected:
     std::unique_ptr<ExprNode> m_operand;
 public:

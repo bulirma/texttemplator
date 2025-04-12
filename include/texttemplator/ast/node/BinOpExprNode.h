@@ -8,6 +8,7 @@
 
 
 class BinOpExprNode: public ExprNode {
+    friend class ExpressionParser;
 protected:
     std::unique_ptr<ExprNode> m_left;
     std::unique_ptr<ExprNode> m_right;

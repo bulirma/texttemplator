@@ -41,7 +41,7 @@ ExpressionParser::ExpressionParser(const token_list_t& tokens, AssocArrVariable&
     m_tokens(tokens), m_memory(memory) {}
 
 
-void ExpressionParser::create_literal_operand_node(std::stack<std::unique_ptr<ExprNode>>& operands,
+void ExpressionParser::create_literal_operand_node(operand_stack_t& operands,
                                                    const Token* token) {
     if (token->type() == TokenType::INT_LIT) {
         const IntLitToken* lit_token = static_cast<const IntLitToken*>(token);
@@ -60,59 +60,76 @@ void ExpressionParser::create_literal_operand_node(std::stack<std::unique_ptr<Ex
     }
 }
 
-void ExpressionParser::create_operator_node(std::stack<std::unique_ptr<ExprNode>>& operands,
-                                            const Token* token) {
+void ExpressionParser::create_operator_node(operand_stack_t& operands,
+                                            BinOperator op) {
+    // TODO: handle dynamic allocation
     std::unique_ptr<BinOpExprNode>&& operator_node = nullptr;
-    switch (token->type()) {
-        case TokenType::SUM_OP:
+    switch (op) {
+        case BinOperator::SUM:
             operator_node = std::make_unique<SumNode>();
             break;
-        case TokenType::SUBT_OP:
+        case BinOperator::SUBTRACTION:
             operator_node = std::make_unique<SubtNode>();
             break;
-        case TokenType::MULT_OP:
+        case BinOperator::MULTIPLICATION:
             operator_node = std::make_unique<MultNode>();
             break;
-        case TokenType::DIV_OP:
+        case BinOperator::DIVISION:
             operator_node = std::make_unique<DivNode>();
             break;
-        case TokenType::INT_DIV_OP:
+        case BinOperator::INT_DIVISION:
             operator_node = std::make_unique<IntDivNode>();
             break;
-        case TokenType::MODULO_OP:
+        case BinOperator::MODULO:
             operator_node = std::make_unique<ModNode>();
             break;
-        case TokenType::EQ_OP:
+        case BinOperator::EQUALITY:
             operator_node = std::make_unique<EqualNode>();
             break;
-        case TokenType::NEQ_OP:
+        case BinOperator::INEQUALITY:
             operator_node = std::make_unique<NotEqualNode>();
             break;
-        case TokenType::AND_OP:
+        case BinOperator::AND:
             operator_node = std::make_unique<AndNode>();
             break;
-        case TokenType::OR_OP:
+        case BinOperator::OR:
             operator_node = std::make_unique<OrNode>();
             break;
-        case TokenType::LT_OP:
+        case BinOperator::LT:
             operator_node = std::make_unique<LessThanNode>();
             break;
-        case TokenType::GT_OP:
+        case BinOperator::GT:
             operator_node = std::make_unique<GreaterThanNode>();
             break;
-        case TokenType::LEQ_OP:
+        case BinOperator::LEQ:
             operator_node = std::make_unique<LessEqualNode>();
             break;
-        case TokenType::GEQ_OP:
+        case BinOperator::GEQ:
             operator_node = std::make_unique<GreaterEqualNode>();
             break;
-        case TokenType::MATCH_OP:
+        case BinOperator::MATCH:
             operator_node = std::make_unique<MatchNode>();
             break;
-        case TokenType::NOT_MATCH_OP:
+        case BinOperator::NOT_MATCH:
             operator_node = std::make_unique<NotMatchNode>();
             break;
+        case BinOperator::ASSIGNMENT:
+            // TODO: implement
+            break;
     }
+    if (operands.empty()) {
+        // TODO: handle empty operands error
+    }
+    std::unique_ptr<ExprNode> right_node = std::move(operands.top());
+    operands.pop();
+    if (operands.empty()) {
+        // TODO: handle empty operands error
+    }
+    std::unique_ptr<ExprNode> left_node = std::move(operands.top());
+    operands.pop();
+    operator_node->m_left = std::move(left_node);
+    operator_node->m_right = std::move(right_node);
+    operands.push(std::move(operator_node));
 }
 
 // token range has to contain colon delimiter
@@ -128,19 +145,22 @@ bool ExpressionParser::is_subscript_range(const_token_list_it_t begin, const_tok
 
 // handles subscript operator(s) encountered after identifier
 // returns the iterator shift depending on operand variant
-const_token_list_it_t ExpressionParser::handle_subscript_operand(std::stack<std::unique_ptr<ExprNode>>& operands,
+const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t& operands,
                                                                  const_token_list_it_t token_it) {
     const_token_list_it_t begin = token_it;
-    while (begin->get()->type() != TokenType::BRACE_OPEN) {
+    while (begin->get()->type() != TokenType::BRACKET_OPEN) {
+        if (operands.empty()) {
+            // TODO: handle empty operands error
+        }
         std::unique_ptr<ExprNode> source_node = std::move(operands.top());
         operands.pop();
-        const_token_list_it_t end = Parser::find_block_end(m_tokens, (token_it + 2), TokenType::BRACE_CLOSE);
+        const_token_list_it_t end = Parser::find_block_end(m_tokens, (token_it + 2), TokenType::BRACKET_CLOSE);
         if (end == m_tokens.end()) {
             // TODO: handle not found subscription closing brace
         }
         if (is_subscript_range((token_it + 2), end)) {
             // TODO: check if expression nodes (begin & end) are not null (otherwise substitute)
-            const_token_list_it_t delim = Parser::find_block_end(m_tokens, (token_it + 2), TokenType::BRACE_CLOSE);
+            const_token_list_it_t delim = Parser::find_block_end(m_tokens, (token_it + 2), TokenType::BRACKET_CLOSE);
             std::unique_ptr<ExprNode>&& begin_node = parse(begin, delim);
             std::unique_ptr<ExprNode>&& end_node = parse(delim, end);
             operands.push(std::make_unique<RangeNode>(
@@ -160,25 +180,28 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(std::stack<std:
 // direct variable or variable in associative array
 // or substring range
 // returns the iterator shift depending on operand variant
-const_token_list_it_t ExpressionParser::handle_identifier(std::stack<std::unique_ptr<ExprNode>>& operands,
+const_token_list_it_t ExpressionParser::handle_identifier(operand_stack_t& operands,
                                                           const_token_list_it_t token_it) {
     const TextContentToken* identifier_token = static_cast<const TextContentToken*>(token_it->get());
     Variable* var = m_memory.get_var(identifier_token->text());
     std::unique_ptr<VarNode>&& var_node = std::make_unique<VarNode>(var);
     operands.push(std::move(var_node));
-    if ((token_it + 1)->get()->type() != TokenType::BRACE_OPEN) {
+    if ((token_it + 1)->get()->type() != TokenType::BRACKET_OPEN) {
         return token_it;
     }
     return handle_subscript_operand(operands, (token_it + 1));
 }
 
 // TODO: not correct, search expression for different token types
-const_token_list_it_t ExpressionParser::handle_length_operator(std::stack<std::unique_ptr<ExprNode>>& operands,
+const_token_list_it_t ExpressionParser::handle_length_operator(operand_stack_t& operands,
                                                                const_token_list_it_t token_it) {
     if ((token_it + 1)->get()->type() != TokenType::IDENTIFIER) {
         // TODO: handle invalid length operator use
     }
     auto end = handle_identifier(operands, (token_it + 1));
+    if (operands.empty()) {
+        // TODO: handle empty operands error
+    }
     std::unique_ptr<ExprNode> operand_node = std::move(operands.top());
     operands.pop();
     operands.push(std::make_unique<LengthNode>(std::move(operand_node)));
@@ -189,8 +212,8 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
     if (begin == end) {
         return nullptr;
     }
-    std::stack<std::unique_ptr<ExprNode>> operands;
-    std::stack<Operator> operators;
+    operand_stack_t operands;
+    std::stack<BinOperator> operators;
     for (auto it = begin; it != end; ++it) {
         const Token* token = it->get();
         if (is_literal(token->type())) {
@@ -200,10 +223,59 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
         } else if (token->type() == TokenType::LENGTH_OP) {
             it = handle_length_operator(operands, it);
         } else if (token->type() == TokenType::PARENTH_OPEN) {
-            operators.push(Operator::OPEN_PARENTHESIS);
+            operators.push(BinOperator::OPEN_PARENTHESIS);
         } else if (token->type() == TokenType::PARENTH_CLOSE) {
+            BinOperator op = BinOperator::UNDEFINED;
+            while (!operators.empty() && is_operation_operator(operators.top())) {
+                op = operators.top();
+                operators.pop();
+                create_operator_node(operands, op);
+            }
+
+            //remove the opening parenthesis
+            if (operators.empty() || operators.top() != BinOperator::OPEN_PARENTHESIS) {
+                // TODO: handle missing opening parethesis
+            }
+            operators.pop();
         } else if (is_operator(token->type())) {
+            BinOperator current_op = translate_operator(token->type());
+            BinOperator stack_op = BinOperator::UNDEFINED;
+            while (!operators.empty() && is_operation_operator(operators.top())) {
+                stack_op = operators.top();
+                if (!right_lower_piority(stack_op, current_op)) {
+                    break;
+                }
+                operators.pop();
+                create_operator_node(operands, current_op);
+            }
+            operators.push(current_op);
+        } else {
+            // TODO: handle syntax error (invalid expression token)
         }
+
+        BinOperator op = BinOperator::UNDEFINED;
+        while (!operators.empty()) {
+            op = operators.top();
+            operators.pop();
+            if (!is_operation_operator(op)) {
+                // TODO: handle unmatched opening parenthesis error
+            }
+            create_operator_node(operands, op);
+        }
+
+        // empty expression - should not happen
+        //
+        //if (operands.empty()) {
+        //    return nullptr;
+        //}
+
+        std::unique_ptr<ExprNode> root_node = std::move(operands.top());
+        operands.pop();
+        if (!operands.empty()) {
+            // TODO: handle unused operands
+        }
+
+        return root_node;
     }
     return nullptr;
 }

@@ -5,12 +5,15 @@
 #include "texttemplator/ast/node/Node.h"
 
 
-class ContainerNode: Node {
+class ContainerNode: public Node {
+    friend class Parser;
 protected:
-    node_list_t m_node_list;
+    node_list_t m_body;
 
 public:
+    ContainerNode();
     
+    NodeType type() const override;
 };
 
 

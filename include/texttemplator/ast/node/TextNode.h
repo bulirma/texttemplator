@@ -2,15 +2,18 @@
 #define _TEXTTEMPLATOR_TEXT_NODE_H_
 
 
+#include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
 
 
-class TextNode: Node {
+class TextNode: public Node {
 private:
     std::string m_text;
 
 public:
+    TextNode(const str_t& text);
     
+    NodeType type() const override;
 };
 
 

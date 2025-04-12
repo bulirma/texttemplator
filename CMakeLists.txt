@@ -30,9 +30,36 @@ set(LIBRARY_SOURCES
     src/lexer/NumberConsumer.cpp
     src/lexer/WordConsumer.cpp
 
-    # AST
+
+    # AST parser
+    src/ast/parser/Parser.cpp
+    src/ast/parser/ExpressionParser.cpp
+
+    # AST structure
+    src/ast/node/IntNode.cpp
+    src/ast/node/FloatNode.cpp
+    src/ast/node/BoolNode.cpp
+    src/ast/node/StrNode.cpp
+    src/ast/node/VarNode.cpp
+    src/ast/node/NilNode.cpp
     src/ast/node/ForNode.cpp
+    src/ast/node/IfNode.cpp
     src/ast/node/SumNode.cpp
+    src/ast/node/SubtNode.cpp
+    src/ast/node/DivNode.cpp
+    src/ast/node/IntDivNode.cpp
+    src/ast/node/ModNode.cpp
+    src/ast/node/EqualNode.cpp
+    src/ast/node/NotEqualNode.cpp
+    src/ast/node/LessThanNode.cpp
+    src/ast/node/GreaterThanNode.cpp
+    src/ast/node/LessEqualNode.cpp
+    src/ast/node/GreaterEqualNode.cpp
+    src/ast/node/AndNode.cpp
+    src/ast/node/OrNode.cpp
+    src/ast/node/NotNode.cpp
+    src/ast/node/LengthNode.cpp
+    src/ast/node/AssignmentNode.cpp
     src/ast/node/IndexNode.cpp
     src/ast/node/RangeNode.cpp
 )

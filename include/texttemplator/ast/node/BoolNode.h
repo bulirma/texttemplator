@@ -1,8 +1,7 @@
 #ifndef _TEXTTEMPLATOR_BOOL_NODE_H_
-#define _TEXTTEMPLATOR_BOOL_NODE_h_
+#define _TEXTTEMPLATOR_BOOL_NODE_H_
 
 
-#include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/ExprNode.h"
 
 
@@ -26,4 +25,4 @@ public:
 };
 
 
-#endif // !_TEXTTEMPLATOR_BOOL_NODE_h_
+#endif // !_TEXTTEMPLATOR_BOOL_NODE_H_

@@ -8,9 +8,10 @@
 #include "texttemplator/ast/node/ContainerNode.h"
 
 
-class IfNode: ContainerNode {
-protected:
-    std::unique_ptr<ExprNode> m_expr;
+class IfNode: public ContainerNode {
+private:
+    std::unique_ptr<ExprNode> m_condition;
+    std::unique_ptr<ContainerNode> m_else;
 };
 
 

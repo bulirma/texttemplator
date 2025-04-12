@@ -8,7 +8,7 @@
 #include "texttemplator/ast/node/ExprNode.h"
 
 
-class ForNode: ContainerNode {
+class ForNode: public ContainerNode {
 private:
     std::unique_ptr<ExprNode> m_init;
     std::unique_ptr<ExprNode> m_condition;
