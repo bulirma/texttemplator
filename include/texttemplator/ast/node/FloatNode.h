@@ -1,5 +1,5 @@
 #ifndef _TEXTTEMPLATOR_FLOAT_NODE_H_
-#define _TEXTTEMPLATOR_FLOAT_NODE_h_
+#define _TEXTTEMPLATOR_FLOAT_NODE_H_
 
 
 #include "texttemplator/Alias.h"
@@ -26,4 +26,4 @@ public:
 };
 
 
-#endif // !_TEXTTEMPLATOR_FLOAT_NODE_h_
+#endif // !_TEXTTEMPLATOR_FLOAT_NODE_H_

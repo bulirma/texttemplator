@@ -20,7 +20,7 @@ class WordConsumer: Consumer {
     using Consumer::Consumer;
 
 private:
-    constexpr static std::array<std::pair<std::string_view, TokenType>, 15> text_tokens = {
+    constexpr static std::array<std::pair<std::string_view, TokenType>, 17> text_tokens = {
         std::make_pair(std::string_view(NOT_OP),        TokenType::NOT_OP),
         std::make_pair(std::string_view(AND_OP),        TokenType::AND_OP),
         std::make_pair(std::string_view(OR_OP),         TokenType::OR_OP),
@@ -30,6 +30,8 @@ private:
         std::make_pair(std::string_view(IN),            TokenType::IN),
         std::make_pair(std::string_view(END),           TokenType::END),
         std::make_pair(std::string_view(NIL),           TokenType::NIL),
+        std::make_pair(std::string_view(NAN_LIT),       TokenType::FLOAT_NAN),
+        std::make_pair(std::string_view(INF),           TokenType::FLOAT_INF),
         std::make_pair(std::string_view(NEQ_OP),        TokenType::NEQ_OP),
         std::make_pair(std::string_view(LEQ_OP),        TokenType::LEQ_OP),
         std::make_pair(std::string_view(GEQ_OP),        TokenType::GEQ_OP),

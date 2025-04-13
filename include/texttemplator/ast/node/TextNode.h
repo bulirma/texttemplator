@@ -12,6 +12,9 @@ private:
 
 public:
     TextNode(const str_t& text);
+
+    void trim_left();
+    void trim_right();
     
     NodeType type() const override;
 };

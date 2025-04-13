@@ -7,6 +7,8 @@ bool is_literal(TokenType token_type) {
     switch (token_type) {
         case TokenType::INT_LIT:
         case TokenType::FLOAT_LIT:
+        case TokenType::FLOAT_NAN:
+        case TokenType::FLOAT_INF:
         case TokenType::BOOL_LIT:
         case TokenType::STRING_LIT:
         case TokenType::NIL:

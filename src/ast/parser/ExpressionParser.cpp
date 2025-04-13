@@ -1,5 +1,7 @@
 #include "texttemplator/ast/parser/ExpressionParser.h"
 
+#include <cmath>
+#include <limits>
 #include <memory>
 #include <utility>
 
@@ -32,7 +34,7 @@
 #include "texttemplator/ast/node/StrNode.h"
 #include "texttemplator/ast/node/NilNode.h"
 #include "texttemplator/ast/parser/Operator.h"
-#include "texttemplator/ast/parser/Parser.h"
+#include "texttemplator/ast/parser/ParseUtil.h"
 #include "texttemplator/lexer/Token.h"
 #include "texttemplator/lexer/TokenType.h"
 
@@ -43,20 +45,36 @@ ExpressionParser::ExpressionParser(const token_list_t& tokens, AssocArrVariable&
 
 void ExpressionParser::create_literal_operand_node(operand_stack_t& operands,
                                                    const Token* token) {
-    if (token->type() == TokenType::INT_LIT) {
-        const IntLitToken* lit_token = static_cast<const IntLitToken*>(token);
-        operands.push(std::make_unique<IntNode>(lit_token->value()));
-    } else if (token->type() == TokenType::FLOAT_LIT) {
-        const FloatLitToken* lit_token = static_cast<const FloatLitToken*>(token);
-        operands.push(std::make_unique<FloatNode>(lit_token->value()));
-    } else if (token->type() == TokenType::BOOL_LIT) {
-        const BoolLitToken* lit_token = static_cast<const BoolLitToken*>(token);
-        operands.push(std::make_unique<BoolNode>(lit_token->value()));
-    } else if (token->type() == TokenType::STRING_LIT) {
-        const TextContentToken* lit_token = static_cast<const TextContentToken*>(token);
-        operands.push(std::make_unique<StrNode>(lit_token->text()));
-    } else /*if (token->type() == TokenType::NIL)*/ {
-        operands.push(std::make_unique<NilNode>());
+    switch (token->type()) {
+        case TokenType::INT_LIT: {
+            const IntLitToken* lit_token = static_cast<const IntLitToken*>(token);
+            operands.push(std::make_unique<IntNode>(lit_token->value()));
+            break;
+        }
+        case TokenType::FLOAT_LIT: {
+            const FloatLitToken* lit_token = static_cast<const FloatLitToken*>(token);
+            operands.push(std::make_unique<FloatNode>(lit_token->value()));
+            break;
+        }
+        case TokenType::FLOAT_NAN:
+            operands.push(std::make_unique<FloatNode>(std::nan("")));
+            break;
+        case TokenType::FLOAT_INF:
+            operands.push(std::make_unique<FloatNode>(std::numeric_limits<dbl_t>::infinity()));
+            break;
+        case TokenType::BOOL_LIT: {
+            const BoolLitToken* lit_token = static_cast<const BoolLitToken*>(token);
+            operands.push(std::make_unique<BoolNode>(lit_token->value()));
+            break;
+        }
+        case TokenType::STRING_LIT: {
+            const TextContentToken* lit_token = static_cast<const TextContentToken*>(token);
+            operands.push(std::make_unique<StrNode>(lit_token->text()));
+            break;
+        }
+        default: /* TokenType::NIL */
+            operands.push(std::make_unique<NilNode>());
+            break;
     }
 }
 
@@ -154,13 +172,13 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
         }
         std::unique_ptr<ExprNode> source_node = std::move(operands.top());
         operands.pop();
-        const_token_list_it_t end = Parser::find_block_end(m_tokens, (token_it + 2), TokenType::BRACKET_CLOSE);
+        const_token_list_it_t end = find_closest_token(m_tokens, token_it + 2, TokenType::BRACKET_CLOSE);
         if (end == m_tokens.end()) {
             // TODO: handle not found subscription closing brace
         }
-        if (is_subscript_range((token_it + 2), end)) {
+        if (is_subscript_range(token_it + 2, end)) {
             // TODO: check if expression nodes (begin & end) are not null (otherwise substitute)
-            const_token_list_it_t delim = Parser::find_block_end(m_tokens, (token_it + 2), TokenType::BRACKET_CLOSE);
+            const_token_list_it_t delim = find_closest_token(m_tokens, token_it + 2, TokenType::COLON_DELIM);
             std::unique_ptr<ExprNode>&& begin_node = parse(begin, delim);
             std::unique_ptr<ExprNode>&& end_node = parse(delim, end);
             operands.push(std::make_unique<RangeNode>(
@@ -189,7 +207,7 @@ const_token_list_it_t ExpressionParser::handle_identifier(operand_stack_t& opera
     if ((token_it + 1)->get()->type() != TokenType::BRACKET_OPEN) {
         return token_it;
     }
-    return handle_subscript_operand(operands, (token_it + 1));
+    return handle_subscript_operand(operands, token_it + 1);
 }
 
 // TODO: not correct, search expression for different token types
@@ -198,7 +216,7 @@ const_token_list_it_t ExpressionParser::handle_length_operator(operand_stack_t& 
     if ((token_it + 1)->get()->type() != TokenType::IDENTIFIER) {
         // TODO: handle invalid length operator use
     }
-    auto end = handle_identifier(operands, (token_it + 1));
+    auto end = handle_identifier(operands, token_it + 1);
     if (operands.empty()) {
         // TODO: handle empty operands error
     }

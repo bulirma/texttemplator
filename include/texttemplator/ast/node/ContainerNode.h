@@ -12,6 +12,7 @@ protected:
 
 public:
     ContainerNode();
+    //ContainerNode();
     
     NodeType type() const override;
 };

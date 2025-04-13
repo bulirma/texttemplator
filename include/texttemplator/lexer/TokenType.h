@@ -34,6 +34,7 @@ enum class TokenType {
 
     // literals
     INT_LIT, FLOAT_LIT, STRING_LIT, BOOL_LIT,
+    FLOAT_NAN, FLOAT_INF,
 
     // control keywords
     IF, ELSE, FOR, IN, END,

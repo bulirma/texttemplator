@@ -11,7 +11,7 @@
 #include "texttemplator/variable/AssocArrVariable.h"
 
 
-using container_stack_t = std::stack<std::unique_ptr<ContainerNode>>;
+//using container_stack_t = std::stack<std::unique_ptr<ContainerNode>>;
 
 class Parser {
 private:
@@ -19,17 +19,16 @@ private:
     AssocArrVariable& m_memory;
     ExpressionParser m_expression_parser;
 
-    void parse_container(container_stack_t& containers, const_token_list_it_t token_it);
-    void parse_for_header();
-    void parse_if_header();
-    void parse_body();
+    const_token_list_it_t parse_container(node_list_t& container, const_token_list_it_t begin,
+                                          bool trim_next_text_node_left = false);
+    const_token_list_it_t parse_statements(node_list_t& container, const_token_list_it_t begin, bool is_control);
+    const_token_list_it_t parse_for(node_list_t& container, const_token_list_it_t begin, bool is_control);
+    const_token_list_it_t parse_body(node_list_t& container, const_token_list_it_t begin);
+    const_token_list_it_t parse_if();
+    const_token_list_it_t parse_else();
 
 public:
     Parser(const token_list_t& tokens, AssocArrVariable& memory);
-
-    static const_token_list_it_t find_block_end(const token_list_t& tokens,
-                                                const_token_list_it_t begin,
-                                                TokenType token_type);
 
     void parse();
 

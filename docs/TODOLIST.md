@@ -4,11 +4,18 @@
 
 - lexer components
 - context (variables)
+- AST parsers
+
+## Exception handling
+
+- review lexer for exception situations
+- handle exceptions in parser's TODOs
 
 ## Misc
 
-- rename "texttemplator" to "texttemplater"
-- correct header files with wrong header guards
+- **maybe**: rename "texttemplator" to "texttemplater"
+- implement: `not`, `in`
+- correct: `#` (length operator)
 
 ## Notes
 

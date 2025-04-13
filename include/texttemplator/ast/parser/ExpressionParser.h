@@ -21,8 +21,6 @@ private:
     void create_literal_operand_node(operand_stack_t& operands, const Token* token);
     void create_operator_node(operand_stack_t& operands, BinOperator op);
 
-    void parse_subscript_index(const_token_list_it_t begin);
-
     bool is_subscript_range(const_token_list_it_t begin, const_token_list_it_t end);
     const_token_list_it_t handle_subscript_operand(operand_stack_t& operands,
                                                    const_token_list_it_t token_it);
