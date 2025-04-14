@@ -23,8 +23,7 @@ private:
                                           bool trim_next_text_node_left = false);
     const_token_list_it_t parse_statements(node_list_t& container, const_token_list_it_t begin, bool is_control);
     const_token_list_it_t parse_for(node_list_t& container, const_token_list_it_t begin, bool is_control);
-    const_token_list_it_t parse_body(node_list_t& container, const_token_list_it_t begin);
-    const_token_list_it_t parse_if();
+    const_token_list_it_t parse_if(node_list_t& container, const_token_list_it_t begin, bool is_control);
     const_token_list_it_t parse_else();
 
 public:

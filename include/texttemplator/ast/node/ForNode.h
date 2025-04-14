@@ -18,6 +18,8 @@ public:
     ForNode(std::unique_ptr<ExprNode>&& m_init,
             std::unique_ptr<ExprNode>&& m_condition,
             std::unique_ptr<ExprNode>&& m_step);
+
+    NodeType type() const override;
 };
 
 

@@ -9,9 +9,17 @@
 
 
 class IfNode: public ContainerNode {
+    friend class Parser;
+    using ContainerNode::ContainerNode;
+
 private:
     std::unique_ptr<ExprNode> m_condition;
     std::unique_ptr<ContainerNode> m_else;
+
+public:
+    IfNode(std::unique_ptr<ExprNode>&& condition);
+
+    NodeType type() const override;
 };
 
 

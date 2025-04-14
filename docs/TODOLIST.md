@@ -15,7 +15,8 @@
 
 - **maybe**: rename "texttemplator" to "texttemplater"
 - implement: `not`, `in`
-- correct: `#` (length operator)
+- correct: `#` (length operator) in expression parser
+- consume newlines in parser
 
 ## Notes
 

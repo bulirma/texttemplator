@@ -27,6 +27,16 @@ const_token_list_it_t find_closest_token_backwards(const token_list_t& tokens,
     return tokens.end();
 }
 
+const_token_list_it_t ignore_newlines(const token_list_t& tokens, const_token_list_it_t begin) {
+    for (auto it = begin; it != tokens.end(); ++it) {
+        TokenType type = it->get()->type();
+        if (type != TokenType::NEWLINE && type != TokenType::COMMENT_LINE) {
+            return it;
+        }
+    }
+    return tokens.end();
+}
+
 const_token_list_it_t find_expr_end(const token_list_t& tokens, const_token_list_it_t begin) {
     for (auto it = begin; it != tokens.end(); ++it) {
         TokenType type = it->get()->type();
@@ -47,7 +57,23 @@ const_token_list_it_t find_control_block_end(const token_list_t& tokens, const_t
     return tokens.end();
 }
 
-const_token_list_it_t find_for_header_end(const token_list_t& tokens, const_token_list_it_t begin) {
+const_token_list_it_t find_statement_end(const token_list_t& tokens, const_token_list_it_t begin) {
+    for (auto it = begin; it != tokens.end(); ++it) {
+        TokenType type = it->get()->type();
+        switch (type) {
+            case TokenType::TRIM_BLOCK_CLOSE:
+            case TokenType::BLOCK_CLOSE:
+            case TokenType::NEWLINE:
+            case TokenType::COMMENT_LINE:
+                return it;
+            default:
+                continue;
+        }
+    }
+    return tokens.end();
+}
+
+const_token_list_it_t find_control_header_end(const token_list_t& tokens, const_token_list_it_t begin) {
     for (auto it = begin; it != tokens.end(); ++it) {
         TokenType type = it->get()->type();
         if (type == TokenType::BRACE_OPEN || type == TokenType::TRIM_BLOCK_CLOSE || type == TokenType::BLOCK_CLOSE) {
@@ -56,3 +82,14 @@ const_token_list_it_t find_for_header_end(const token_list_t& tokens, const_toke
     }
     return tokens.end();
 }
+
+//bool is_block_end(TokenType token_type) {
+//    switch (token_type) {
+//        case TokenType::TRIM_BLOCK_CLOSE:
+//        case TokenType::BLOCK_CLOSE:
+//            return true;
+//        default:
+//            return false;
+//    }
+//}
+
