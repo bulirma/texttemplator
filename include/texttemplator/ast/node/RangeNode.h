@@ -19,14 +19,14 @@ public:
               std::unique_ptr<ExprNode>&& begin,
               std::unique_ptr<ExprNode>&& end);
 
-    bool is_intifiable() const override;
-    bool is_floatifiable() const override;
-    bool is_boolifiable() const override;
-    bool is_stringifiable() const override;
-    bool get_int() const override;
-    bool get_float() const override;
-    bool get_bool() const override;
-    bool get_str() const override;
+    //bool is_intifiable() const override;
+    //bool is_floatifiable() const override;
+    //bool is_boolifiable() const override;
+    //bool is_stringifiable() const override;
+    
+    bool get_str(str_t& text) const override;
+
+    void infer_type() override;
 
     NodeType type() const override;
 };

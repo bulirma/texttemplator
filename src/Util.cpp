@@ -30,3 +30,17 @@ std::vector<std::string> split(const std::string& text, char delim) {
 
     return tokens;
 }
+
+std::string multiply_string(const std::string& text, std::int64_t n) {
+    if (n < 1) { return ""; }
+    std::string result = text;
+    while (n > 1) {
+        result.append(text);
+    }
+    return result;
+}
+
+std::double_t float_mod(std::double_t dividend, std::double_t divisor) {
+    std::int64_t quotient = static_cast<std::int64_t>(dividend / divisor);
+    return dividend - quotient;
+}

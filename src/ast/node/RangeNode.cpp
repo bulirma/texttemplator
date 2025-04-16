@@ -1,41 +1,75 @@
 #include "texttemplator/ast/node/RangeNode.h"
 
+#include <algorithm>
+
+#include "texttemplator/Alias.h"
+#include "texttemplator/variable/Variable.h"
+
 
 RangeNode::RangeNode(std::unique_ptr<ExprNode>&& source,
                      std::unique_ptr<ExprNode>&& begin,
                      std::unique_ptr<ExprNode>&& end):
     m_source(std::move(source)), m_begin(std::move(begin)), m_end(std::move(end)) {}
 
-bool RangeNode::is_intifiable() const {
-    return false;
+//bool RangeNode::is_intifiable() const {
+//    return false;
+//}
+//
+//bool RangeNode::is_floatifiable() const {
+//    return false;
+//}
+//
+//bool RangeNode::is_boolifiable() const {
+//    return false;
+//}
+//
+//bool RangeNode::is_stringifiable() const {
+//    return false;
+//}
+
+bool RangeNode::get_str(str_t& text) const {
+    str_t source;
+    i64_t begin, end;
+
+    bool sa = m_source->get_str(source);
+    if (!sa) { return false; }
+    bool ba = m_begin->get_int(begin);
+    if (!ba) { return false; }
+    bool ea = m_end->get_int(end);
+    if (!ea) { return false; }
+
+    if (begin == end) {
+        text = "";
+        return true;
+    }
+
+    ts_t l = source.size();
+    if (begin < 0) {
+        begin = l + begin % l;
+    }
+    if (end < 0) {
+        end = l + end % l;
+    }
+    if (begin < end) {
+        text = source.substr(begin, end - begin);
+        return true;
+    }
+    text = source.substr(end, begin - end);
+    std::reverse(text.begin(), text.end());
+    return true;
 }
 
-bool RangeNode::is_floatifiable() const {
-    return false;
-}
-
-bool RangeNode::is_boolifiable() const {
-    return false;
-}
-
-bool RangeNode::is_stringifiable() const {
-    return false;
-}
-
-bool RangeNode::get_int() const {
-    return false;
-}
-
-bool RangeNode::get_float() const {
-    return false;
-}
-
-bool RangeNode::get_bool() const {
-    return false;
-}
-
-bool RangeNode::get_str() const {
-    return false;
+void RangeNode::infer_type() {
+    if (m_source->m_inferred_type != VarType::STRING) {
+        return;
+    }
+    if (m_begin->m_inferred_type != VarType::INT) {
+        return;
+    }
+    if (m_end->m_inferred_type != VarType::INT) {
+        return;
+    }
+    m_inferred_type = VarType::STRING;
 }
 
 NodeType RangeNode::type() const {

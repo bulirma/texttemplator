@@ -134,6 +134,9 @@ void ExpressionParser::create_operator_node(operand_stack_t& operands,
         case BinOperator::ASSIGNMENT:
             // TODO: implement
             break;
+        default:
+            // TODO: error
+            break;
     }
     if (operands.empty()) {
         // TODO: handle empty operands error

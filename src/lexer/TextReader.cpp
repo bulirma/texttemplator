@@ -9,10 +9,11 @@
 TextReader::TextReader(Position& position,
                        token_list_t* token_list_ptr,
                        const std::string& text,
+                       logger_ptr_t logger,
                        const std::string& comment_block_start,
                        const std::string& control_block_start,
                        const std::string& expression_start):
-    Reader(position, token_list_ptr, text),
+    Reader(position, token_list_ptr, text, logger),
     m_comment_start(comment_block_start),
     m_control_start(control_block_start),
     m_expression_start(expression_start),

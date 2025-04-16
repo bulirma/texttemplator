@@ -1,15 +1,16 @@
-#include "texttemplator/lexer/Token.h"
-#include "texttemplator/lexer/TokenType.h"
-#include <unistd.h>
 #define CATCH_CONFIG_MAIN
 #include "catch2/catch_test_macros.hpp"
 
 #include <cstddef>
 #include <iostream>
 #include <memory>
+#include <spdlog/spdlog.h>
 #include <string>
+#include <unistd.h>
 #include <vector>
 
+#include "texttemplator/lexer/Token.h"
+#include "texttemplator/lexer/TokenType.h"
 #include "texttemplator/lexer/Common.h"
 #include "texttemplator/lexer/TextReader.h"
 #include "texttemplator/lexer/Token.h"
@@ -55,7 +56,8 @@ TEST_CASE("Lexer Text Reader") {
     end.m_column = 55;
     end.m_line = 1;
     Position position;
-    TextReader reader(position, &generated_token_list, text, cmn, ctl, exp);
+    std::shared_ptr<spdlog::logger> logger = std::make_shared<spdlog::logger>("test logger");
+    TextReader reader(position, &generated_token_list, text, logger, cmn, ctl, exp);
     Environment env = reader.read();
     //std::cout << position.m_index << " " << position.m_line << " " << position.m_column << std::endl;
 

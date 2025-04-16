@@ -1,38 +1,40 @@
 #include "texttemplator/ast/node/NotNode.h"
+#include "texttemplator/variable/Variable.h"
 
 
 NotNode::NotNode(std::unique_ptr<ExprNode>&& operand): m_operand(std::move(operand)) {}
 
-bool NotNode::is_intifiable() const {
+//bool NotNode::is_intifiable() const {
+//    return false;
+//}
+//
+//bool NotNode::is_floatifiable() const {
+//    return false;
+//}
+//
+//bool NotNode::is_boolifiable() const {
+//    return false;
+//}
+//
+//bool NotNode::is_stringifiable() const {
+//    return false;
+//}
+
+bool NotNode::get_bool(bool& value) const {
+    bool operand;
+    bool a = m_operand->get_bool(operand);
+    if (a) {
+        value = !operand;
+        return true;
+    }
     return false;
 }
 
-bool NotNode::is_floatifiable() const {
-    return false;
-}
-
-bool NotNode::is_boolifiable() const {
-    return false;
-}
-
-bool NotNode::is_stringifiable() const {
-    return false;
-}
-
-bool NotNode::get_int() const {
-    return false;
-}
-
-bool NotNode::get_float() const {
-    return false;
-}
-
-bool NotNode::get_bool() const {
-    return false;
-}
-
-bool NotNode::get_str() const {
-    return false;
+void NotNode::infer_type() {
+    VarType operand_type = m_operand->m_inferred_type;
+    if (operand_type == VarType::BOOL) {
+        m_inferred_type = VarType::BOOL;
+    }
 }
 
 NodeType NotNode::type() const {

@@ -5,7 +5,7 @@
 #include <string>
 
 
-enum class VarType { INT, FLOAT, BOOL, STRING, ASSOC_ARR, NIL };
+enum class VarType { UNDEFINED, INT, FLOAT, BOOL, STRING, ASSOC_ARR, NIL };
 
 class Variable {
 protected:

@@ -1,38 +1,44 @@
 #include "texttemplator/ast/node/MatchNode.h"
 
+#include <regex>
+
 #include "texttemplator/ast/node/Node.h"
 
 
-bool MatchNode::is_intifiable() const {
+//bool MatchNode::is_intifiable() const {
+//    return false;
+//}
+//
+//bool MatchNode::is_floatifiable() const {
+//    return false;
+//}
+//
+//bool MatchNode::is_boolifiable() const {
+//    return false;
+//}
+//
+//bool MatchNode::is_stringifiable() const {
+//    return false;
+//}
+
+bool MatchNode::get_bool(bool& value) const {
+    str_t left, right;
+    bool la = m_left->get_str(left);
+    bool ra = m_left->get_str(right);
+    if (la && ra) {
+        std::regex pattern(right);
+        value = std::regex_search(left, pattern);
+        return true;
+    }
     return false;
 }
 
-bool MatchNode::is_floatifiable() const {
-    return false;
-}
-
-bool MatchNode::is_boolifiable() const {
-    return false;
-}
-
-bool MatchNode::is_stringifiable() const {
-    return false;
-}
-
-bool MatchNode::get_int() const {
-    return false;
-}
-
-bool MatchNode::get_float() const {
-    return false;
-}
-
-bool MatchNode::get_bool() const {
-    return false;
-}
-
-bool MatchNode::get_str() const {
-    return false;
+void MatchNode::infer_type() {
+    VarType left_type = m_left->m_inferred_type;
+    VarType right_type = m_right->m_inferred_type;
+    if (left_type == VarType::STRING && right_type == VarType::STRING) {
+        m_inferred_type = VarType::BOOL;
+    }
 }
 
 NodeType MatchNode::type() const {

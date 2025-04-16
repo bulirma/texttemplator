@@ -3,36 +3,39 @@
 #include "texttemplator/ast/node/Node.h"
 
 
-bool AndNode::is_intifiable() const {
+//bool AndNode::is_intifiable() const {
+//    return false;
+//}
+//
+//bool AndNode::is_floatifiable() const {
+//    return false;
+//}
+//
+//bool AndNode::is_boolifiable() const {
+//    return false;
+//}
+//
+//bool AndNode::is_stringifiable() const {
+//    return false;
+//}
+
+bool AndNode::get_bool(bool& value) const {
+    bool left, right;
+    bool la = m_left->get_bool(left);
+    bool ra = m_left->get_bool(right);
+    if (la && ra) {
+        value = left && right;
+        return true;
+    }
     return false;
 }
 
-bool AndNode::is_floatifiable() const {
-    return false;
-}
-
-bool AndNode::is_boolifiable() const {
-    return false;
-}
-
-bool AndNode::is_stringifiable() const {
-    return false;
-}
-
-bool AndNode::get_int() const {
-    return false;
-}
-
-bool AndNode::get_float() const {
-    return false;
-}
-
-bool AndNode::get_bool() const {
-    return false;
-}
-
-bool AndNode::get_str() const {
-    return false;
+void AndNode::infer_type() {
+    VarType left_type = m_left->m_inferred_type;
+    VarType right_type = m_right->m_inferred_type;
+    if (left_type == VarType::BOOL && right_type == VarType::BOOL) {
+        m_inferred_type = VarType::BOOL;
+    }
 }
 
 NodeType AndNode::type() const {

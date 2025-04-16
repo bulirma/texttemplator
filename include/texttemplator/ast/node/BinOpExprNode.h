@@ -17,6 +17,22 @@ public:
     BinOpExprNode(std::unique_ptr<ExprNode>&& left,
                   std::unique_ptr<ExprNode>&& right):
         m_left(std::move(left)), m_right(std::move(right)) {}
+
+    //bool is_intifiable() const override {
+    //    return m_left->is_intifiable() && m_right->is_intifiable();
+    //}
+
+    //bool is_floatifiable() const override {
+    //    return m_left->is_floatifiable() && m_right->is_floatifiable();
+    //}
+
+    //bool is_boolifiable() const override {
+    //    return m_left->is_boolifiable() && m_right->is_boolifiable();
+    //}
+
+    //bool is_stringifiable() const override {
+    //    return m_left->is_stringifiable() && m_right->is_stringifiable();
+    //}
 };
 
 

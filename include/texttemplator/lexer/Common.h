@@ -6,7 +6,7 @@
 #include <cstddef>
 
 
-enum class Environment { TEXT, TMPL_COMMENT, CONTROL, EOS, ERROR };
+enum class Environment { TEXT, TMPL_COMMENT, CONTROL, EOS };
 
 struct Position {
 public:

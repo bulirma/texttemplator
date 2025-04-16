@@ -7,8 +7,9 @@
 TemplateCommentReader::TemplateCommentReader(Position& position,
                                              token_list_t* token_list_ptr,
                                              const std::string& text,
+                                             logger_ptr_t logger,
                                              const std::string& comment_block_end):
-    Reader(position, token_list_ptr, text),
+    Reader(position, token_list_ptr, text, logger),
     m_comment_end(comment_block_end),
     m_trim_comment_end(MINUS_CHAR + comment_block_end) {}
 

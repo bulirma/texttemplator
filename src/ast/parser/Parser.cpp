@@ -72,8 +72,12 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                 }
                 break;
             }
+            default:
+                // TODO: error
+                break;
         }
     }
+    return m_tokens.end();
 }
 
 const_token_list_it_t Parser::parse_statements(node_list_t& container, const_token_list_it_t begin, bool is_control) {
@@ -144,11 +148,11 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
     if (is_control && header_end_type != TokenType::BRACE_OPEN) {
         // TODO: handle early closing of block (error)
     }
-    bool trim_left_next_text_node = header_end_type == TokenType::TRIM_BLOCK_CLOSE;
     const_token_list_it_t end;
     if (header_end_type == TokenType::BRACE_OPEN) {
         end = parse_statements(if_node->m_body, header_end + 1, true);
     } else {
+        bool trim_left_next_text_node = header_end_type == TokenType::TRIM_BLOCK_CLOSE;
         end = parse_container(if_node->m_body, header_end + 1, trim_left_next_text_node);
     }
     while (end->get()->type() == TokenType::ELSE) {
@@ -166,6 +170,7 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
         } else if (next_token_type != TokenType::TRIM_BLOCK_CLOSE && next_token_type != TokenType::BLOCK_CLOSE) {
             // TODO: handle syntax error
         } else {
+            bool trim_left_next_text_node = next_token_type == TokenType::TRIM_BLOCK_CLOSE;
             end = parse_container(if_node->m_body, header_end + 1, trim_left_next_text_node);
         }
         if (end == m_tokens.end()) {
@@ -176,4 +181,9 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
 }
 
 void Parser::parse() {
+    ContainerNode root;
+    const_token_list_it_t end = parse_container(root.m_body, m_tokens.begin());
+    if (end != m_tokens.end()) {
+        // TODO: handle unmatch end or else (syntax error)
+    }
 }

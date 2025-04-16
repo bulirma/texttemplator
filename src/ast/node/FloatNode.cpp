@@ -2,41 +2,39 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/variable/Variable.h"
 
 
 FloatNode::FloatNode(dbl_t value): m_value(value) {}
 
-bool FloatNode::is_intifiable() const {
-    return false;
+//bool FloatNode::is_intifiable() const {
+//    return false;
+//}
+//
+//bool FloatNode::is_floatifiable() const {
+//    return true;
+//}
+//
+//bool FloatNode::is_boolifiable() const {
+//    return true;
+//}
+//
+//bool FloatNode::is_stringifiable() const {
+//    return true;
+//}
+
+bool FloatNode::get_float(dbl_t& number) const {
+    number = m_value;
+    return true;
 }
 
-bool FloatNode::is_floatifiable() const {
-    return false;
+void FloatNode::infer_type() {
+    m_inferred_type = VarType::FLOAT;
 }
 
-bool FloatNode::is_boolifiable() const {
-    return false;
-}
-
-bool FloatNode::is_stringifiable() const {
-    return false;
-}
-
-bool FloatNode::get_int() const {
-    return false;
-}
-
-bool FloatNode::get_float() const {
-    return false;
-}
-
-bool FloatNode::get_bool() const {
-    return false;
-}
-
-bool FloatNode::get_str() const {
-    return false;
-}
+//VarType FloatNode::expr_type() const {
+//    return VarType::FLOAT;
+//}
 
 NodeType FloatNode::type() const {
     return NodeType::FLOAT;

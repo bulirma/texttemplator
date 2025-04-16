@@ -1,38 +1,41 @@
 #include "texttemplator/ast/node/DivNode.h"
 
+#include <cstdlib>
+#include <limits>
+
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/variable/Variable.h"
 
 
-bool DivNode::is_intifiable() const {
+bool DivNode::get_int([[maybe_unused]]i64_t& number) const {
     return false;
 }
 
-bool DivNode::is_floatifiable() const {
+bool DivNode::get_float(dbl_t& number) const {
+    dbl_t left, right;
+
+    // implicit conversion for int as well
+    bool la = m_left->get_float(left);
+    bool ra = m_right->get_float(right);
+
+    if (la && ra) {
+        if (fabs(right) < std::numeric_limits<dbl_t>::epsilon()) {
+            // TODO: handle zero division
+        }
+        number = left / right;
+        return true;
+    }
     return false;
 }
 
-bool DivNode::is_boolifiable() const {
-    return false;
-}
-
-bool DivNode::is_stringifiable() const {
-    return false;
-}
-
-bool DivNode::get_int() const {
-    return false;
-}
-
-bool DivNode::get_float() const {
-    return false;
-}
-
-bool DivNode::get_bool() const {
-    return false;
-}
-
-bool DivNode::get_str() const {
-    return false;
+void DivNode::infer_type() {
+    VarType left_type = m_left->m_inferred_type;
+    VarType right_type = m_right->m_inferred_type;
+    if (left_type == VarType::INT || left_type == VarType::FLOAT) {
+        if (right_type == VarType::INT || right_type == VarType::FLOAT) {
+            m_inferred_type = VarType::FLOAT;
+        }
+    }
 }
 
 NodeType DivNode::type() const {

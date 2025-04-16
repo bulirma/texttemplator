@@ -17,26 +17,18 @@
 #include "texttemplator/Util.h"
 
 
-//TokenizationResult::TokenizationResult(): m_success(true) {}
-//
-//TokenizationResult::TokenizationResult(ts_t line, ts_t column):
-//    m_line(line), m_column(column), m_success(false) {}
-
-Lexer::Lexer(const TemplateDirectives& template_directives, bool log):
-    m_log(log), m_template_directives(template_directives), m_token_list() {}
-
-Lexer::Lexer(TemplateDirectives&& template_directives, bool log):
-    m_log(log), m_template_directives(std::move(template_directives)), m_token_list() {}
+Lexer::Lexer(const TemplateDirectives& template_directives, logger_ptr_t logger):
+    m_template_directives(template_directives), m_token_list(), m_logger(logger) {}
 
 void Lexer::tokenize(const std::string& texttemplate_text) {
     Position position;
-    TextReader text_reader(position, m_token_list.get(), texttemplate_text,
+    TextReader text_reader(position, m_token_list.get(), texttemplate_text, m_logger,
                            m_template_directives.comment_start(),
                            m_template_directives.block_start(),
                            m_template_directives.expression_start());
-    TemplateCommentReader comment_reader(position, m_token_list.get(), texttemplate_text,
+    TemplateCommentReader comment_reader(position, m_token_list.get(), texttemplate_text, m_logger,
                                          m_template_directives.comment_end());
-    ControlReader control_reader(position, m_token_list.get(), texttemplate_text,
+    ControlReader control_reader(position, m_token_list.get(), texttemplate_text, m_logger,
                                  m_template_directives.block_end(),
                                  m_template_directives.expression_end());
     
@@ -46,6 +38,7 @@ void Lexer::tokenize(const std::string& texttemplate_text) {
     while (environment != Environment::EOS) {
         switch (environment) {
             case Environment::TEXT:
+                //m_logger->info("");
                 environment = text_reader.read();
                 break;
             case Environment::TMPL_COMMENT:
@@ -61,10 +54,3 @@ void Lexer::tokenize(const std::string& texttemplate_text) {
         // TODO: handle error
     }
 }
-
-//std::ostream& operator<<(std::ostream& stream, const Lexer& tokenizer) {
-//    for (auto&& token: tokenizer.m_token_list) {
-//        stream << *token << std::endl;
-//    }
-//    return stream;
-//}

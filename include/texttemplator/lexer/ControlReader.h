@@ -9,10 +9,10 @@
 #include "texttemplator/lexer/WordConsumer.h"
 
 
-class ControlReader: Reader {
+class ControlReader: public Reader {
     using Reader::Reader;
-    using Reader::is_token_at;
-    using Reader::consume_token;
+    //using Reader::is_token_at;
+    //using Reader::consume_token;
 
 private:
     const std::string m_control_end;
@@ -35,6 +35,7 @@ public:
     ControlReader(Position& position,
                   std::vector<std::unique_ptr<Token>>* token_list_ptr,
                   const std::string& text,
+                  logger_ptr_t logger,
                   const std::string& control_block_end,
                   const std::string& expression_end);
 

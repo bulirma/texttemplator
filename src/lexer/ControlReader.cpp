@@ -9,9 +9,10 @@
 ControlReader::ControlReader(Position& position,
                              token_list_t* token_list_ptr,
                              const std::string& text,
+                             logger_ptr_t logger,
                              const std::string& control_block_end,
                              const std::string& expression_end):
-    Reader(position, token_list_ptr, text),
+    Reader(position, token_list_ptr, text, logger),
     m_control_end(control_block_end),
     m_expression_end(expression_end),
     m_trim_control_end(MINUS_CHAR + control_block_end),
@@ -179,7 +180,8 @@ Environment ControlReader::read() {
             continue;
         }
 
-        return Environment::ERROR;
+        // TODO: throw exception
+        //return Environment::ERROR;
     }
 
     return Environment::EOS;

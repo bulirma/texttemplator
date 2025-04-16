@@ -91,8 +91,8 @@ target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 add_executable(example example/Main.cpp)
 add_executable(lexerreader_test tests/lexer/TextReader_Test.cpp)
 
-target_link_libraries(example PRIVATE ${LIBRARY_NAME})
-target_link_libraries(lexerreader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain)
+target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
+target_link_libraries(lexerreader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 
 include(CTest)
 include(Catch)

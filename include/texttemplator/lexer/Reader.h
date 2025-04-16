@@ -18,6 +18,7 @@ protected:
     Position& m_position;
     token_list_t* m_token_list_ptr;
     const std::string& m_text;
+    logger_ptr_t m_logger;
 
     ts_t is_token_at(const std::string& token_text, ts_t index) {
         ts_t supposive_end = index + token_text.size();
@@ -39,8 +40,9 @@ protected:
 public:
     Reader(Position& position,
            std::vector<std::unique_ptr<Token>>* token_list_ptr,
-           const std::string& text):
-        m_position(position), m_token_list_ptr(token_list_ptr), m_text(text) {}
+           const std::string& text,
+           logger_ptr_t logger):
+        m_position(position), m_token_list_ptr(token_list_ptr), m_text(text), m_logger(logger) {}
 
     virtual ~Reader() {}
 

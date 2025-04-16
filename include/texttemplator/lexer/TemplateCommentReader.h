@@ -5,15 +5,16 @@
 #include <string>
 #include <vector>
 
+#include "texttemplator/Alias.h"
 #include "texttemplator/lexer/Common.h"
 #include "texttemplator/lexer/Reader.h"
 #include "texttemplator/lexer/Token.h"
 
 
-class TemplateCommentReader: Reader {
+class TemplateCommentReader: public Reader {
     using Reader::Reader;
-    using Reader::is_token_at;
-    using Reader::consume_token;
+    //using Reader::is_token_at;
+    //using Reader::consume_token;
 
 private:
     const std::string m_comment_end;
@@ -25,6 +26,7 @@ public:
     TemplateCommentReader(Position& position,
                           token_list_t* token_list_ptr,
                           const std::string& text,
+                          logger_ptr_t logger,
                           const std::string& comment_block_end);
 
     Environment read() override;

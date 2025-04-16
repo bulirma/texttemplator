@@ -5,37 +5,34 @@
 
 BoolNode::BoolNode(bool value): m_value(value) {}
 
-bool BoolNode::is_intifiable() const {
-    return false;
+//bool BoolNode::is_intifiable() const {
+//    return false;
+//}
+//
+//bool BoolNode::is_floatifiable() const {
+//    return false;
+//}
+//
+//bool BoolNode::is_boolifiable() const {
+//    return true;
+//}
+//
+//bool BoolNode::is_stringifiable() const {
+//    return false;
+//}
+
+bool BoolNode::get_bool(bool& value) const {
+    value = m_value;
+    return true;
 }
 
-bool BoolNode::is_floatifiable() const {
-    return false;
+void BoolNode::infer_type() {
+    m_inferred_type = VarType::BOOL;
 }
 
-bool BoolNode::is_boolifiable() const {
-    return false;
-}
-
-bool BoolNode::is_stringifiable() const {
-    return false;
-}
-
-bool BoolNode::get_int() const {
-    return false;
-}
-
-bool BoolNode::get_float() const {
-    return false;
-}
-
-bool BoolNode::get_bool() const {
-    return false;
-}
-
-bool BoolNode::get_str() const {
-    return false;
-}
+//VarType BoolNode::expr_type() const {
+//    return VarType::INT;
+//}
 
 NodeType BoolNode::type() const {
     return NodeType::BOOL;
