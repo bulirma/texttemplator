@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+GreaterThanNode::GreaterThanNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool GreaterThanNode::is_intifiable() const {
 //    return false;
 //}
@@ -56,4 +58,7 @@ void GreaterThanNode::infer_type() {
 
 NodeType GreaterThanNode::type() const {
     return NodeType::GT;
+}
+
+void GreaterThanNode::eval(str_t& output) {
 }

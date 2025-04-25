@@ -15,7 +15,9 @@ private:
     std::unique_ptr<ExprNode> m_end;
 
 public:
-    RangeNode(std::unique_ptr<ExprNode>&& source,
+    RangeNode(logger_ptr_t logger,
+              Position position,
+              std::unique_ptr<ExprNode>&& source,
               std::unique_ptr<ExprNode>&& begin,
               std::unique_ptr<ExprNode>&& end);
 
@@ -29,6 +31,7 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

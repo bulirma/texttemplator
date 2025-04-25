@@ -20,10 +20,10 @@ private:
     const std::string m_comment_end;
     const std::string m_trim_comment_end;
 
-    std::tuple<TokenType, ts_t> search_token(Position& position) override;
+    std::tuple<TokenType, ts_t> search_token(TextPosition& position) override;
 
 public:
-    TemplateCommentReader(Position& position,
+    TemplateCommentReader(TextPosition& position,
                           token_list_t* token_list_ptr,
                           const std::string& text,
                           logger_ptr_t logger,

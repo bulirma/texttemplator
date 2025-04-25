@@ -3,9 +3,11 @@
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/variable/Variable.h"
+#include <string>
 
 
-FloatNode::FloatNode(dbl_t value): m_value(value) {}
+FloatNode::FloatNode(logger_ptr_t logger, Position position, dbl_t value):
+    ExprNode(logger, position), m_value(value) {}
 
 //bool FloatNode::is_intifiable() const {
 //    return false;
@@ -40,3 +42,6 @@ NodeType FloatNode::type() const {
     return NodeType::FLOAT;
 }
 
+void FloatNode::eval(str_t& output) {
+    output += std::to_string(m_value);
+}

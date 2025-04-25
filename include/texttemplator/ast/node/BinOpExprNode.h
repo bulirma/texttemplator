@@ -13,10 +13,13 @@ protected:
     std::unique_ptr<ExprNode> m_left;
     std::unique_ptr<ExprNode> m_right;
 public:
-    BinOpExprNode(): m_left(nullptr), m_right(nullptr) {}
-    BinOpExprNode(std::unique_ptr<ExprNode>&& left,
+    BinOpExprNode(logger_ptr_t logger, Position position):
+        ExprNode(logger, position), m_left(nullptr), m_right(nullptr) {}
+    BinOpExprNode(logger_ptr_t logger,
+                  Position position,
+                  std::unique_ptr<ExprNode>&& left,
                   std::unique_ptr<ExprNode>&& right):
-        m_left(std::move(left)), m_right(std::move(right)) {}
+        ExprNode(logger, position), m_left(std::move(left)), m_right(std::move(right)) {}
 
     //bool is_intifiable() const override {
     //    return m_left->is_intifiable() && m_right->is_intifiable();

@@ -18,9 +18,11 @@
 //                     std::unique_ptr<ExprNode>&& right):
 //    BinOpExprNode(std::move(left), std::move(right)), m_memory(memory), m_variable_ptr(nullptr) {}
 
-IndexNode::IndexNode(std::unique_ptr<ExprNode>&& left,
+IndexNode::IndexNode(logger_ptr_t logger,
+                     Position position, 
+                     std::unique_ptr<ExprNode>&& left,
                      std::unique_ptr<ExprNode>&& right):
-    BinOpExprNode(std::move(left), std::move(right)), m_variable_ptr(nullptr) {}
+    BinOpExprNode(logger, position, std::move(left), std::move(right)), m_variable_ptr(nullptr) {}
 
 //bool IndexNode::is_intifiable() const {
 //    return false;
@@ -102,4 +104,8 @@ void IndexNode::infer_type() {
 
 NodeType IndexNode::type() const {
     return NodeType::INDEX;
+}
+
+void IndexNode::eval(str_t& output) {
+
 }

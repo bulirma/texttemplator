@@ -7,6 +7,7 @@
 
 
 class VarNode: public ExprNode {
+    friend class AssignmentNode;
     friend class IndexNode;
     //friend class RangeNode;
 
@@ -14,7 +15,7 @@ private:
     Variable* m_varibale_ptr;
 
 public:
-    VarNode(Variable* varibale_ptr);
+    VarNode(logger_ptr_t logger, Position position, Variable* varibale_ptr);
 
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
@@ -30,6 +31,7 @@ public:
     //VarType expr_type() const override;
     
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

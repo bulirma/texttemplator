@@ -11,7 +11,7 @@ private:
     str_t m_value;
 
 public:
-    StrNode(const str_t& value);
+    StrNode(logger_ptr_t logger, Position position, const str_t& value);
 
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
@@ -27,6 +27,7 @@ public:
     //VarType expr_type() const override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 #endif // !_TEXTTEMPLATOR_STR_NODE_H_

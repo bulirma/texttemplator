@@ -21,7 +21,7 @@ Lexer::Lexer(const TemplateDirectives& template_directives, logger_ptr_t logger)
     m_template_directives(template_directives), m_token_list(), m_logger(logger) {}
 
 void Lexer::tokenize(const std::string& texttemplate_text) {
-    Position position;
+    TextPosition position;
     TextReader text_reader(position, m_token_list.get(), texttemplate_text, m_logger,
                            m_template_directives.comment_start(),
                            m_template_directives.block_start(),

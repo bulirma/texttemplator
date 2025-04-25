@@ -6,10 +6,12 @@
 #include "texttemplator/variable/Variable.h"
 
 
-RangeNode::RangeNode(std::unique_ptr<ExprNode>&& source,
+RangeNode::RangeNode(logger_ptr_t logger,
+                     Position position,
+                     std::unique_ptr<ExprNode>&& source,
                      std::unique_ptr<ExprNode>&& begin,
                      std::unique_ptr<ExprNode>&& end):
-    m_source(std::move(source)), m_begin(std::move(begin)), m_end(std::move(end)) {}
+    ExprNode(logger, position), m_source(std::move(source)), m_begin(std::move(begin)), m_end(std::move(end)) {}
 
 //bool RangeNode::is_intifiable() const {
 //    return false;
@@ -74,4 +76,7 @@ void RangeNode::infer_type() {
 
 NodeType RangeNode::type() const {
     return NodeType::RANGE;
+}
+
+void RangeNode::eval(str_t& output) {
 }

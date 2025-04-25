@@ -9,6 +9,8 @@ class NilNode: public ExprNode {
 private:
 
 public:
+    NilNode(logger_ptr_t logger, Position position);
+
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
     //bool is_boolifiable() const override;
@@ -23,6 +25,7 @@ public:
     //VarType expr_type() const override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 #endif // !_TEXTTEMPLATOR_NIL_NODE_H_

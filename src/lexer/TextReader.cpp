@@ -6,7 +6,7 @@
 #include "texttemplator/lexer/TokenType.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 
-TextReader::TextReader(Position& position,
+TextReader::TextReader(TextPosition& position,
                        token_list_t* token_list_ptr,
                        const std::string& text,
                        logger_ptr_t logger,
@@ -22,7 +22,7 @@ TextReader::TextReader(Position& position,
     m_trim_expression_start(expression_start + MINUS_CHAR) {}
 
 
-std::tuple<TokenType, ts_t> TextReader::search_token(Position& position) {
+std::tuple<TokenType, ts_t> TextReader::search_token(TextPosition& position) {
     TokenType type = TokenType::UNDEFINED;
     ts_t token_length;
 
@@ -77,13 +77,22 @@ std::tuple<TokenType, ts_t> TextReader::search_token(Position& position) {
 }
 
 Environment TextReader::read() {
-    Position p = m_position;
+    TextPosition p = m_position;
     Environment environment;
 
     auto result = search_token(p);
 
     TokenType type = std::get<0>(result);
     ts_t token_length = std::get<1>(result);
+
+    if (m_logger != nullptr) {
+        m_logger->debug("reading text at {0} (l: {1}, c: {2})",
+                        m_position.m_index, m_position.m_line, m_position.m_column);
+        m_logger->trace("found text at {0} (l: {1}, c: {2}), ending at {3} (l: {4}, c: {5})",
+                        m_position.m_index, m_position.m_line, m_position.m_column,
+                        p.m_index, p.m_line, p.m_column);
+        m_logger->trace("found token {0}", TokenTypeRepr[static_cast<ts_t>(type)]);
+    }
 
     std::string&& text = m_text.substr(m_position.m_index, p.m_index - m_position.m_index);
     m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::TEXT,

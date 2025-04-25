@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+NotEqualNode::NotEqualNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool NotEqualNode::is_intifiable() const {
 //    return false;
 //}
@@ -68,4 +70,7 @@ void NotEqualNode::infer_type() {
 
 NodeType NotEqualNode::type() const {
     return NodeType::NEQ;
+}
+
+void NotEqualNode::eval(str_t& output) {
 }

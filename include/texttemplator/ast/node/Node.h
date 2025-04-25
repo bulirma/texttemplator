@@ -3,7 +3,7 @@
 
 
 #include "texttemplator/Alias.h"
-#include "texttemplator/lexer/Common.h"
+#include "texttemplator/Position.h"
 
 
 enum class NodeType {
@@ -28,12 +28,15 @@ enum class NodeType {
 
 class Node {
 protected:
-    //Position m_position;
+    logger_ptr_t m_logger;
+    Position m_position;
 
 public:
+    Node(logger_ptr_t logger, Position position): m_logger(logger), m_position(position) {}
     virtual ~Node() {}
 
     virtual NodeType type() const = 0;
+    virtual void eval(str_t& output) = 0;
 };
 
 

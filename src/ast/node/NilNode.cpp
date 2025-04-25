@@ -2,6 +2,8 @@
 #include "texttemplator/variable/Variable.h"
 
 
+NilNode::NilNode(logger_ptr_t logger, Position position): ExprNode(logger, position) {}
+
 //bool NilNode::is_intifiable() const {
 //    return false;
 //}
@@ -28,4 +30,8 @@ void NilNode::infer_type() {
 
 NodeType NilNode::type() const {
     return NodeType::NIL;
+}
+
+void NilNode::eval(str_t& output) {
+    // TODO: error
 }

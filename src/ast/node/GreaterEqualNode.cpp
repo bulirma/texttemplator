@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+GreaterEqualNode::GreaterEqualNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool GreaterEqualNode::is_intifiable() const {
 //    return false;
 //}
@@ -56,4 +58,7 @@ void GreaterEqualNode::infer_type() {
 
 NodeType GreaterEqualNode::type() const {
     return NodeType::GEQ;
+}
+
+void GreaterEqualNode::eval(str_t& output) {
 }

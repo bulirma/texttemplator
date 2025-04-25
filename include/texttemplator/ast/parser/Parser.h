@@ -18,6 +18,7 @@ private:
     const token_list_t& m_tokens;
     AssocArrVariable& m_memory;
     ExpressionParser m_expression_parser;
+    logger_ptr_t m_logger;
 
     const_token_list_it_t parse_container(node_list_t& container, const_token_list_it_t begin,
                                           bool trim_next_text_node_left = false);
@@ -27,7 +28,7 @@ private:
     const_token_list_it_t parse_else();
 
 public:
-    Parser(const token_list_t& tokens, AssocArrVariable& memory);
+    Parser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger);
 
     void parse();
 

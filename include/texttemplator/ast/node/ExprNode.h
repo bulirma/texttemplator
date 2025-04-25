@@ -41,7 +41,8 @@ protected:
     }
 
 public:
-    ExprNode(): m_is_silent(false), m_inferred_type(VarType::UNDEFINED) {}
+    ExprNode(logger_ptr_t logger, Position position):
+        Node(logger, position), m_is_silent(false), m_inferred_type(VarType::UNDEFINED) {}
 
     //virtual bool is_intifiable() const = 0;
     //virtual bool is_floatifiable() const = 0;
@@ -92,6 +93,38 @@ public:
 
     VarType expr_type() const {
         return m_inferred_type;
+    }
+
+    void eval(str_t& output) override {
+        str_t text;
+        bool available = false;
+        switch (m_inferred_type) {
+            case VarType::INT: {
+                i64_t number;
+                available = get_int(number);
+                if (available) {
+                    text = std::to_string(number);
+                }
+                break;
+            }
+            case VarType::FLOAT: {
+                dbl_t number;
+                available = get_float(number);
+                if (available) {
+                    text = std::to_string(number);
+                }
+                break;
+            }
+            case VarType::STRING:
+                available = get_str(text);
+                break;
+            default:
+                break;
+        }
+        if (!available) {
+            // TODO: error
+        }
+        output += text;
     }
 };
 

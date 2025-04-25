@@ -4,6 +4,8 @@
 #include "texttemplator/variable/Variable.h"
 
 
+LessEqualNode::LessEqualNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool LessEqualNode::is_intifiable() const {
 //    return false;
 //}
@@ -57,4 +59,7 @@ void LessEqualNode::infer_type() {
 
 NodeType LessEqualNode::type() const {
     return NodeType::LEQ;
+}
+
+void LessEqualNode::eval(str_t& output) {
 }

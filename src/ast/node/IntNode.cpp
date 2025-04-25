@@ -3,9 +3,10 @@
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/variable/Variable.h"
+#include <string>
 
 
-IntNode::IntNode(i64_t value): m_value(value) {}
+IntNode::IntNode(logger_ptr_t logger, Position position, i64_t value): ExprNode(logger, position), m_value(value) {}
 
 //bool IntNode::is_intifiable() const {
 //    return true;
@@ -43,4 +44,8 @@ void IntNode::infer_type() {
 
 NodeType IntNode::type() const {
     return NodeType::INT;
+}
+
+void IntNode::eval(str_t& output) {
+    output += std::to_string(m_value);
 }

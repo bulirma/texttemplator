@@ -1,8 +1,20 @@
 #include "texttemplator/ast/node/AssignmentNode.h"
 
-#include "texttemplator/Alias.h"
-#include "texttemplator/ast/node/Node.h"
+#include <memory>
 
+#include "texttemplator/Alias.h"
+#include "texttemplator/ast/node/BinOpExprNode.h"
+#include "texttemplator/ast/node/Node.h"
+#include "texttemplator/ast/node/VarNode.h"
+#include "texttemplator/variable/BoolVariable.h"
+#include "texttemplator/variable/FloatVariable.h"
+#include "texttemplator/variable/IntVariable.h"
+#include "texttemplator/variable/StrVariable.h"
+#include "texttemplator/variable/Variable.h"
+
+
+AssignmentNode::AssignmentNode(logger_ptr_t logger, Position position, AssocArrVariable& memory):
+    BinOpExprNode(logger, position), m_memory(memory) {}
 
 //bool AssignmentNode::is_intifiable() const {
 //    return false;
@@ -41,5 +53,128 @@ void AssignmentNode::infer_type() {
 }
 
 NodeType AssignmentNode::type() const {
-    return NodeType::SUM;
+    return NodeType::ASSIGN;
+}
+
+void AssignmentNode::eval(str_t& output) {
+    if (m_left->type() != NodeType::VAR) {
+        // TODO: error
+    }
+    VarNode* left = dynamic_cast<VarNode*>(m_left.get());
+    VarType left_value_type = m_left->m_inferred_type;
+    VarType right_value_type = m_right->m_inferred_type;
+    const std::string& fullname = left->m_varibale_ptr->fullname();
+    if (left_value_type != right_value_type) {
+        std::unique_ptr<Variable>&& variable = nullptr;
+        switch (right_value_type) {
+            case VarType::INT: {
+                i64_t value;
+                bool va = m_right->get_int(value);
+                if (!va) {
+                    // TODO: error
+                }
+                variable = std::make_unique<IntVariable>(fullname, value);
+                break;
+            }
+            case VarType::FLOAT: {
+                dbl_t value;
+                bool va = m_right->get_float(value);
+                if (!va) {
+                    // TODO: error
+                }
+                variable = std::make_unique<FloatVariable>(fullname, value);
+                break;
+            }
+            case VarType::BOOL: {
+                bool value;
+                bool va = m_right->get_bool(value);
+                if (!va) {
+                    // TODO: error
+                }
+                variable = std::make_unique<BoolVariable>(fullname, value);
+                break;
+            }
+            case VarType::STRING: {
+                std::string text;
+                bool ta = m_right->get_str(text);
+                if (!ta) {
+                    // TODO: error
+                }
+                variable = std::make_unique<StrVariable>(fullname, text);
+                break;
+            }
+            case VarType::ASSOC_ARR: {
+                // TODO: error - cannot be different type
+                break;
+            }
+            case VarType::NIL: {
+                variable = std::make_unique<NilVariable>(fullname);
+                break;
+            }
+            case VarType::UNDEFINED:
+                // TODO: error
+                break;
+        }
+        m_memory.set_var(fullname, std::move(variable));
+    } else {
+        switch (right_value_type) {
+            case VarType::INT: {
+                i64_t value;
+                bool va = m_right->get_int(value);
+                if (!va) {
+                    // TODO: error
+                }
+                IntVariable* var = dynamic_cast<IntVariable*>(m_memory.get_var(fullname));
+                var->value(value);
+                break;
+            }
+            case VarType::FLOAT: {
+                dbl_t value;
+                bool va = m_right->get_float(value);
+                if (!va) {
+                    // TODO: error
+                }
+                FloatVariable* var = dynamic_cast<FloatVariable*>(m_memory.get_var(fullname));
+                var->value(value);
+                break;
+            }
+            case VarType::BOOL: {
+                bool value;
+                bool va = m_right->get_bool(value);
+                if (!va) {
+                    // TODO: error
+                }
+                BoolVariable* var = dynamic_cast<BoolVariable*>(m_memory.get_var(fullname));
+                var->value(value);
+                break;
+            }
+            case VarType::STRING: {
+                std::string text;
+                bool ta = m_right->get_str(text);
+                if (!ta) {
+                    // TODO: error
+                }
+                StrVariable* var = dynamic_cast<StrVariable*>(m_memory.get_var(fullname));
+                var->value(text);
+                break;
+            }
+            case VarType::ASSOC_ARR: {
+                VarNode* right = dynamic_cast<VarNode*>(m_right.get());
+                left->m_varibale_ptr = right->m_varibale_ptr;
+                break;
+            }
+            case VarType::NIL:
+                // should just pass
+                break;
+            case VarType::UNDEFINED:
+                // TODO: error
+                break;
+        }
+    }
+    str_t text;
+    bool ta = get_str(text);
+    if (!ta) {
+        // TODO: error
+    }
+    output += text;
 }

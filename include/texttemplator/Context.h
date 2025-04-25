@@ -13,21 +13,20 @@
 class Context {
 private:
     AssocArrVariable m_memory;
-    std::vector<str_t> m_strs;
 
 public:
     Context();
 
-    std::optional<bool> get_bool(std::string name);
+    std::optional<bool> get_bool(const std::string& name);
     void set_bool(const std::string& name, bool value);
 
-    std::optional<i64_t> get_int(std::string name);
+    std::optional<i64_t> get_int(const std::string& name);
     void set_int(const std::string& name, i64_t value);
 
-    std::optional<dbl_t> get_float(std::string name);
+    std::optional<dbl_t> get_float(const std::string& name);
     void set_float(const std::string& name, dbl_t value);
 
-    std::optional<std::string> get_str(std::string name);
+    std::optional<std::string> get_str(const std::string& name);
     void set_str(const std::string& name, const std::string& value);
 };
 

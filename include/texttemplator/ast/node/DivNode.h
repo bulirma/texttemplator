@@ -11,6 +11,8 @@ class DivNode: public BinOpExprNode {
     friend Parser;
 
 public:
+    DivNode(logger_ptr_t logger, Position position);
+
     //bool is_boolifiable() const override;
     //bool is_stringifiable() const override;
     
@@ -22,6 +24,7 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

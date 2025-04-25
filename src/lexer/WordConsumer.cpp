@@ -7,10 +7,10 @@
 #include "texttemplator/lexer/TokenType.h"
 
 
-WordConsumer::WordConsumer(token_list_t* token_list_ptr, const std::string& text):
-    Consumer(token_list_ptr, text) {}
+WordConsumer::WordConsumer(token_list_t* token_list_ptr, const std::string& text, logger_ptr_t logger):
+    Consumer(token_list_ptr, text, logger) {}
 
-TokenType WordConsumer::consume(Position& position) {
+TokenType WordConsumer::consume(TextPosition& position) {
     for (const auto& text_token: WordConsumer::text_tokens) {
         ts_t length = text_token.first.size();
         ts_t supposive_end = position.m_index + length;

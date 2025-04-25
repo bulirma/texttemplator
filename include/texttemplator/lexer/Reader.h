@@ -15,7 +15,7 @@
 
 class Reader {
 protected:
-    Position& m_position;
+    TextPosition& m_position;
     token_list_t* m_token_list_ptr;
     const std::string& m_text;
     logger_ptr_t m_logger;
@@ -29,16 +29,16 @@ protected:
         return eq ? supposive_end - index : 0;
     }
 
-    void consume_token(Position& position, TokenType type, ts_t length) {
+    void consume_token(TextPosition& position, TokenType type, ts_t length) {
         m_token_list_ptr->push_back(std::make_unique<Token>(type, position.m_line, position.m_column));
         position.m_index += length;
         position.m_column += length;
     }
 
-    virtual std::tuple<TokenType, ts_t> search_token(Position& position) = 0;
+    virtual std::tuple<TokenType, ts_t> search_token(TextPosition& position) = 0;
 
 public:
-    Reader(Position& position,
+    Reader(TextPosition& position,
            std::vector<std::unique_ptr<Token>>* token_list_ptr,
            const std::string& text,
            logger_ptr_t logger):

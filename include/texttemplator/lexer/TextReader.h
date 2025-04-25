@@ -15,7 +15,7 @@
 
 
 class TextReader: public Reader {
-    using Reader::Reader;
+    //using Reader::Reader;
     //using Reader::is_token_at;
     //using Reader::consume_token;
 
@@ -27,10 +27,10 @@ private:
     const std::string m_trim_control_start;
     const std::string m_trim_expression_start;
 
-    std::tuple<TokenType, ts_t> search_token(Position& position) override;
+    std::tuple<TokenType, ts_t> search_token(TextPosition& position) override;
 
 public:
-    TextReader(Position& position,
+    TextReader(TextPosition& position,
                std::vector<std::unique_ptr<Token>>* token_list_ptr,
                const std::string& text,
                logger_ptr_t logger,

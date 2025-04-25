@@ -5,6 +5,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+MatchNode::MatchNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool MatchNode::is_intifiable() const {
 //    return false;
 //}
@@ -43,4 +45,7 @@ void MatchNode::infer_type() {
 
 NodeType MatchNode::type() const {
     return NodeType::MATCH;
+}
+
+void MatchNode::eval(str_t& output) {
 }

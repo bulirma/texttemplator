@@ -23,16 +23,16 @@ private:
     CharConsumer m_char_consumer;
     NumberConsumer m_number_consumer;
 
-    bool consume_end(Position& position);
-    void consume_white_space(Position& position);
-    void consume_line(Position& position);
-    bool consume_string(Position& position);
-    bool consume_identifier(Position& position);
+    bool consume_end(TextPosition& position);
+    void consume_white_space(TextPosition& position);
+    void consume_line(TextPosition& position);
+    bool consume_string(TextPosition& position);
+    bool consume_identifier(TextPosition& position);
 
-    std::tuple<TokenType, ts_t> search_token([[maybe_unused]] Position& position) override;
+    std::tuple<TokenType, ts_t> search_token([[maybe_unused]] TextPosition& position) override;
 
 public:
-    ControlReader(Position& position,
+    ControlReader(TextPosition& position,
                   std::vector<std::unique_ptr<Token>>* token_list_ptr,
                   const std::string& text,
                   logger_ptr_t logger,

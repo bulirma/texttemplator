@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/ast/node/ExprNode.h"
 
@@ -15,11 +16,14 @@ private:
     std::unique_ptr<ExprNode> m_step;
 
 public:
-    ForNode(std::unique_ptr<ExprNode>&& m_init,
+    ForNode(logger_ptr_t logger,
+            Position position,
+            std::unique_ptr<ExprNode>&& m_init,
             std::unique_ptr<ExprNode>&& m_condition,
             std::unique_ptr<ExprNode>&& m_step);
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

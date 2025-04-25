@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+IntDivNode::IntDivNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool IntDivNode::is_intifiable() const {
 //    return false;
 //}
@@ -48,4 +50,7 @@ void IntDivNode::infer_type() {
 
 NodeType IntDivNode::type() const {
     return NodeType::INTDIV;
+}
+
+void ContainerNode::eval(str_t& output) {
 }

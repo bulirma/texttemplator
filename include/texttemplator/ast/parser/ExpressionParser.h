@@ -17,9 +17,10 @@ class ExpressionParser {
 private:
     const token_list_t& m_tokens;
     AssocArrVariable& m_memory;
+    logger_ptr_t m_logger;
 
     void create_literal_operand_node(operand_stack_t& operands, const Token* token);
-    void create_operator_node(operand_stack_t& operands, BinOperator op);
+    void create_operator_node(operand_stack_t& operands, BinOperator op, Position position);
 
     bool is_subscript_range(const_token_list_it_t begin, const_token_list_it_t end);
     const_token_list_it_t handle_subscript_operand(operand_stack_t& operands,
@@ -30,7 +31,7 @@ private:
                                                  const_token_list_it_t token_it);
 
 public:
-    ExpressionParser(const token_list_t& tokens, AssocArrVariable& memory);
+    ExpressionParser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger);
 
     std::unique_ptr<ExprNode> parse(const_token_list_it_t begin, const_token_list_it_t end);
 

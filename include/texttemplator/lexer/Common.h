@@ -2,21 +2,21 @@
 #define _TEXTTEMPLATOR_LEXER_COMMON_H_
 
 
-#include "texttemplator/Alias.h"
 #include <cstddef>
+
+#include "texttemplator/Alias.h"
+#include "texttemplator/Position.h"
 
 
 enum class Environment { TEXT, TMPL_COMMENT, CONTROL, EOS };
 
-struct Position {
+struct TextPosition: public Position {
 public:
-    std::size_t m_column;
     std::size_t m_index;
-    std::size_t m_line;
 
-    Position(): m_column(1), m_index(0), m_line(1) {}
+    TextPosition(): Position(1, 1), m_index(0) {}
 
-    void set(const Position& position) {
+    void set(const TextPosition& position) {
         m_column = position.m_column;
         m_index = position.m_index;
         m_line = position.m_line;

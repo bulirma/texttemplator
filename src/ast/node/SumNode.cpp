@@ -1,9 +1,12 @@
 #include "texttemplator/ast/node/SumNode.h"
 
 #include "texttemplator/Alias.h"
+#include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/variable/Variable.h"
 
+
+SumNode::SumNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
 //bool SumNode::is_intifiable() const {
 //    if (m_left->is_intifiable() && m_right->is_intifiable()) {

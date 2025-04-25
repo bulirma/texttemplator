@@ -14,8 +14,8 @@
 #include "texttemplator/lexer/TokenType.h"
 
 
-Parser::Parser(const token_list_t& tokens, AssocArrVariable& memory):
-    m_tokens(tokens), m_memory(memory), m_expression_parser(m_tokens, m_memory) {}
+Parser::Parser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger):
+    m_tokens(tokens), m_memory(memory), m_expression_parser(m_tokens, m_memory, logger), m_logger(logger) {}
 
 const_token_list_it_t Parser::parse_container(node_list_t& container, const_token_list_it_t begin,
                                               bool trim_left_next_text_node) {
@@ -23,7 +23,8 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
         switch (it->get()->type()) {
             case TokenType::TEXT: {
                 const TextContentToken* token = static_cast<const TextContentToken*>(it->get());
-                std::unique_ptr<TextNode> text_node = std::make_unique<TextNode>(token->text());
+                std::unique_ptr<TextNode> text_node =
+                    std::make_unique<TextNode>(m_logger, Position::from_token(*token), token->text());
                 if (trim_left_next_text_node) {
                     text_node->trim_left();
                     trim_left_next_text_node = false;
@@ -118,7 +119,9 @@ const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list
     std::unique_ptr<ExprNode> init_node = m_expression_parser.parse(begin + 1, init_end);
     std::unique_ptr<ExprNode> condition_node = m_expression_parser.parse(init_end + 1, condition_end);
     std::unique_ptr<ExprNode> step_node = m_expression_parser.parse(condition_end + 1, step_end);
-    std::unique_ptr<ForNode> for_node = std::make_unique<ForNode>(std::move(init_node),
+    std::unique_ptr<ForNode> for_node = std::make_unique<ForNode>(m_logger,
+                                                                  Position::from_token(*((begin - 1)->get())),
+                                                                  std::move(init_node),
                                                                   std::move(condition_node), 
                                                                   std::move(step_node));
     TokenType header_end_type = header_end->get()->type();
@@ -143,7 +146,8 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
     const_token_list_it_t condition_end =
         find_closest_token_backwards(m_tokens, header_end - 1, TokenType::PARENTH_CLOSE);
     std::unique_ptr<ExprNode> condition_node = m_expression_parser.parse(begin + 1, condition_end);
-    std::unique_ptr<IfNode> if_node = std::make_unique<IfNode>(std::move(condition_node));
+    std::unique_ptr<IfNode> if_node =
+        std::make_unique<IfNode>(m_logger, Position::from_token(*((begin - 1)->get())), std::move(condition_node));
     TokenType header_end_type = header_end->get()->type();
     if (is_control && header_end_type != TokenType::BRACE_OPEN) {
         // TODO: handle early closing of block (error)
@@ -165,7 +169,8 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
             std::unique_ptr<ContainerNode> else_node = std::unique_ptr<ContainerNode>(else_node_observer);
             if_node->m_else = std::move(else_node);
         } else if (next_token_type == TokenType::BRACE_OPEN) {
-            std::unique_ptr<ContainerNode> else_node = std::make_unique<ContainerNode>();
+            std::unique_ptr<ContainerNode> else_node =
+                std::make_unique<ContainerNode>(m_logger, Position::from_token(*((end + 1)->get())));
             end = parse_statements(else_node->m_body, end + 2, true);
         } else if (next_token_type != TokenType::TRIM_BLOCK_CLOSE && next_token_type != TokenType::BLOCK_CLOSE) {
             // TODO: handle syntax error
@@ -181,7 +186,8 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
 }
 
 void Parser::parse() {
-    ContainerNode root;
+    Position begin;
+    ContainerNode root(m_logger, begin);
     const_token_list_it_t end = parse_container(root.m_body, m_tokens.begin());
     if (end != m_tokens.end()) {
         // TODO: handle unmatch end or else (syntax error)

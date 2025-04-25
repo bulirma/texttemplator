@@ -12,28 +12,20 @@
 class StrVariable: public Variable {
     using Variable::Variable;
 private:
-    const std::vector<str_t>& m_memory;
-    str_ptr m_pointer;
+    str_t m_value;
 
 public:
-    StrVariable(const std::string& name, str_ptr pointer, const std::vector<str_t>& string_memory): 
-        Variable(name), m_memory(string_memory), m_pointer(pointer) {}
+    StrVariable(const std::string& fullname, const str_t& value): 
+        Variable(fullname), m_value(value) {}
 
-    using Variable::name;
+    //using Variable::fullname;
 
-    inline void pointer(str_ptr pointer) {
-        if (pointer >= m_memory.size()) {
-            throw "pointer outside of allocated string memory";
-        }
-        m_pointer = pointer;
+    inline void value(const str_t& value) {
+        m_value = value;
     }
 
-    inline str_ptr pointer() const {
-        return m_pointer;
-    }
-
-    inline const std::string& value() const {
-        return m_memory[m_pointer];
+    inline str_t value() {
+        return m_value;
     }
 
     VarType type() const override {

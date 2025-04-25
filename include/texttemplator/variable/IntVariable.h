@@ -16,7 +16,7 @@ private:
 public:
     IntVariable(const std::string& name, i64_t value): Variable(name), m_value(value) {}
 
-    using Variable::name;
+    //using Variable::fullname;
 
     inline void value(i64_t value) {
         m_value = value;

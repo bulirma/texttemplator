@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+AndNode::AndNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool AndNode::is_intifiable() const {
 //    return false;
 //}
@@ -40,4 +42,7 @@ void AndNode::infer_type() {
 
 NodeType AndNode::type() const {
     return NodeType::AND;
+}
+
+void AndNode::eval(str_t& output) {
 }

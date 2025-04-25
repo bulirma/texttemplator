@@ -4,11 +4,16 @@
 
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
+#include "texttemplator/variable/AssocArrVariable.h"
 
 
 class AssignmentNode: public BinOpExprNode {
-
+private:
+    AssocArrVariable& m_memory;
+    
 public:
+    AssignmentNode(logger_ptr_t logger, Position position, AssocArrVariable& memory);
+
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
     //bool is_boolifiable() const override;
@@ -22,6 +27,7 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

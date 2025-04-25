@@ -89,11 +89,17 @@ target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 
 
 add_executable(example example/Main.cpp)
-add_executable(lexerreader_test tests/lexer/TextReader_Test.cpp)
+add_executable(lexer-text-reader_test tests/lexer/TextReader_Test.cpp)
+add_executable(lexer-template-comment-reader_test tests/lexer/TemplateCommentReader_Test.cpp)
+add_executable(lexer-number-consumer_test tests/lexer/NumberConsumer_Test.cpp)
 
 target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
-target_link_libraries(lexerreader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(lexer-text-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(lexer-template-comment-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(lexer-number-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 
 include(CTest)
 include(Catch)
-catch_discover_tests(lexerreader_test)
+catch_discover_tests(lexer-text-reader_test)
+catch_discover_tests(lexer-template-comment-reader_test)
+catch_discover_tests(lexer-number-consumer_test)

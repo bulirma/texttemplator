@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+LessThanNode::LessThanNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool LessThanNode::is_intifiable() const {
 //    return false;
 //}
@@ -56,4 +58,7 @@ void LessThanNode::infer_type() {
 
 NodeType LessThanNode::type() const {
     return NodeType::LT;
+}
+
+void LessThanNode::eval(str_t& output) {
 }

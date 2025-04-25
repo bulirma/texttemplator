@@ -9,6 +9,7 @@
 class SumNode: public BinOpExprNode {
 
 public:
+    SumNode(logger_ptr_t logger, Position position);
 
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;

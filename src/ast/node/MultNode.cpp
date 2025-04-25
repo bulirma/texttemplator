@@ -6,6 +6,8 @@
 #include "texttemplator/variable/Variable.h"
 
 
+MultNode::MultNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool MultNode::is_intifiable() const {
 //    bool left = m_left->is_intifiable() || m_left->is_floatifiable();
 //    bool right = m_right->is_intifiable() || m_right->is_floatifiable();
@@ -112,4 +114,7 @@ void MultNode::infer_type() {
 
 NodeType MultNode::type() const {
     return NodeType::MULT;
+}
+
+void MultNode::eval(str_t& output) {
 }

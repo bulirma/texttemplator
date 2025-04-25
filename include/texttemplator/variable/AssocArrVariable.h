@@ -20,9 +20,9 @@ private:
     memory_t* get_assoc(const std::vector<std::string>& path);
 
 public:
-    AssocArrVariable(const std::string& name): Variable(name), m_vars() {}
+    AssocArrVariable(const std::string& fullname);
 
-    using Variable::name;
+    //using Variable::fullname;
 
     Variable* get_var(const std::string& name);
     void set_var(const std::string& name, std::unique_ptr<Variable>&& value);

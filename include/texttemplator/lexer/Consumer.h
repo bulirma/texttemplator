@@ -12,14 +12,15 @@ class Consumer {
 protected:
     token_list_t* m_token_list_ptr;
     const std::string& m_text;
+    logger_ptr_t m_logger;
 
 public:
-    Consumer(token_list_t* token_list_ptr, const std::string& text):
-        m_token_list_ptr(token_list_ptr), m_text(text) {}
+    Consumer(token_list_t* token_list_ptr, const std::string& text, logger_ptr_t logger):
+        m_token_list_ptr(token_list_ptr), m_text(text), m_logger(logger) {}
     
     virtual ~Consumer() {}
 
-    virtual TokenType consume(Position& position) = 0;
+    virtual TokenType consume(TextPosition& position) = 0;
 };
 
 

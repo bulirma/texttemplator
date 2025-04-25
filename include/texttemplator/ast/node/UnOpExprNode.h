@@ -12,8 +12,10 @@ class UnOpExprNode: public ExprNode {
 protected:
     std::unique_ptr<ExprNode> m_operand;
 public:
-    UnOpExprNode(): m_operand(nullptr) {}
-    UnOpExprNode(std::unique_ptr<ExprNode>&& operand): m_operand(std::move(operand)) {}
+    UnOpExprNode(logger_ptr_t logger, Position position): ExprNode(logger, position), m_operand(nullptr) {}
+    UnOpExprNode(logger_ptr_t logger,
+                 Position position,
+                 std::unique_ptr<ExprNode>&& operand): ExprNode(logger, position), m_operand(std::move(operand)) {}
 };
 
 

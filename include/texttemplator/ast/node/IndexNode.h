@@ -17,7 +17,9 @@ public:
     //IndexNode(AssocArrVariable* memory,
     //          std::unique_ptr<ExprNode>&& left,
     //          std::unique_ptr<ExprNode>&& right);
-    IndexNode(std::unique_ptr<ExprNode>&& left,
+    IndexNode(logger_ptr_t logger,
+              Position position,
+              std::unique_ptr<ExprNode>&& left,
               std::unique_ptr<ExprNode>&& right);
 
     //bool is_intifiable() const override;
@@ -35,6 +37,7 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

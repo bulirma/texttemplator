@@ -11,10 +11,11 @@ protected:
     node_list_t m_body;
 
 public:
-    ContainerNode();
+    ContainerNode(logger_ptr_t logger, Position position);
     //ContainerNode();
     
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

@@ -2,8 +2,6 @@
 #define _TEXTTEMPLATOR_SUBT_NODE_H_
 
 
-#include <memory>
-
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/parser/Parser.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
@@ -13,6 +11,8 @@ class SubtNode: public BinOpExprNode {
     friend Parser;
 
 public:
+    SubtNode(logger_ptr_t logger, Position position);
+
     //bool is_boolifiable() const override;
     //bool is_stringifiable() const override;
 

@@ -3,6 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+OrNode::OrNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool OrNode::is_intifiable() const {
 //    return false;
 //}
@@ -40,4 +42,7 @@ void OrNode::infer_type() {
 
 NodeType OrNode::type() const {
     return NodeType::OR;
+}
+
+void OrNode::eval(str_t& output) {
 }

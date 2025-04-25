@@ -5,9 +5,11 @@
 #include "texttemplator/variable/IntVariable.h"
 #include "texttemplator/variable/StrVariable.h"
 #include "texttemplator/variable/Variable.h"
+#include <string>
 
 
-VarNode::VarNode(Variable* varibale_ptr): m_varibale_ptr(varibale_ptr) {}
+VarNode::VarNode(logger_ptr_t logger, Position position, Variable* varibale_ptr):
+    ExprNode(logger, position), m_varibale_ptr(varibale_ptr) {}
 
 //bool VarNode::is_intifiable() const {
 //    return false;
@@ -71,4 +73,24 @@ void VarNode::infer_type() {
 
 NodeType VarNode::type() const {
     return NodeType::VAR;
+}
+
+void VarNode::eval(str_t& output) {
+    switch (m_inferred_type) {
+        case VarType::INT: {
+            i64_t value;
+            get_int(value);
+            output = std::to_string(value);
+            break;
+        }
+        case VarType::FLOAT: {
+            dbl_t value;
+            get_float(value);
+            output = std::to_string(value);
+            break;
+        }
+        default:
+            // TODO: error
+            break;
+    }
 }

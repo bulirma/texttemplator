@@ -9,15 +9,15 @@ enum class VarType { UNDEFINED, INT, FLOAT, BOOL, STRING, ASSOC_ARR, NIL };
 
 class Variable {
 protected:
-    const std::string m_name;
+    const std::string m_fullname;
 
 public:
-    Variable(const std::string& name): m_name(name) {}
+    Variable(const std::string& fullname): m_fullname(fullname) {}
 
     virtual ~Variable() {}
 
-    inline const std::string& name() const {
-        return m_name;
+    inline const std::string& fullname() const {
+        return m_fullname;
     }
 
     virtual VarType type() const = 0;
@@ -29,7 +29,7 @@ class NilVariable: public Variable {
 public:
     NilVariable(const std::string& name): Variable(name) {}
 
-    using Variable::name;
+    //using Variable::fullname;
 
     VarType type() const override {
         return VarType::NIL;

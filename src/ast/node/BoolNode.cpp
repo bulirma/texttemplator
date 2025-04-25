@@ -3,7 +3,7 @@
 #include "texttemplator/ast/node/Node.h"
 
 
-BoolNode::BoolNode(bool value): m_value(value) {}
+BoolNode::BoolNode(logger_ptr_t logger, Position position, bool value): ExprNode(logger, position), m_value(value) {}
 
 //bool BoolNode::is_intifiable() const {
 //    return false;
@@ -38,3 +38,6 @@ NodeType BoolNode::type() const {
     return NodeType::BOOL;
 }
 
+void BoolNode::eval(str_t& output) {
+    // TODO: error
+}

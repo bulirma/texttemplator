@@ -1,9 +1,11 @@
 #include "texttemplator/ast/node/LengthNode.h"
 #include "texttemplator/Alias.h"
+#include "texttemplator/ast/node/UnOpExprNode.h"
 #include "texttemplator/variable/Variable.h"
 
 
-LengthNode::LengthNode(std::unique_ptr<ExprNode>&& operand): m_operand(std::move(operand)) {}
+LengthNode::LengthNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& operand):
+    UnOpExprNode(logger, position), m_operand(std::move(operand)) {}
 
 //bool LengthNode::is_intifiable() const {
 //    return false;
@@ -40,4 +42,7 @@ void LengthNode::infer_type() {
 
 NodeType LengthNode::type() const {
     return NodeType::LENGTH;
+}
+
+void LengthNode::eval(str_t& output) {
 }

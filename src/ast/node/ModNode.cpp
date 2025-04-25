@@ -5,6 +5,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
+ModNode::ModNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 //bool ModNode::is_intifiable() const {
 //    return false;
 //}
@@ -51,4 +53,7 @@ void ModNode::infer_type() {
 
 NodeType ModNode::type() const {
     return NodeType::MOD;
+}
+
+void ModNode::eval(str_t& output) {
 }

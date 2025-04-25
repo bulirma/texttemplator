@@ -2,7 +2,8 @@
 #include "texttemplator/variable/Variable.h"
 
 
-NotNode::NotNode(std::unique_ptr<ExprNode>&& operand): m_operand(std::move(operand)) {}
+NotNode::NotNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& operand):
+    UnOpExprNode(logger, position), m_operand(std::move(operand)) {}
 
 //bool NotNode::is_intifiable() const {
 //    return false;
@@ -39,4 +40,7 @@ void NotNode::infer_type() {
 
 NodeType NotNode::type() const {
     return NodeType::NOT;
+}
+
+void NotNode::eval(str_t& output) {
 }

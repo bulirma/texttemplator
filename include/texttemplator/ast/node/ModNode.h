@@ -11,6 +11,8 @@ class ModNode: public BinOpExprNode {
     friend Parser;
 
 public:
+    ModNode(logger_ptr_t logger, Position position);
+
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
     //bool is_boolifiable() const override;
@@ -24,6 +26,7 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

@@ -6,7 +6,7 @@
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
 
-ControlReader::ControlReader(Position& position,
+ControlReader::ControlReader(TextPosition& position,
                              token_list_t* token_list_ptr,
                              const std::string& text,
                              logger_ptr_t logger,
@@ -21,11 +21,11 @@ ControlReader::ControlReader(Position& position,
     m_char_consumer(token_list_ptr, text),
     m_number_consumer(token_list_ptr, text) {}
 
-std::tuple<TokenType, ts_t> ControlReader::search_token([[maybe_unused]] Position& position) {
+std::tuple<TokenType, ts_t> ControlReader::search_token([[maybe_unused]] TextPosition& position) {
     throw std::logic_error("Not implemented (shouldn't be used for class ControlReader)");
 }
 
-bool ControlReader::consume_end(Position& position) {
+bool ControlReader::consume_end(TextPosition& position) {
     TokenType type = TokenType::UNDEFINED;
     ts_t token_length = 0;
     if (is_token_at(m_control_end, position.m_index)) {
@@ -54,7 +54,7 @@ bool ControlReader::consume_end(Position& position) {
     return found_end;
 }
 
-void ControlReader::consume_white_space(Position& position) {
+void ControlReader::consume_white_space(TextPosition& position) {
     for (; position.m_index < m_text.size(); ++position.m_index) {
         char character = m_text[position.m_index];
         if (!std::isspace(character)) {
@@ -74,7 +74,7 @@ void ControlReader::consume_white_space(Position& position) {
     }
 }
 
-void ControlReader::consume_line(Position& position) {
+void ControlReader::consume_line(TextPosition& position) {
     for (; position.m_index < m_text.size(); ++position.m_index) {
         ts_t l = is_token_at(NEWLINE, position.m_index);
         if (l > 0) {
@@ -90,8 +90,8 @@ void ControlReader::consume_line(Position& position) {
     }
 }
 
-bool ControlReader::consume_string(Position& position) {
-    Position p = position;
+bool ControlReader::consume_string(TextPosition& position) {
+    TextPosition p = position;
 
     if (m_text[position.m_index] != SINGLE_QUOT_MARK_CHAR) {
         return false;
@@ -123,8 +123,8 @@ bool ControlReader::consume_string(Position& position) {
     return true;
 }
 
-bool ControlReader::consume_identifier(Position& position) {
-    Position p = position;
+bool ControlReader::consume_identifier(TextPosition& position) {
+    TextPosition p = position;
 
     for (; p.m_index < m_text.size(); ++p.m_index) {
         if (!(isalnum(m_text[p.m_index]) || m_text[p.m_index] == UNDERSCORE_CHAR)) {

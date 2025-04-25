@@ -1,5 +1,8 @@
 #include "texttemplator/ast/node/SubtNode.h"
+#include "texttemplator/ast/node/BinOpExprNode.h"
 
+
+SubtNode::SubtNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
 bool SubtNode::get_int(i64_t& number) const {
     i64_t left, right;

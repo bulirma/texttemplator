@@ -7,6 +7,8 @@
 #include "texttemplator/variable/Variable.h"
 
 
+DivNode::DivNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 bool DivNode::get_int([[maybe_unused]]i64_t& number) const {
     return false;
 }
@@ -42,3 +44,5 @@ NodeType DivNode::type() const {
     return NodeType::DIV;
 }
 
+void ContainerNode::eval(str_t& output) {
+}

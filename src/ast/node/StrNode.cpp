@@ -3,7 +3,8 @@
 #include "texttemplator/ast/node/Node.h"
 
 
-StrNode::StrNode(const str_t& value): m_value(value) {}
+StrNode::StrNode(logger_ptr_t logger, Position position, const str_t& value):
+    ExprNode(logger, position), m_value(value) {}
 
 //bool StrNode::is_intifiable() const {
 //    return false;
@@ -36,4 +37,8 @@ void StrNode::infer_type() {
 
 NodeType StrNode::type() const {
     return NodeType::STR;
+}
+
+void StrNode::eval(str_t& output) {
+    output += m_value;
 }

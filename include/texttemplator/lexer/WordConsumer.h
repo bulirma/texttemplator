@@ -41,9 +41,9 @@ private:
     };
 
 public:
-    WordConsumer(token_list_t* token_list_ptr, const std::string& text);
+    WordConsumer(token_list_t* token_list_ptr, const std::string& text, logger_ptr_t logger);
 
-    TokenType consume(Position& position) override;
+    TokenType consume(TextPosition& position) override;
 };
 
 

@@ -11,12 +11,13 @@ private:
     std::string m_text;
 
 public:
-    TextNode(const str_t& text);
+    TextNode(logger_ptr_t logger, Position position, const str_t& text);
 
     void trim_left();
     void trim_right();
     
     NodeType type() const override;
+    void eval(str_t& output) override;
 };
 
 

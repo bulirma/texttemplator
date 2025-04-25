@@ -8,21 +8,21 @@
 
 
 // for parsing keywords or multi-character operators
-class NumberConsumer: Consumer {
-    using Consumer::Consumer;
+class NumberConsumer: public Consumer {
+    //using Consumer::Consumer;
 
     // can only return non-negative number
     // negative number means there is no number
     // sets flag if floating part follows
-    i64_t parse_int(Position& position, bool& is_float);
+    i64_t parse_int(TextPosition& position, bool& is_float);
 
     // same, parse only the floating part
-    dbl_t parse_decimal(Position& position, i64_t int_part);
+    dbl_t parse_decimal(TextPosition& position, i64_t int_part);
 
 public:
-    NumberConsumer(token_list_t* token_list_ptr, const std::string& text);
+    NumberConsumer(token_list_t* token_list_ptr, const std::string& text, logger_ptr_t logger);
 
-    TokenType consume(Position& position) override;
+    TokenType consume(TextPosition& position) override;
 };
 
 

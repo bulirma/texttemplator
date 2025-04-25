@@ -2,7 +2,7 @@
 #include "texttemplator/Alias.h"
 
 
-TextNode::TextNode(const str_t& text): m_text(text) {}
+TextNode::TextNode(logger_ptr_t logger, Position position, const str_t& text): Node(logger, position), m_text(text) {}
 
 void TextNode::trim_left() {
     ts_t start = 0;
@@ -22,4 +22,8 @@ void TextNode::trim_right() {
 
 NodeType TextNode::type() const {
     return NodeType::TEXT;
+}
+
+void TextNode::eval(str_t& output) {
+    output += m_text;
 }

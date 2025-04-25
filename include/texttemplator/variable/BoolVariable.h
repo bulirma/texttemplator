@@ -16,7 +16,7 @@ private:
 public:
     BoolVariable(const std::string& name, bool value): Variable(name), m_value(value) {}
 
-    using Variable::name;
+    //using Variable::fullname;
 
     inline void value(bool value) {
         m_value = value;

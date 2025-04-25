@@ -5,6 +5,8 @@
 #include "texttemplator/variable/Variable.h"
 
 
+EqualNode::EqualNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
+
 bool EqualNode::get_bool(bool& value) const {
     if (m_left->m_inferred_type == VarType::BOOL) {
         bool lb, rb;
@@ -54,4 +56,7 @@ void EqualNode::infer_type() {
 
 NodeType EqualNode::type() const {
     return NodeType::EQ;
+}
+
+void EqualNode::eval(str_t& output) {
 }
