@@ -86,11 +86,11 @@ Environment TextReader::read() {
     ts_t token_length = std::get<1>(result);
 
     if (m_logger != nullptr) {
-        m_logger->debug("reading text at {0} (l: {1}, c: {2})",
+        m_logger->debug("reading text at {0} ({1}:{2})",
                         m_position.m_index, m_position.m_line, m_position.m_column);
-        m_logger->trace("found text at {0} (l: {1}, c: {2}), ending at {3} (l: {4}, c: {5})",
-                        m_position.m_index, m_position.m_line, m_position.m_column,
-                        p.m_index, p.m_line, p.m_column);
+        m_logger->trace("found text at {0}-{1} ({2}:{3}-{4}:{5})",
+                        m_position.m_index, p.m_index, m_position.m_line,
+                        m_position.m_column, p.m_line, p.m_column);
         m_logger->trace("found token {0}", TokenTypeRepr[static_cast<ts_t>(type)]);
     }
 

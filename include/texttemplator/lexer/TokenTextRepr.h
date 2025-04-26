@@ -27,6 +27,7 @@ constexpr char NEWLINE[]       = "\r\n";
 constexpr char NEWLINE[]       = "\n";
 #endif
 
+constexpr char EQ_OP[]                  = "==";
 constexpr char NEQ_OP[]                 = "!=";
 constexpr char LEQ_OP[]                 = "<=";
 constexpr char GEQ_OP[]                 = ">=";

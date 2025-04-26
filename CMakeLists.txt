@@ -15,9 +15,7 @@ set(LIBRARY_SOURCES
     src/Util.cpp
     src/Alias.cpp
     src/Context.cpp
-
-    # TextTemplate
-    #src/Context.cpp
+    src/TextTemplate.cpp
 
     # Lexer
     src/lexer/Lexer.cpp
@@ -92,14 +90,23 @@ add_executable(example example/Main.cpp)
 add_executable(lexer-text-reader_test tests/lexer/TextReader_Test.cpp)
 add_executable(lexer-template-comment-reader_test tests/lexer/TemplateCommentReader_Test.cpp)
 add_executable(lexer-number-consumer_test tests/lexer/NumberConsumer_Test.cpp)
+add_executable(lexer-char-consumer_test tests/lexer/CharConsumer_Test.cpp)
+add_executable(lexer-word-consumer_test tests/lexer/WordConsumer_Test.cpp)
+add_executable(lexer-control-reader_test tests/lexer/ControlReader_Test.cpp)
 
 target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
 target_link_libraries(lexer-text-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(lexer-template-comment-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(lexer-number-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(lexer-char-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(lexer-word-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(lexer-control-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 
 include(CTest)
 include(Catch)
 catch_discover_tests(lexer-text-reader_test)
 catch_discover_tests(lexer-template-comment-reader_test)
 catch_discover_tests(lexer-number-consumer_test)
+catch_discover_tests(lexer-char-consumer_test)
+catch_discover_tests(lexer-word-consumer_test)
+catch_discover_tests(lexer-control-reader_test)

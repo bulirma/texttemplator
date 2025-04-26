@@ -1,4 +1,3 @@
-#include <iostream>
 #define CATCH_CONFIG_MAIN
 #include "catch2/catch_test_macros.hpp"
 
@@ -22,21 +21,6 @@ bool compare_positions(const TextPosition& p1, const TextPosition& p2) {
         && p1.m_column == p2.m_column;
 }
 
-bool compare_tokens(const Token* t1, const Token* t2) {
-    return t1->type() == t2->type()
-        && t1->line() == t2->line()
-        && t1->start_column() == t2->start_column();
-}
-
-bool compare_int_lit_tokens(const IntLitToken* t1, const IntLitToken* t2) {
-    return compare_tokens(t1, t2) && t1->value() == t2->value();
-}
-
-bool compare_float_lit_tokens(const FloatLitToken* t1, const FloatLitToken* t2) {
-    bool equal = fabs(t1->value() - t2->value()) < std::numeric_limits<dbl_t>::epsilon();
-    return compare_tokens(t1, t2) && equal;
-}
-
 TEST_CASE("Lexer Number Consumer: int literal") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Int test logger");
     logger->set_level(spdlog::level::trace);
@@ -49,12 +33,12 @@ TEST_CASE("Lexer Number Consumer: int literal") {
     end.m_line = 1;
     TextPosition position;
     IntLitToken expected(1, 1, 1234567890);
-    NumberConsumer consumer(&generated_token_list, text);
+    NumberConsumer consumer(&generated_token_list, text, logger);
     TokenType type = consumer.consume(position);
 
-    REQUIRE(compare_int_lit_tokens(static_cast<IntLitToken*>(generated_token_list[0].get()), &expected));
+    REQUIRE(type == expected.type());
+    REQUIRE(*static_cast<IntLitToken*>(generated_token_list[0].get()) == expected);
     REQUIRE(compare_positions(position, end));
-    REQUIRE(type == TokenType::INT_LIT);
 }
 
 TEST_CASE("Lexer Number Consumer: underscored int literal") {
@@ -69,12 +53,12 @@ TEST_CASE("Lexer Number Consumer: underscored int literal") {
     end.m_line = 1;
     TextPosition position;
     IntLitToken expected(1, 1, 1234567890);
-    NumberConsumer consumer(&generated_token_list, text);
+    NumberConsumer consumer(&generated_token_list, text, logger);
     TokenType type = consumer.consume(position);
 
-    REQUIRE(compare_int_lit_tokens(static_cast<IntLitToken*>(generated_token_list[0].get()), &expected));
+    REQUIRE(type == expected.type());
+    REQUIRE(*static_cast<IntLitToken*>(generated_token_list[0].get()) == expected);
     REQUIRE(compare_positions(position, end));
-    REQUIRE(type == TokenType::INT_LIT);
 }
 
 TEST_CASE("Lexer Number Consumer: float literal") {
@@ -89,12 +73,12 @@ TEST_CASE("Lexer Number Consumer: float literal") {
     end.m_line = 1;
     TextPosition position;
     FloatLitToken expected(1, 1, 3.14);
-    NumberConsumer consumer(&generated_token_list, text);
+    NumberConsumer consumer(&generated_token_list, text, logger);
     TokenType type = consumer.consume(position);
 
-    REQUIRE(compare_float_lit_tokens(static_cast<FloatLitToken*>(generated_token_list[0].get()), &expected));
+    REQUIRE(type == expected.type());
+    REQUIRE(*static_cast<IntLitToken*>(generated_token_list[0].get()) == expected);
     REQUIRE(compare_positions(position, end));
-    REQUIRE(type == TokenType::FLOAT_LIT);
 }
 
 TEST_CASE("Lexer Number Consumer: undefined") {
@@ -108,8 +92,7 @@ TEST_CASE("Lexer Number Consumer: undefined") {
     end.m_column = 1;
     end.m_line = 1;
     TextPosition position;
-    FloatLitToken expected(1, 1, 3.14);
-    NumberConsumer consumer(&generated_token_list, text);
+    NumberConsumer consumer(&generated_token_list, text, logger);
     TokenType type = consumer.consume(position);
 
     REQUIRE(type == TokenType::UNDEFINED);

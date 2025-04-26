@@ -7,15 +7,9 @@
 #include <string>
 
 #include "texttemplator/Alias.h"
-#include "texttemplator/lexer/TemplateDirectives.h"
 #include "texttemplator/lexer/Token.h"
-#include "texttemplator/lexer/TokenType.h"
+#include "texttemplator/lexer/TemplateDirectives.h"
 
-
-//union number_result {
-//    std::int64_t int_value;
-//    std::double_t float_value;
-//};
 
 class Lexer {
 private:
@@ -27,6 +21,10 @@ public:
     Lexer(const TemplateDirectives& template_directives, logger_ptr_t logger = nullptr);
 
     void tokenize(const std::string& text_template_text);
+
+    inline std::unique_ptr<token_list_t> token_list() {
+        return std::move(m_token_list);
+    }
 };
 
 

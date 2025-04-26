@@ -22,17 +22,11 @@ bool compare_positions(const TextPosition& p1, const TextPosition& p2) {
         && p1.m_column == p2.m_column;
 }
 
-bool compare_tokens(const Token* t1, const Token* t2) {
-    return t1->type() == t2->type()
-        && t1->line() == t2->line()
-        && t1->start_column() == t2->start_column();
-}
-
 bool compare_token_lists(const std::vector<std::unique_ptr<Token>>& tl1,
                          const std::vector<std::unique_ptr<Token>>& tl2) {
     if (tl1.size() != tl2.size()) { return false; }
     for (std::size_t i = 0; i < tl1.size(); ++i) {
-        if (!compare_tokens(tl1[i].get(), tl2[i].get())) {
+        if (*(tl1[i].get()) != *(tl2[i].get())) {
             return false;
         }
     }

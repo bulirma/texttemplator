@@ -3,6 +3,8 @@
 
 #include <string>
 
+
+#include "texttemplator/Context.h"
 #include "texttemplator/lexer/TemplateDirectives.h"
 #include "texttemplator/lexer/Lexer.h"
 
@@ -17,7 +19,7 @@ public:
     //TextTemplate(std::string&& text_template);
     //TextTemplate(std::string&& text_template, const TemplateDirectives& directives);
 
-    void execute();
+    void execute(Context& context);
 };
 
 #endif // !_TEXTTEMPLATOR_TEXTTEMPLATE_H_

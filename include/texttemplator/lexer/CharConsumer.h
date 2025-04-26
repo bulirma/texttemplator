@@ -21,7 +21,7 @@ class CharConsumer: Consumer {
 
 private:
     constexpr static std::array<std::pair<char, TokenType>, 19> text_tokens = {
-        std::make_pair(EQUALITY_MARK_CHAR, TokenType::EQ_OP),
+        std::make_pair(EQUALITY_MARK_CHAR, TokenType::ASSIGNMENT_OP),
         std::make_pair(PLUS_CHAR, TokenType::SUM_OP),
         std::make_pair(MINUS_CHAR, TokenType::SUBT_OP),
         std::make_pair(STAR_CHAR, TokenType::MULT_OP),

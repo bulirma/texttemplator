@@ -71,20 +71,16 @@ dbl_t NumberConsumer::parse_decimal(TextPosition& position, i64_t int_part) {
 TokenType NumberConsumer::consume(TextPosition& position) {
     TextPosition p = position;
 
-    //if (m_logger != nullptr) {
-    //    m_logger->debug("reading text at {0} (l: {1}, c: {2})",
-    //                    m_position.m_index, m_position.m_line, m_position.m_column);
-    //    m_logger->trace("found text at {0} (l: {1}, c: {2}), ending at {3} (l: {4}, c: {5})",
-    //                    m_position.m_index, m_position.m_line, m_position.m_column,
-    //                    p.m_index, p.m_line, p.m_column);
-    //    m_logger->trace("found token {0}", TokenTypeRepr[static_cast<ts_t>(type)]);
-    //}
-
     bool is_float;
     i64_t int_part = parse_int(p, is_float);
 
     if (int_part < 0) {
         return TokenType::UNDEFINED;
+    }
+
+    if (m_logger != nullptr) {
+        m_logger->debug("parsing number at {0} ({1}:{2})",
+                        position.m_index, position.m_line, position.m_column);
     }
 
     if (is_float) {
@@ -93,6 +89,11 @@ TokenType NumberConsumer::consume(TextPosition& position) {
         ++p.m_column;
         dbl_t float_result = parse_decimal(p, int_part);
         if (float_result < 0) {
+            if (m_logger != nullptr) {
+                m_logger->warn("decimal number at {0}-{1} ({2}:{3}-{4}:{5}) is missing the floating part",
+                               position.m_index, p.m_index, position.m_line,
+                               position.m_column, p.m_line, p.m_column);
+            }
             return TokenType::UNDEFINED;
         }
         m_token_list_ptr->push_back(std::make_unique<FloatLitToken>(position.m_line,
@@ -102,6 +103,14 @@ TokenType NumberConsumer::consume(TextPosition& position) {
         m_token_list_ptr->push_back(std::make_unique<IntLitToken>(position.m_line,
                                                                   position.m_column,
                                                                   int_part));
+    }
+
+    if (m_logger != nullptr) {
+        m_logger->trace("parsed number at {0}-{1} ({2}:{3}-{4}:{5})",
+                        position.m_index, p.m_index, position.m_line,
+                        position.m_column, p.m_line, p.m_column);
+        m_logger->trace("found token {0}",
+                        TokenTypeRepr[static_cast<ts_t>(is_float ? TokenType::FLOAT_LIT : TokenType::INT_LIT)]);
     }
 
     position.set(p);

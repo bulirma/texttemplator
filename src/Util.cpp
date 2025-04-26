@@ -5,9 +5,12 @@
 
 bool substr_eq(const std::string& substr, const std::string& text, std::size_t begin, std::size_t end) {
     std::size_t text_length = text.size();
+    if (substr.size() > text.size()) { return false; }
+    if (end > text_length) { return false; }
+
     // check for text boundaries
-    if (begin >= text_length || end > text_length) {
-        throw "indices out of boundaries";
+    if (begin >= text_length) {
+        throw "begin out of boundaries";
     }
 
     if (end - begin != substr.size()) { return false; }

@@ -1,6 +1,7 @@
+#include "texttemplator/TextTemplate.h"
+
 #include <iostream>
 
-#include "texttemplator/TextTemplate.h"
 
 TextTemplate::TextTemplate(const std::string& text_template):
     tokenizer_(TemplateDirectives()), text_template_text_(text_template) {}
@@ -9,7 +10,7 @@ TextTemplate::TextTemplate(const std::string& text_template, const TemplateDirec
     tokenizer_(directives), text_template_text_(text_template) {}
 
 
-void TextTemplate::execute() {
+void TextTemplate::execute(Context& context) {
     tokenizer_.tokenize(text_template_text_);
     text_template_text_.clear();
     //std::cout << tokenizer_;

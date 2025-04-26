@@ -20,6 +20,9 @@ protected:
 public:
     Token(TokenType type, ts_t line, ts_t start_column);
 
+    bool operator==(const Token& other) const;
+    bool operator!=(const Token& other) const;
+
     inline TokenType type() const { return m_type; }
     inline ts_t line() const { return m_line; }
     inline ts_t start_column() const { return m_start_column; }

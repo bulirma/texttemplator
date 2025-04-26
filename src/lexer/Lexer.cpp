@@ -11,7 +11,6 @@
 #include "texttemplator/lexer/TemplateCommentReader.h"
 #include "texttemplator/lexer/TextReader.h"
 #include "texttemplator/lexer/ControlReader.h"
-#include "texttemplator/lexer/Token.h"
 #include "texttemplator/lexer/TokenType.h"
 #include "texttemplator/lexer/Common.h"
 #include "texttemplator/Util.h"
@@ -38,7 +37,6 @@ void Lexer::tokenize(const std::string& texttemplate_text) {
     while (environment != Environment::EOS) {
         switch (environment) {
             case Environment::TEXT:
-                //m_logger->info("");
                 environment = text_reader.read();
                 break;
             case Environment::TMPL_COMMENT:
@@ -50,7 +48,5 @@ void Lexer::tokenize(const std::string& texttemplate_text) {
             default:
                 break;
         }
-
-        // TODO: handle error
     }
 }
