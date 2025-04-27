@@ -31,8 +31,7 @@ protected:
 
     void consume_token(TextPosition& position, TokenType type, ts_t length) {
         m_token_list_ptr->push_back(std::make_unique<Token>(type, position.m_line, position.m_column));
-        position.m_index += length;
-        position.m_column += length;
+        position.inc_col(length);
     }
 
     virtual std::tuple<TokenType, ts_t> search_token(TextPosition& position) = 0;

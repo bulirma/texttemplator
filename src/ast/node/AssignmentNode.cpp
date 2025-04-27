@@ -16,6 +16,13 @@
 AssignmentNode::AssignmentNode(logger_ptr_t logger, Position position, AssocArrVariable& memory):
     BinOpExprNode(logger, position), m_memory(memory) {}
 
+AssignmentNode::AssignmentNode(logger_ptr_t logger,
+                               Position position,
+                               AssocArrVariable& memory,
+                               std::unique_ptr<ExprNode>&& left,
+                               std::unique_ptr<ExprNode>&& right):
+    BinOpExprNode(logger, position, std::move(left), std::move(right)), m_memory(memory) {}
+
 //bool AssignmentNode::is_intifiable() const {
 //    return false;
 //}

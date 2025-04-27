@@ -17,6 +17,8 @@ private:
 public:
     VarNode(logger_ptr_t logger, Position position, Variable* varibale_ptr);
 
+    virtual bool equal_tree(const Node& other) const override;
+
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
     //bool is_boolifiable() const override;

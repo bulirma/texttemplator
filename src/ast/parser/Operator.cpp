@@ -34,6 +34,7 @@ bool is_operator(TokenType token_type) {
         case TokenType::GEQ_OP:
         case TokenType::MATCH_OP:
         case TokenType::NOT_MATCH_OP:
+        case TokenType::ASSIGNMENT_OP:
             return true;
         default:
             return false;

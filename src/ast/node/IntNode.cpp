@@ -8,6 +8,15 @@
 
 IntNode::IntNode(logger_ptr_t logger, Position position, i64_t value): ExprNode(logger, position), m_value(value) {}
 
+bool IntNode::equal_tree(const Node& other) const {
+    if (!ExprNode::equal_tree(other)) { return false; }
+    const IntNode& o = dynamic_cast<const IntNode&>(other);
+    //m_logger->trace("{0} == {1}", static_cast<ts_t>(type()), static_cast<ts_t>(o.type()));
+    //m_logger->trace("{0}:{1} == {2}:{3}",
+    //                m_position.m_line, m_position.m_column, o.m_position.m_line, o.m_position.m_column);
+    return m_value == o.m_value;
+}
+
 //bool IntNode::is_intifiable() const {
 //    return true;
 //}

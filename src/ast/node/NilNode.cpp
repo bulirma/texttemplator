@@ -31,7 +31,3 @@ void NilNode::infer_type() {
 NodeType NilNode::type() const {
     return NodeType::NIL;
 }
-
-void NilNode::eval(str_t& output) {
-    // TODO: error
-}

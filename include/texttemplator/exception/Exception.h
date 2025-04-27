@@ -2,7 +2,13 @@
 #define _TEXTTEMPLATOR_EXCEPTION_H_
 
 
+#include <ostream>
 #include <string>
+
+#include "texttemplator/Position.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/Common.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 
 
 class Exception {
@@ -10,6 +16,31 @@ protected:
     std::string m_message;
 
     Exception(): m_message() {}
+
+    static void fill_name(std::ostream& os, const std::string& exception, const std::string& error) {
+        os << BRACKET_OPEN << exception << SPACE << PIPE << SPACE << error << BRACKET_CLOSE << SPACE;
+    }
+
+    static void fill_position(std::ostream& os, const Position& position) {
+        os << PARENTH_OPEN << position.m_line << COLON_CHAR << position.m_column << PARENTH_CLOSE;
+    }
+
+    static void fill_content(std::ostream& os, const std::string& message) {
+        os << COLON_CHAR << SPACE << message;
+    }
+
+    void handle_position_exception(const std::string& exception, const std::string& error, const std::string& message,
+                                   const Position& position, bool is_text_position) {
+        std::ostringstream oss;
+        fill_name(oss, exception, error);
+        oss << AT << SPACE;
+        if (is_text_position) {
+            oss << static_cast<const TextPosition&>(position).m_index << SPACE;
+        }
+        fill_position(oss, position);
+        fill_content(oss, message);
+        m_message = oss.str();
+    }
 
 public:
     virtual ~Exception() {}

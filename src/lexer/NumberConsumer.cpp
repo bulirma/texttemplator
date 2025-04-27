@@ -1,6 +1,9 @@
 #include "texttemplator/lexer/NumberConsumer.h"
 
+#include <new>
+
 #include "texttemplator/Alias.h"
+#include "texttemplator/exception/MemoryException.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
 
@@ -83,6 +86,7 @@ TokenType NumberConsumer::consume(TextPosition& position) {
                         position.m_index, position.m_line, position.m_column);
     }
 
+    try {
     if (is_float) {
         // manually shift by decimal dot character
         ++p.m_index;
@@ -103,6 +107,9 @@ TokenType NumberConsumer::consume(TextPosition& position) {
         m_token_list_ptr->push_back(std::make_unique<IntLitToken>(position.m_line,
                                                                   position.m_column,
                                                                   int_part));
+    }
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(position, e.what());
     }
 
     if (m_logger != nullptr) {

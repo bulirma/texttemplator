@@ -3,6 +3,8 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <new>
+#include <stdexcept>
 #include <utility>
 
 #include "texttemplator/Alias.h"
@@ -37,7 +39,10 @@
 #include "texttemplator/ast/node/NilNode.h"
 #include "texttemplator/ast/parser/Operator.h"
 #include "texttemplator/ast/parser/ParseUtil.h"
+#include "texttemplator/exception/MemoryException.h"
+#include "texttemplator/exception/ParseException.h"
 #include "texttemplator/lexer/Token.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
 
 
@@ -81,72 +86,75 @@ void ExpressionParser::create_literal_operand_node(operand_stack_t& operands,
 }
 
 void ExpressionParser::create_operator_node(operand_stack_t& operands, BinOperator op, Position position) {
-    // TODO: handle dynamic allocation
     std::unique_ptr<BinOpExprNode>&& operator_node = nullptr;
-    switch (op) {
-        case BinOperator::SUM:
-            operator_node = std::make_unique<SumNode>(m_logger, position);
-            break;
-        case BinOperator::SUBTRACTION:
-            operator_node = std::make_unique<SubtNode>(m_logger, position);
-            break;
-        case BinOperator::MULTIPLICATION:
-            operator_node = std::make_unique<MultNode>(m_logger, position);
-            break;
-        case BinOperator::DIVISION:
-            operator_node = std::make_unique<DivNode>(m_logger, position);
-            break;
-        case BinOperator::INT_DIVISION:
-            operator_node = std::make_unique<IntDivNode>(m_logger, position);
-            break;
-        case BinOperator::MODULO:
-            operator_node = std::make_unique<ModNode>(m_logger, position);
-            break;
-        case BinOperator::EQUALITY:
-            operator_node = std::make_unique<EqualNode>(m_logger, position);
-            break;
-        case BinOperator::INEQUALITY:
-            operator_node = std::make_unique<NotEqualNode>(m_logger, position);
-            break;
-        case BinOperator::AND:
-            operator_node = std::make_unique<AndNode>(m_logger, position);
-            break;
-        case BinOperator::OR:
-            operator_node = std::make_unique<OrNode>(m_logger, position);
-            break;
-        case BinOperator::LT:
-            operator_node = std::make_unique<LessThanNode>(m_logger, position);
-            break;
-        case BinOperator::GT:
-            operator_node = std::make_unique<GreaterThanNode>(m_logger, position);
-            break;
-        case BinOperator::LEQ:
-            operator_node = std::make_unique<LessEqualNode>(m_logger, position);
-            break;
-        case BinOperator::GEQ:
-            operator_node = std::make_unique<GreaterEqualNode>(m_logger, position);
-            break;
-        case BinOperator::MATCH:
-            operator_node = std::make_unique<MatchNode>(m_logger, position);
-            break;
-        case BinOperator::NOT_MATCH:
-            operator_node = std::make_unique<NotMatchNode>(m_logger, position);
-            break;
-        case BinOperator::ASSIGNMENT:
-            // TODO: implement
-            operator_node = std::make_unique<AssignmentNode>(m_logger, position, m_memory);
-            break;
-        default:
-            // TODO: error
-            break;
+    try {
+        switch (op) {
+            case BinOperator::SUM:
+                operator_node = std::make_unique<SumNode>(m_logger, position);
+                break;
+            case BinOperator::SUBTRACTION:
+                operator_node = std::make_unique<SubtNode>(m_logger, position);
+                break;
+            case BinOperator::MULTIPLICATION:
+                operator_node = std::make_unique<MultNode>(m_logger, position);
+                break;
+            case BinOperator::DIVISION:
+                operator_node = std::make_unique<DivNode>(m_logger, position);
+                break;
+            case BinOperator::INT_DIVISION:
+                operator_node = std::make_unique<IntDivNode>(m_logger, position);
+                break;
+            case BinOperator::MODULO:
+                operator_node = std::make_unique<ModNode>(m_logger, position);
+                break;
+            case BinOperator::EQUALITY:
+                operator_node = std::make_unique<EqualNode>(m_logger, position);
+                break;
+            case BinOperator::INEQUALITY:
+                operator_node = std::make_unique<NotEqualNode>(m_logger, position);
+                break;
+            case BinOperator::AND:
+                operator_node = std::make_unique<AndNode>(m_logger, position);
+                break;
+            case BinOperator::OR:
+                operator_node = std::make_unique<OrNode>(m_logger, position);
+                break;
+            case BinOperator::LT:
+                operator_node = std::make_unique<LessThanNode>(m_logger, position);
+                break;
+            case BinOperator::GT:
+                operator_node = std::make_unique<GreaterThanNode>(m_logger, position);
+                break;
+            case BinOperator::LEQ:
+                operator_node = std::make_unique<LessEqualNode>(m_logger, position);
+                break;
+            case BinOperator::GEQ:
+                operator_node = std::make_unique<GreaterEqualNode>(m_logger, position);
+                break;
+            case BinOperator::MATCH:
+                operator_node = std::make_unique<MatchNode>(m_logger, position);
+                break;
+            case BinOperator::NOT_MATCH:
+                operator_node = std::make_unique<NotMatchNode>(m_logger, position);
+                break;
+            case BinOperator::ASSIGNMENT:
+                operator_node = std::make_unique<AssignmentNode>(m_logger, position, m_memory);
+                break;
+            default:
+                // this should not happen
+                throw std::logic_error("Invalid binary operator use");
+                break;
+        }
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(position, e.what());
     }
     if (operands.empty()) {
-        // TODO: handle empty operands error
+        throw ParseException::expression_parsing_error_missing_operand(position);
     }
     std::unique_ptr<ExprNode> right_node = std::move(operands.top());
     operands.pop();
     if (operands.empty()) {
-        // TODO: handle empty operands error
+        throw ParseException::expression_parsing_error_missing_operand(position);
     }
     std::unique_ptr<ExprNode> left_node = std::move(operands.top());
     operands.pop();
@@ -171,30 +179,46 @@ bool ExpressionParser::is_subscript_range(const_token_list_it_t begin, const_tok
 const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t& operands,
                                                                  const_token_list_it_t token_it) {
     const_token_list_it_t begin = token_it;
-    while (begin->get()->type() != TokenType::BRACKET_OPEN) {
-        if (operands.empty()) {
-            // TODO: handle empty operands error
+    Position allocation_position = Position::from_token(*(begin->get()));
+    try {
+        while (begin->get()->type() != TokenType::BRACKET_OPEN) {
+            if (operands.empty()) {
+                throw ParseException::expression_parsing_error_missing_operand(
+                    Position::from_token(*(token_it->get())));
+            }
+            std::unique_ptr<ExprNode> source_node = std::move(operands.top());
+            operands.pop();
+            const_token_list_it_t end = find_closest_token(m_tokens, token_it + 2, TokenType::BRACKET_CLOSE);
+            allocation_position = Position::from_token(*(begin->get()));
+            if (end == m_tokens.end()) {
+                throw ParseException::expression_parsing_error_missing_closing_bracket(allocation_position);
+            }
+            if (is_subscript_range(token_it + 2, end)) {
+                // check if expression nodes (begin & end) are not null - otherwise substitute to boundaries
+                // (end boundary is handled by NilNode)
+                const_token_list_it_t delim = find_closest_token(m_tokens, token_it + 2, TokenType::COLON_DELIM);
+                std::unique_ptr<ExprNode>&& begin_node = parse(begin, delim);
+                if (begin_node == nullptr) {
+                    begin_node = std::make_unique<IntNode>(m_logger, allocation_position, 0);
+                }
+                std::unique_ptr<ExprNode>&& end_node = parse(delim, end);
+                if (end_node == nullptr) {
+                    end_node = std::make_unique<NilNode>(m_logger, allocation_position);
+                }
+                operands.push(std::make_unique<RangeNode>(m_logger, allocation_position,
+                    std::move(source_node), std::move(begin_node), std::move(end_node)));
+            } else {
+                std::unique_ptr<ExprNode>&& index_node = parse(begin, end);
+                if (index_node == nullptr) {
+                    throw ParseException::expression_parsing_error_missing_subscript_operand(allocation_position);
+                }
+                operands.push(std::make_unique<IndexNode>(m_logger, allocation_position,
+                    std::move(source_node), std::move(index_node)));
+            }
+            begin = end + 1;
         }
-        std::unique_ptr<ExprNode> source_node = std::move(operands.top());
-        operands.pop();
-        const_token_list_it_t end = find_closest_token(m_tokens, token_it + 2, TokenType::BRACKET_CLOSE);
-        if (end == m_tokens.end()) {
-            // TODO: handle not found subscription closing brace
-        }
-        if (is_subscript_range(token_it + 2, end)) {
-            // TODO: check if expression nodes (begin & end) are not null (otherwise substitute)
-            const_token_list_it_t delim = find_closest_token(m_tokens, token_it + 2, TokenType::COLON_DELIM);
-            std::unique_ptr<ExprNode>&& begin_node = parse(begin, delim);
-            std::unique_ptr<ExprNode>&& end_node = parse(delim, end);
-            operands.push(std::make_unique<RangeNode>(m_logger, Position::from_token(*(begin->get())),
-                std::move(source_node), std::move(begin_node), std::move(end_node)));
-        } else {
-            // TODO: check if index_node is not null (otherwise error)
-            std::unique_ptr<ExprNode>&& index_node = parse(begin, end);
-            operands.push(std::make_unique<IndexNode>(m_logger, Position::from_token(*(begin->get())),
-                std::move(source_node), std::move(index_node)));
-        }
-        begin = end + 1;
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
     }
     return begin - 1;
 }
@@ -207,29 +231,65 @@ const_token_list_it_t ExpressionParser::handle_identifier(operand_stack_t& opera
                                                           const_token_list_it_t token_it) {
     const TextContentToken* identifier_token = static_cast<const TextContentToken*>(token_it->get());
     Variable* var = m_memory.get_var(identifier_token->text());
-    std::unique_ptr<VarNode>&& var_node =
-        std::make_unique<VarNode>(m_logger, Position::from_token(*identifier_token), var);
-    operands.push(std::move(var_node));
+    try {
+        std::unique_ptr<VarNode>&& var_node =
+            std::make_unique<VarNode>(m_logger, Position::from_token(*identifier_token), var);
+        operands.push(std::move(var_node));
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*(token_it->get())), e.what());
+    }
     if ((token_it + 1)->get()->type() != TokenType::BRACKET_OPEN) {
         return token_it;
     }
     return handle_subscript_operand(operands, token_it + 1);
 }
 
-// TODO: not correct, search expression for different token types
+const_token_list_it_t ExpressionParser::search_closing_parethesis(const_token_list_it_t token_it) {
+    ts_t stack_count = 0;
+    for (; token_it != m_tokens.end(); ++token_it) {
+        if (token_it->get()->type() == TokenType::PARENTH_OPEN) {
+            ++stack_count;
+        } else if (token_it->get()->type() == TokenType::PARENTH_CLOSE) {
+            if (stack_count == 0) { break; }
+            ++stack_count;
+        }
+    }
+    return token_it;
+}
+
 const_token_list_it_t ExpressionParser::handle_length_operator(operand_stack_t& operands,
                                                                const_token_list_it_t token_it) {
-    if ((token_it + 1)->get()->type() != TokenType::IDENTIFIER) {
-        // TODO: handle invalid length operator use
+    const_token_list_it_t end;
+    TokenType next_type = (token_it + 1)->get()->type();
+    Position position = Position::from_token(*(token_it->get()));
+    switch (next_type) {
+        case TokenType::IDENTIFIER:
+            end = handle_identifier(operands, token_it + 1);
+            break;
+        case TokenType::STRING_LIT:
+            create_literal_operand_node(operands, (token_it + 1)->get());
+            end = token_it + 2;
+            break;
+        case TokenType::PARENTH_OPEN: {
+            end = search_closing_parethesis(token_it + 1);
+            std::unique_ptr<ExprNode>&& operand_node = parse(token_it + 1, end);
+            ++end;
+            operands.push(std::move(operand_node));
+            break;
+        }
+        default:
+            throw ParseException::expression_parsing_error_invalid_length_operand(position);
     }
-    auto end = handle_identifier(operands, token_it + 1);
     if (operands.empty()) {
-        // TODO: handle empty operands error
+        throw ParseException::expression_parsing_error_missing_operand(position);
     }
     std::unique_ptr<ExprNode> operand_node = std::move(operands.top());
     operands.pop();
-    operands.push(std::make_unique<LengthNode>(
-        m_logger, Position::from_token(*(token_it->get())), std::move(operand_node)));
+    try {
+        operands.push(std::make_unique<LengthNode>(m_logger, position, std::move(operand_node)));
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(position, e.what());
+    }
     return end;
 }
 
@@ -242,6 +302,9 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
     std::stack<Position> operator_positions;
     for (auto it = begin; it != end; ++it) {
         const Token* token = it->get();
+        m_logger->debug("processing token {0} at {1}:{2}", TokenTypeRepr[static_cast<ts_t>(token->type())],
+                        token->line(), token->start_column());
+        //m_logger->trace("operators: {0}; positions: {1}", operators.size(), operator_positions.size());
         if (is_literal(token->type())) {
             create_literal_operand_node(operands, token);
         } else if (token->type() == TokenType::IDENTIFIER) {
@@ -250,26 +313,28 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
             it = handle_length_operator(operands, it);
         } else if (token->type() == TokenType::PARENTH_OPEN) {
             operators.push(BinOperator::OPEN_PARENTHESIS);
+            operator_positions.push(Position::from_token(*token));
         } else if (token->type() == TokenType::PARENTH_CLOSE) {
-            BinOperator op = BinOperator::UNDEFINED;
             while (!operators.empty() && is_operation_operator(operators.top())) {
-                op = operators.top();
+                create_operator_node(operands, operators.top(), operator_positions.top());
                 operators.pop();
-                create_operator_node(operands, op, operator_positions.top());
                 operator_positions.pop();
             }
 
-            //remove the opening parenthesis
+            // remove the opening parenthesis
             if (operators.empty() || operators.top() != BinOperator::OPEN_PARENTHESIS) {
-                // TODO: handle missing opening parethesis
+                throw ParseException::expression_parsing_error_missing_operand(Position::from_token(*token));
             }
             operators.pop();
             operator_positions.pop();
         } else if (is_operator(token->type())) {
+            //m_logger->trace("operator detected");
             BinOperator current_op = translate_operator(token->type());
             BinOperator stack_op = BinOperator::UNDEFINED;
             while (!operators.empty() && is_operation_operator(operators.top())) {
                 stack_op = operators.top();
+                //m_logger->trace("stack operator: {0}; detected operator: {1}",
+                //                static_cast<ts_t>(stack_op), static_cast<ts_t>(current_op));
                 if (!right_lower_piority(stack_op, current_op)) {
                     break;
                 }
@@ -280,33 +345,33 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
             operators.push(current_op);
             operator_positions.push(Position::from_token(*token));
         } else {
-            // TODO: handle syntax error (invalid expression token)
+            throw ParseException::expression_parsing_error_invalid_expression_token(
+                Position::from_token(*token));
         }
-
-        BinOperator op = BinOperator::UNDEFINED;
-        while (!operators.empty()) {
-            op = operators.top();
-            operators.pop();
-            if (!is_operation_operator(op)) {
-                // TODO: handle unmatched opening parenthesis error
-            }
-            create_operator_node(operands, op, operator_positions.top());
-            operator_positions.pop();
-        }
-
-        // empty expression - should not happen
-        //
-        //if (operands.empty()) {
-        //    return nullptr;
-        //}
-
-        std::unique_ptr<ExprNode> root_node = std::move(operands.top());
-        operands.pop();
-        if (!operands.empty()) {
-            // TODO: handle unused operands
-        }
-
-        return root_node;
     }
-    return nullptr;
+
+    BinOperator op = BinOperator::UNDEFINED;
+    while (!operators.empty()) {
+        op = operators.top();
+        operators.pop();
+        if (!is_operation_operator(op)) {
+            throw ParseException::expression_parsing_error_unmatched_opening_parethesis(operator_positions.top());
+        }
+        create_operator_node(operands, op, operator_positions.top());
+        operator_positions.pop();
+    }
+
+    // empty expression - should not happen
+    //
+    //if (operands.empty()) {
+    //    return nullptr;
+    //}
+
+    std::unique_ptr<ExprNode> root_node = std::move(operands.top());
+    operands.pop();
+    if (!operands.empty()) {
+        throw ParseException::expression_parsing_error_unused_operands(operands.top().get()->position());
+    }
+
+    return root_node;
 }

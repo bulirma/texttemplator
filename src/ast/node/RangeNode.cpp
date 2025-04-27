@@ -13,6 +13,12 @@ RangeNode::RangeNode(logger_ptr_t logger,
                      std::unique_ptr<ExprNode>&& end):
     ExprNode(logger, position), m_source(std::move(source)), m_begin(std::move(begin)), m_end(std::move(end)) {}
 
+bool RangeNode::equal_tree(const Node& other) const {
+    if (!ExprNode::equal_tree(other)) { return false; }
+    const RangeNode& o = dynamic_cast<const RangeNode&>(other);
+    // node members shall not be null
+    return m_source->equal_tree(*o.m_source) && m_begin->equal_tree(*o.m_begin) && m_end->equal_tree(*o.m_end);
+}
 //bool RangeNode::is_intifiable() const {
 //    return false;
 //}
@@ -37,8 +43,12 @@ bool RangeNode::get_str(str_t& text) const {
     if (!sa) { return false; }
     bool ba = m_begin->get_int(begin);
     if (!ba) { return false; }
-    bool ea = m_end->get_int(end);
-    if (!ea) { return false; }
+    if (m_end->m_inferred_type == VarType::NIL) {
+        end = source.size();
+    } else {
+        bool ea = m_end->get_int(end);
+        if (!ea) { return false; }
+    }
 
     if (begin == end) {
         text = "";
@@ -68,7 +78,7 @@ void RangeNode::infer_type() {
     if (m_begin->m_inferred_type != VarType::INT) {
         return;
     }
-    if (m_end->m_inferred_type != VarType::INT) {
+    if (m_end->m_inferred_type != VarType::INT || m_end->m_inferred_type != VarType::NIL) {
         return;
     }
     m_inferred_type = VarType::STRING;

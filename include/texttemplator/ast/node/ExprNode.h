@@ -44,6 +44,14 @@ public:
     ExprNode(logger_ptr_t logger, Position position):
         Node(logger, position), m_is_silent(false), m_inferred_type(VarType::UNDEFINED) {}
 
+    virtual bool equal_tree(const Node& other) const override {
+        if (type() != other.type()) { return false; }
+        const ExprNode& o = dynamic_cast<const ExprNode&>(other);
+        return m_position == o.m_position && 
+            m_is_silent == o.m_is_silent && 
+            m_inferred_type == o.m_inferred_type;
+    }
+
     //virtual bool is_intifiable() const = 0;
     //virtual bool is_floatifiable() const = 0;
     //virtual bool is_boolifiable() const = 0;
@@ -81,8 +89,7 @@ public:
                 break;
             }
             case VarType::STRING:
-                available = get_str(text);
-                break;
+                // TODO: throw logic error - should be overriden
             default:
                 break;
         }

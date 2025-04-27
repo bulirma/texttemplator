@@ -1,8 +1,10 @@
 #include "texttemplator/lexer/ControlReader.h"
 
+#include <new>
 #include <stdexcept>
 
 #include "texttemplator/exception/ParseException.h"
+#include "texttemplator/exception/MemoryException.h"
 #include "texttemplator/lexer/Common.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
@@ -51,8 +53,12 @@ bool ControlReader::consume_end(TextPosition& position) {
                             position.m_index, position.m_line, position.m_column);
             m_logger->trace("found token {0}", TokenTypeRepr[static_cast<ts_t>(type)]);
         }
-        m_token_list_ptr->push_back(
-            std::make_unique<Token>(type, m_position.m_line, m_position.m_column));
+        try {
+            m_token_list_ptr->push_back(
+                std::make_unique<Token>(type, m_position.m_line, m_position.m_column));
+        } catch (const std::bad_alloc& e) {
+            throw MemoryException::allocation_error_not_enough_memory(m_position, e.what());
+        }
         m_position.inc_col(token_length);
     }
 
@@ -61,26 +67,31 @@ bool ControlReader::consume_end(TextPosition& position) {
 
 void ControlReader::consume_white_space(TextPosition& position) {
     TextPosition origin = position;
-    for (; position.m_index < m_text.size(); ++position.m_index) {
-        char character = m_text[position.m_index];
-        if (!std::isspace(character)) {
-            break;
-        }
-        ts_t l = is_token_at(NEWLINE, position.m_index);
-        if (l > 0) {
-            if (m_logger != nullptr) {
-                m_logger->debug("detected new line at {0} ({1}:{2})",
-                                position.m_index, position.m_line, position.m_column);
+    TextPosition newline_position;
+    try {
+        for (; position.m_index < m_text.size(); ++position.m_index) {
+            char character = m_text[position.m_index];
+            if (!std::isspace(character)) {
+                break;
             }
-            m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::NEWLINE,
-                                                                           position.m_line,
-                                                                           position.m_column));
-            position.m_index += l - 1;
-            ++position.m_line;
-            position.m_column = 1;
-        } else {
-            ++position.m_column;
+            ts_t l = is_token_at(NEWLINE, position.m_index);
+            if (l > 0) {
+                if (m_logger != nullptr) {
+                    m_logger->debug("detected new line at {0} ({1}:{2})",
+                                    position.m_index, position.m_line, position.m_column);
+                }
+                newline_position.set(position);
+                m_token_list_ptr->push_back(std::make_unique<TextContentToken>(
+                    TokenType::NEWLINE, position.m_line, position.m_column));
+                position.m_index += l - 1;
+                ++position.m_line;
+                position.m_column = 1;
+            } else {
+                ++position.m_column;
+            }
         }
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(newline_position, e.what());
     }
     if (m_logger != nullptr && origin.m_index != position.m_index) {
         m_logger->trace("ignored white space at {0}-{1} ({2}:{3}-{4}:{5})",
@@ -134,9 +145,12 @@ bool ControlReader::consume_string(TextPosition& position) {
     ts_t length = p.m_index - position.m_index - 1;
     std::string text = m_text.substr(position.m_index + 1, length);
 
-    m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::STRING_LIT,
-                                                                   m_position.m_line,
-                                                                   m_position.m_column, text));
+    try {
+        m_token_list_ptr->push_back(std::make_unique<TextContentToken>(
+            TokenType::STRING_LIT, m_position.m_line, m_position.m_column, text));
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(m_position, e.what());
+    }
 
     p.inc_col();
     position.set(p);
@@ -161,9 +175,12 @@ bool ControlReader::consume_identifier(TextPosition& position) {
     p.m_column += length;
     std::string text = m_text.substr(position.m_index, length);
 
-    m_token_list_ptr->push_back(std::make_unique<TextContentToken>(TokenType::IDENTIFIER,
-                                                                   m_position.m_line,
-                                                                   m_position.m_column, text));
+    try {
+        m_token_list_ptr->push_back(std::make_unique<TextContentToken>(
+            TokenType::IDENTIFIER, m_position.m_line, m_position.m_column, text));
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(m_position, e.what());
+    }
 
     if (m_logger != nullptr) {
         m_logger->debug("parsed identifier '{6}' at {0}-{1} ({2}:{3}-{4}:{5})",

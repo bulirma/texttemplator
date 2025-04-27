@@ -21,6 +21,8 @@ public:
               std::unique_ptr<ExprNode>&& begin,
               std::unique_ptr<ExprNode>&& end);
 
+    virtual bool equal_tree(const Node& other) const override;
+
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
     //bool is_boolifiable() const override;

@@ -35,7 +35,15 @@ public:
     Node(logger_ptr_t logger, Position position): m_logger(logger), m_position(position) {}
     virtual ~Node() {}
 
+    virtual bool equal_tree(const Node& other) const {
+        return m_position == other.m_position && type() == other.type();
+    }
+
     virtual NodeType type() const = 0;
+    inline Position position() const {
+        return m_position;
+    }
+
     virtual void eval(str_t& output) = 0;
 };
 

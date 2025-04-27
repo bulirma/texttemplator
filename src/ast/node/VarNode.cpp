@@ -11,6 +11,12 @@
 VarNode::VarNode(logger_ptr_t logger, Position position, Variable* varibale_ptr):
     ExprNode(logger, position), m_varibale_ptr(varibale_ptr) {}
 
+bool VarNode::equal_tree(const Node& other) const {
+    if (!ExprNode::equal_tree(other)) { return false; }
+    const VarNode& o = dynamic_cast<const VarNode&>(other);
+    return m_varibale_ptr == o.m_varibale_ptr;
+}
+
 //bool VarNode::is_intifiable() const {
 //    return false;
 //}

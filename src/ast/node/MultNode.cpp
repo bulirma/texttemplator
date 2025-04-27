@@ -8,6 +8,12 @@
 
 MultNode::MultNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
+MultNode::MultNode(logger_ptr_t logger,
+                   Position position,
+                   std::unique_ptr<ExprNode>&& left,
+                   std::unique_ptr<ExprNode>&& right):
+        BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+
 //bool MultNode::is_intifiable() const {
 //    bool left = m_left->is_intifiable() || m_left->is_floatifiable();
 //    bool right = m_right->is_intifiable() || m_right->is_floatifiable();
@@ -114,7 +120,4 @@ void MultNode::infer_type() {
 
 NodeType MultNode::type() const {
     return NodeType::MULT;
-}
-
-void MultNode::eval(str_t& output) {
 }

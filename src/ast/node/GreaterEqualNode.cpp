@@ -59,6 +59,3 @@ void GreaterEqualNode::infer_type() {
 NodeType GreaterEqualNode::type() const {
     return NodeType::GEQ;
 }
-
-void GreaterEqualNode::eval(str_t& output) {
-}

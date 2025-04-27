@@ -19,6 +19,8 @@ private:
     AssocArrVariable& m_memory;
     logger_ptr_t m_logger;
 
+    const_token_list_it_t search_closing_parethesis(const_token_list_it_t token_it);
+
     void create_literal_operand_node(operand_stack_t& operands, const Token* token);
     void create_operator_node(operand_stack_t& operands, BinOperator op, Position position);
 

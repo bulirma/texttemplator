@@ -2,29 +2,54 @@
 #define _TEXTTEMPLATOR_PARSE_EXCEPTION_H_
 
 
-#include <sstream>
-
 #include "texttemplator/Position.h"
 #include "texttemplator/exception/Exception.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/Common.h"
-#include "texttemplator/lexer/TokenTextRepr.h"
 
 
 class ParseException: public Exception {
 private:
+
     ParseException(const std::string& error, const TextPosition& position, const std::string& message) {
-        std::ostringstream oss;
-        oss << error << SPACE << AT;
-        oss << position.m_index << SPACE;
-        oss << PARENTH_OPEN << position.m_line << COLON_CHAR << position.m_column << PARENTH_CLOSE;
-        oss << COLON_CHAR << SPACE << message;
-        m_message = oss.str();
+        handle_position_exception(PARSE_EXCEPTION, error, message, position, true);
+    }
+
+    ParseException(const std::string& error, const Position& position, const std::string& message) {
+        handle_position_exception(PARSE_EXCEPTION, error, message, position, false);
     }
 
 public:
-    static ParseException tokenization_error_undefined_token(const TextPosition& position) {
+    inline static ParseException tokenization_error_undefined_token(const TextPosition& position) {
         return ParseException(TOKENZATION_ERROR, position, UNDEFINED_TOKEN_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_missing_operand(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, MISSING_OPERAND_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_invalid_length_operand(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, INVALID_LEN_OPERAND_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_invalid_expression_token(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, INVALID_EXPR_TOKEN_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_unmatched_opening_parethesis(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, UNMATCHED_OPEN_PARENTH_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_unused_operands(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, UNUSED_OPERANDS_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_missing_closing_bracket(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, MISSING_CLOSING_BRACKET_MSG);
+    }
+
+    inline static ParseException expression_parsing_error_missing_subscript_operand(const Position& position) {
+        return ParseException(EXPRESSION_PARSING_ERROR, position, MISSING_SUBSCRIPT_OPERAND_MSG);
     }
 };
 

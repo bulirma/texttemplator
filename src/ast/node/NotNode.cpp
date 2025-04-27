@@ -41,6 +41,3 @@ void NotNode::infer_type() {
 NodeType NotNode::type() const {
     return NodeType::NOT;
 }
-
-void NotNode::eval(str_t& output) {
-}

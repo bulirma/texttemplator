@@ -43,6 +43,3 @@ void DivNode::infer_type() {
 NodeType DivNode::type() const {
     return NodeType::DIV;
 }
-
-void ContainerNode::eval(str_t& output) {
-}

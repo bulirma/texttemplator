@@ -6,6 +6,15 @@
 StrNode::StrNode(logger_ptr_t logger, Position position, const str_t& value):
     ExprNode(logger, position), m_value(value) {}
 
+bool StrNode::equal_tree(const Node& other) const {
+    if (!ExprNode::equal_tree(other)) { return false; }
+    const StrNode& o = dynamic_cast<const StrNode&>(other);
+    //m_logger->trace("{0} == {1}", static_cast<ts_t>(type()), static_cast<ts_t>(o.type()));
+    //m_logger->trace("{0}:{1} == {2}:{3}",
+    //                m_position.m_line, m_position.m_column, o.m_position.m_line, o.m_position.m_column);
+    return m_value == o.m_value;
+}
+
 //bool StrNode::is_intifiable() const {
 //    return false;
 //}

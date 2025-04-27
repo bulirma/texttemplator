@@ -57,6 +57,3 @@ void EqualNode::infer_type() {
 NodeType EqualNode::type() const {
     return NodeType::EQ;
 }
-
-void EqualNode::eval(str_t& output) {
-}

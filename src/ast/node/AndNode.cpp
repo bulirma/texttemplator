@@ -43,6 +43,3 @@ void AndNode::infer_type() {
 NodeType AndNode::type() const {
     return NodeType::AND;
 }
-
-void AndNode::eval(str_t& output) {
-}

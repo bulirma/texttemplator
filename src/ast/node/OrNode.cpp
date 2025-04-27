@@ -43,6 +43,3 @@ void OrNode::infer_type() {
 NodeType OrNode::type() const {
     return NodeType::OR;
 }
-
-void OrNode::eval(str_t& output) {
-}

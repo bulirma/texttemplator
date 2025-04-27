@@ -43,6 +43,3 @@ void LengthNode::infer_type() {
 NodeType LengthNode::type() const {
     return NodeType::LENGTH;
 }
-
-void LengthNode::eval(str_t& output) {
-}

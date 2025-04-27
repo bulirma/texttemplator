@@ -1,86 +1,71 @@
-#include <cstddef>
+#include <algorithm>
 #include <iostream>
 #include <memory>
 #include <ostream>
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_sinks.h>
-#include <string>
-#include <unistd.h>
-#include <vector>
 
-#include "texttemplator/exception/ParseException.h"
-#include "texttemplator/lexer/Token.h"
-#include "texttemplator/lexer/TokenTextRepr.h"
-#include "texttemplator/lexer/TokenType.h"
-#include "texttemplator/lexer/Common.h"
+#include "texttemplator/Alias.h"
+#include "texttemplator/ast/node/AssignmentNode.h"
+#include "texttemplator/ast/node/IntDivNode.h"
+#include "texttemplator/ast/node/IntNode.h"
+#include "texttemplator/ast/node/MultNode.h"
+#include "texttemplator/ast/node/SubtNode.h"
+#include "texttemplator/ast/node/VarNode.h"
+#include "texttemplator/ast/parser/ExpressionParser.h"
+#include "texttemplator/exception/Exception.h"
 #include "texttemplator/lexer/ControlReader.h"
-#include "texttemplator/lexer/TemplateDirectives.h"
+#include "texttemplator/lexer/Lexer.h"
+#include "texttemplator/lexer/TextReader.h"
+#include "texttemplator/lexer/Token.h"
+#include "texttemplator/variable/AssocArrVariable.h"
 
-bool compare_positions(const TextPosition& p1, const TextPosition& p2) {
-    return p1.m_line == p2.m_line
-        && p1.m_index == p2.m_index
-        && p1.m_column == p2.m_column;
-}
-
-bool compare_token_lists(const std::vector<std::unique_ptr<Token>>& tl1,
-                         const std::vector<std::unique_ptr<Token>>& tl2) {
-    //if (tl1.size() != tl2.size()) { return false; }
-    for (std::size_t i = 0; i < tl1.size(); ++i) {
-        const Token& left = *(tl1[i].get());
-        const Token& right = *(tl2[i].get());
-        //std::cout << "---" << std::endl;
-        //std::cout << left << std::endl;
-        //std::cout << right << std::endl;
-        //std::cout << "---" << std::endl;
-        if (left != right) {
-            return false;
-        }
-    }
-    return true;
-}
 
 
 int main() {
     TemplateDirectives default_directives;
-    std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test undefined logger");
+    std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
     logger->set_level(spdlog::level::trace);
 
-    std::string text = "l[#l - 1] ~ ?";
-    std::string l = "l";
-    std::vector<std::unique_ptr<Token>> expected_token_list;
-    expected_token_list.push_back(std::make_unique<TextContentToken>(TokenType::IDENTIFIER, 1, 1, l));
-    expected_token_list.push_back(std::make_unique<Token>(TokenType::BRACKET_OPEN, 1, 2));
-    expected_token_list.push_back(std::make_unique<Token>(TokenType::LENGTH_OP, 1, 3));
-    expected_token_list.push_back(std::make_unique<TextContentToken>(TokenType::IDENTIFIER, 1, 4, l));
-    expected_token_list.push_back(std::make_unique<Token>(TokenType::SUBT_OP, 1, 6));
-    expected_token_list.push_back(std::make_unique<IntLitToken>(1, 8, 1));
-    expected_token_list.push_back(std::make_unique<Token>(TokenType::BRACKET_CLOSE, 1, 9));
-    expected_token_list.push_back(std::make_unique<Token>(TokenType::MATCH_OP, 1, 11));
-    std::vector<std::unique_ptr<Token>> generated_token_list;
-    TextPosition end;
-    end.m_index = 12;
-    end.m_column = 13;
-    end.m_line = 1;
-    TextPosition position;
-    ControlReader reader(position, &generated_token_list, text, logger,
-                         default_directives.block_end(),
-                         default_directives.expression_end());
-
-    //logger->info("got end position: {0} ({1}:{2})", position.m_index, position.m_line, position.m_column);
-
-    ParseException expected_exception = ParseException::tokenization_error_undefined_token(end);
-    bool catches = false;
-
+    std::string expression_text = "{[ result = 3 * (number - 5) // 2 ]}";
+    
+    Lexer lexer(default_directives, logger);
+    std::unique_ptr<token_list_t> tokens;
     try {
-        reader.read();
-    } catch (const ParseException& e) {
-        std::cout << (e.what() == expected_exception.what()) << std::endl;
-        catches = true;
+        tokens = lexer.tokenize(expression_text);
+    } catch (const Exception& e) {
+        logger->error(e.what());
     }
 
-    std::cout << catches << std::endl;
-    std::cout << compare_positions(position, end) << std::endl;
-    std::cout << compare_token_lists(generated_token_list, expected_token_list) << std::endl;
+    //std::cout << tokens->size() << std::endl;
+    
+    AssocArrVariable memory("memory");
+
+    ExpressionParser expr_parser(*tokens, memory, logger);
+
+    std::unique_ptr<ExprNode> root;
+    try {
+        root = expr_parser.parse(tokens->begin() + 1, tokens->end() - 1);
+    } catch (const Exception& e) {
+        logger->error(e.what());
+    }
+
+    // structure: i(h('result') = g(a(3) * f(d(b('number') - c(5)) // e(2))))
+
+    std::unique_ptr<ExprNode> a = std::make_unique<IntNode>(logger, Position(13, 1), 3);
+    std::unique_ptr<ExprNode> b = std::make_unique<VarNode>(logger, Position(18, 1), memory.get_var("number"));
+    std::unique_ptr<ExprNode> c = std::make_unique<IntNode>(logger, Position(27, 1), 5);
+    std::unique_ptr<ExprNode> d = std::make_unique<SubtNode>(logger, Position(25, 1), std::move(b), std::move(c));
+    std::unique_ptr<ExprNode> e = std::make_unique<IntNode>(logger, Position(33, 1), 2);
+    std::unique_ptr<ExprNode> f = std::make_unique<IntDivNode>(logger, Position(30, 1), std::move(d), std::move(e));
+    std::unique_ptr<ExprNode> g = std::make_unique<MultNode>(logger, Position(15, 1), std::move(a), std::move(f));
+    std::unique_ptr<ExprNode> h = std::make_unique<VarNode>(logger, Position(4, 1), memory.get_var("result"));
+    std::unique_ptr<ExprNode> i =
+        std::make_unique<AssignmentNode>(logger, Position(11, 1), memory, std::move(h), std::move(g));
+
+    bool result = root->equal_tree(*i);
+
+    std::cout << result << std::endl;
 
     return 0;
 }

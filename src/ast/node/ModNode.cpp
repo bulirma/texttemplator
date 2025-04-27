@@ -54,6 +54,3 @@ void ModNode::infer_type() {
 NodeType ModNode::type() const {
     return NodeType::MOD;
 }
-
-void ModNode::eval(str_t& output) {
-}

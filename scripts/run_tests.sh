@@ -5,4 +5,5 @@
 #./build/dev/lexer-number-consumer_test
 #./build/dev/lexer-char-consumer_test
 #./build/dev/lexer-word-consumer_test
-./build/dev/lexer-control-reader_test
+#./build/dev/lexer-control-reader_test
+./build/dev/parser-expression-parser_test

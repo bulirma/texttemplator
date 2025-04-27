@@ -59,6 +59,3 @@ void GreaterThanNode::infer_type() {
 NodeType GreaterThanNode::type() const {
     return NodeType::GT;
 }
-
-void GreaterThanNode::eval(str_t& output) {
-}
