@@ -11,8 +11,8 @@
 #include "texttemplator/ast/node/MultNode.h"
 #include "texttemplator/ast/node/SubtNode.h"
 #include "texttemplator/ast/node/VarNode.h"
-#include "texttemplator/exception/Exception.h"
 #include "texttemplator/ast/parser/ExpressionParser.h"
+#include "texttemplator/exception/Exception.h"
 #include "texttemplator/lexer/Lexer.h"
 #include "texttemplator/variable/AssocArrVariable.h"
 

@@ -55,28 +55,29 @@ void ExpressionParser::create_literal_operand_node(operand_stack_t& operands,
     switch (token->type()) {
         case TokenType::INT_LIT: {
             const IntLitToken* lit_token = static_cast<const IntLitToken*>(token);
-            operands.push(std::make_unique<IntNode>(m_logger, Position::from_token(*token) ,lit_token->value()));
+            operands.push(std::make_unique<IntNode>(m_logger, Position::from_token(*token), lit_token->value()));
             break;
         }
         case TokenType::FLOAT_LIT: {
             const FloatLitToken* lit_token = static_cast<const FloatLitToken*>(token);
-            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token) ,lit_token->value()));
+            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token), lit_token->value()));
             break;
         }
         case TokenType::FLOAT_NAN:
-            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token) ,std::nan("")));
+            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token), std::nan("")));
             break;
         case TokenType::FLOAT_INF:
-            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token) ,std::numeric_limits<dbl_t>::infinity()));
+            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token),
+                                                      std::numeric_limits<dbl_t>::infinity()));
             break;
         case TokenType::BOOL_LIT: {
             const BoolLitToken* lit_token = static_cast<const BoolLitToken*>(token);
-            operands.push(std::make_unique<BoolNode>(m_logger, Position::from_token(*token) ,lit_token->value()));
+            operands.push(std::make_unique<BoolNode>(m_logger, Position::from_token(*token), lit_token->value()));
             break;
         }
         case TokenType::STRING_LIT: {
             const TextContentToken* lit_token = static_cast<const TextContentToken*>(token);
-            operands.push(std::make_unique<StrNode>(m_logger, Position::from_token(*token) ,lit_token->text()));
+            operands.push(std::make_unique<StrNode>(m_logger, Position::from_token(*token), lit_token->text()));
             break;
         }
         default: /* TokenType::NIL */

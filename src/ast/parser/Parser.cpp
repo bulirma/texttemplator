@@ -4,13 +4,17 @@
 #include <utility>
 
 #include "texttemplator/Alias.h"
+#include "texttemplator/Position.h"
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/node/ForNode.h"
 #include "texttemplator/ast/node/IfNode.h"
 #include "texttemplator/ast/node/TextNode.h"
 #include "texttemplator/ast/parser/ParseUtil.h"
+#include "texttemplator/exception/ParseException.h"
+#include "texttemplator/exception/MemoryException.h"
 #include "texttemplator/lexer/Token.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
 
 
@@ -19,64 +23,76 @@ Parser::Parser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_
 
 const_token_list_it_t Parser::parse_container(node_list_t& container, const_token_list_it_t begin,
                                               bool trim_left_next_text_node) {
-    for (auto it = begin; it != m_tokens.end(); ++it) {
-        switch (it->get()->type()) {
-            case TokenType::TEXT: {
-                const TextContentToken* token = static_cast<const TextContentToken*>(it->get());
-                std::unique_ptr<TextNode> text_node =
-                    std::make_unique<TextNode>(m_logger, Position::from_token(*token), token->text());
-                if (trim_left_next_text_node) {
-                    text_node->trim_left();
-                    trim_left_next_text_node = false;
+
+    const_token_list_it_t it = begin;
+    try {
+        for (; it != m_tokens.end(); ++it) {
+            switch (it->get()->type()) {
+                case TokenType::TEXT: {
+                    const TextContentToken* token = static_cast<const TextContentToken*>(it->get());
+                    std::unique_ptr<TextNode> text_node =
+                        std::make_unique<TextNode>(m_logger, Position::from_token(*token), token->text());
+                    if (trim_left_next_text_node) {
+                        text_node->trim_left();
+                        trim_left_next_text_node = false;
+                    }
+                    container.push_back(std::move(text_node));
+                    break;
                 }
-                container.push_back(std::move(text_node));
-                break;
-            }
-            case TokenType::TRIM_TMPL_COMMENT_OPEN: {
-                TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
-                prev_text_node->trim_right();
-                break;
-            }
-            case TokenType::TRIM_TMPL_COMMENT_CLOSE:
-                trim_left_next_text_node = true;
-                break;
-            case TokenType::TRIM_EXPR_OPEN: {
-                TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
-                prev_text_node->trim_right();
-                [[fallthrough]];
-            }
-            case TokenType::EXPR_OPEN: {
-                const_token_list_it_t end = find_expr_end(m_tokens, it + 1);
-                if (end == m_tokens.end()) {
-                    // TODO: handle unmatched expression block open directive (error)
+                case TokenType::TRIM_TMPL_COMMENT_OPEN: {
+                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
+                    prev_text_node->trim_right();
+                    break;
                 }
-                if (end->get()->type() == TokenType::TRIM_EXPR_CLOSE) {
+                case TokenType::TRIM_TMPL_COMMENT_CLOSE:
                     trim_left_next_text_node = true;
+                    break;
+                case TokenType::TRIM_EXPR_OPEN: {
+                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
+                    prev_text_node->trim_right();
+                    [[fallthrough]];
                 }
-                std::unique_ptr<ExprNode> expr_node = m_expression_parser.parse(it + 1, end);
-                container.push_back(std::move(expr_node));
-                break;
-            }
-            case TokenType::TRIM_BLOCK_OPEN: {
-                TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
-                prev_text_node->trim_right();
-                [[fallthrough]];
-            }
-            case TokenType::BLOCK_OPEN: {
-                TokenType next_token_type = (it + 1)->get()->type();
-                if (next_token_type == TokenType::END || next_token_type == TokenType::ELSE) {
-                    return it + 1;
+                case TokenType::EXPR_OPEN: {
+                    const_token_list_it_t end = find_expr_end(m_tokens, it + 1);
+                    if (end == m_tokens.end()) {
+                        if (m_logger != nullptr) {
+                            m_logger->error("syntax error - unexpected template end (unmatched expression opening)");
+                        }
+                        throw ParseException::parsing_error_unexpected_end();
+                    }
+                    if (end->get()->type() == TokenType::TRIM_EXPR_CLOSE) {
+                        trim_left_next_text_node = true;
+                    }
+                    std::unique_ptr<ExprNode> expr_node = m_expression_parser.parse(it + 1, end);
+                    container.push_back(std::move(expr_node));
+                    break;
                 }
-                it = parse_statements(container, it + 1, false);
-                if (it->get()->type() == TokenType::TRIM_BLOCK_CLOSE) {
-                    trim_left_next_text_node = true;
+                case TokenType::TRIM_BLOCK_OPEN: {
+                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
+                    prev_text_node->trim_right();
+                    [[fallthrough]];
                 }
-                break;
+                case TokenType::BLOCK_OPEN: {
+                    TokenType next_token_type = (it + 1)->get()->type();
+                    if (next_token_type == TokenType::END || next_token_type == TokenType::ELSE) {
+                        return it + 1;
+                    }
+                    it = parse_statements(container, it + 1, false);
+                    if (it->get()->type() == TokenType::TRIM_BLOCK_CLOSE) {
+                        trim_left_next_text_node = true;
+                    }
+                    break;
+                }
+                default:
+                    if (m_logger != nullptr) {
+                        m_logger->error("syntax error - unexpected token: {0}",
+                                        TokenTypeRepr[static_cast<ts_t>(it->get()->type())]);
+                    }
+                    throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
             }
-            default:
-                // TODO: error
-                break;
         }
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*(it->get())), e.what());
     }
     return m_tokens.end();
 }
@@ -92,7 +108,11 @@ const_token_list_it_t Parser::parse_statements(node_list_t& container, const_tok
             if (it == end) { break; }
             continue;
         }
-        // TODO: if statement
+        if (it->get()->type() == TokenType::FOR) {
+            it = parse_if(container, it + 1, is_control);
+            if (it == end) { break; }
+            continue;
+        }
 
         const_token_list_it_t expr_end = find_statement_end(m_tokens, it);
         std::unique_ptr<ExprNode> expr_node = m_expression_parser.parse(it, expr_end);
@@ -102,7 +122,7 @@ const_token_list_it_t Parser::parse_statements(node_list_t& container, const_tok
         ++it;
     }
     if (is_control) {
-        // TODO: handle unmatched open brace (error)
+        throw ParseException::parsing_error_unmatched_opening_brace(Position::from_token(*(end->get())));
     }
     return end;
 }
@@ -110,7 +130,8 @@ const_token_list_it_t Parser::parse_statements(node_list_t& container, const_tok
 // TODO: foreach variant
 const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list_it_t begin, bool is_control) {
     if (begin->get()->type() != TokenType::PARENTH_OPEN) {
-        // TODO: handle the missing header opening parenthesis (error)
+        ParseException::parsing_error_missing_control_header_opening_parenthesis(
+            Position::from_token(*(begin->get())));
     }
     const_token_list_it_t init_end = find_closest_token(m_tokens, begin + 1, TokenType::COMMA_DELIM);
     const_token_list_it_t condition_end = find_closest_token(m_tokens, init_end + 1, TokenType::COMMA_DELIM);
@@ -119,14 +140,19 @@ const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list
     std::unique_ptr<ExprNode> init_node = m_expression_parser.parse(begin + 1, init_end);
     std::unique_ptr<ExprNode> condition_node = m_expression_parser.parse(init_end + 1, condition_end);
     std::unique_ptr<ExprNode> step_node = m_expression_parser.parse(condition_end + 1, step_end);
-    std::unique_ptr<ForNode> for_node = std::make_unique<ForNode>(m_logger,
-                                                                  Position::from_token(*((begin - 1)->get())),
-                                                                  std::move(init_node),
-                                                                  std::move(condition_node), 
-                                                                  std::move(step_node));
+    std::unique_ptr<ForNode> for_node;
+    try {
+         for_node = std::make_unique<ForNode>(m_logger,
+                                              Position::from_token(*((begin - 1)->get())),
+                                              std::move(init_node),
+                                              std::move(condition_node), 
+                                              std::move(step_node));
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*(begin->get())), e.what());
+    }
     TokenType header_end_type = header_end->get()->type();
     if (is_control && header_end_type != TokenType::BRACE_OPEN) {
-        // TODO: handle early closing of block (error)
+        ParseException::parsing_error_early_control_block_closing(Position::from_token(*(header_end->get())));
     }
     const_token_list_it_t end;
     if (header_end_type == TokenType::BRACE_OPEN) {
@@ -140,7 +166,8 @@ const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list
 
 const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_it_t begin, bool is_control) {
     if (begin->get()->type() != TokenType::PARENTH_OPEN) {
-        // TODO: handle the missing header opening parenthesis (error)
+        ParseException::parsing_error_missing_control_header_opening_parenthesis(
+            Position::from_token(*(begin->get())));
     }
     const_token_list_it_t header_end = find_control_header_end(m_tokens, begin + 1);
     const_token_list_it_t condition_end =
@@ -148,9 +175,15 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
     std::unique_ptr<ExprNode> condition_node = m_expression_parser.parse(begin + 1, condition_end);
     std::unique_ptr<IfNode> if_node =
         std::make_unique<IfNode>(m_logger, Position::from_token(*((begin - 1)->get())), std::move(condition_node));
+    try {
+        if_node = std::make_unique<IfNode>(m_logger, Position::from_token(*((begin - 1)->get())),
+                                           std::move(condition_node));
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*(begin->get())), e.what());
+    }
     TokenType header_end_type = header_end->get()->type();
     if (is_control && header_end_type != TokenType::BRACE_OPEN) {
-        // TODO: handle early closing of block (error)
+        ParseException::parsing_error_early_control_block_closing(Position::from_token(*(header_end->get())));
     }
     const_token_list_it_t end;
     if (header_end_type == TokenType::BRACE_OPEN) {
@@ -173,13 +206,20 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
                 std::make_unique<ContainerNode>(m_logger, Position::from_token(*((end + 1)->get())));
             end = parse_statements(else_node->m_body, end + 2, true);
         } else if (next_token_type != TokenType::TRIM_BLOCK_CLOSE && next_token_type != TokenType::BLOCK_CLOSE) {
-            // TODO: handle syntax error
+            const Token& token = *((end + 1)->get());
+            if (m_logger != nullptr) {
+                m_logger->error("syntax error - ivalid token at {0}:{1}", token.line(), token.start_column());
+            }
+            throw ParseException::parsing_error_syntax_error(Position::from_token(token));
         } else {
             bool trim_left_next_text_node = next_token_type == TokenType::TRIM_BLOCK_CLOSE;
             end = parse_container(if_node->m_body, header_end + 1, trim_left_next_text_node);
         }
         if (end == m_tokens.end()) {
-            // TODO: handle syntax error
+            if (m_logger != nullptr) {
+                m_logger->error("syntax error - unexpected template end");
+            }
+            throw ParseException::parsing_error_unexpected_end();
         }
     }
     return end;
@@ -190,6 +230,11 @@ void Parser::parse() {
     ContainerNode root(m_logger, begin);
     const_token_list_it_t end = parse_container(root.m_body, m_tokens.begin());
     if (end != m_tokens.end()) {
-        // TODO: handle unmatch end or else (syntax error)
+        const Token& token = *(end->get());
+        if (m_logger != nullptr) {
+            m_logger->error("syntax error at {0}:{1} - probably unmatched end or else",
+                            token.line(), token.start_column());
+        }
+        throw ParseException::parsing_error_syntax_error(Position::from_token(token));
     }
 }

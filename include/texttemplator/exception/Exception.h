@@ -18,11 +18,11 @@ protected:
     Exception(): m_message() {}
 
     static void fill_name(std::ostream& os, const std::string& exception, const std::string& error) {
-        os << BRACKET_OPEN << exception << SPACE << PIPE << SPACE << error << BRACKET_CLOSE << SPACE;
+        os << BRACKET_OPEN << exception << SPACE << PIPE << SPACE << error << BRACKET_CLOSE;
     }
 
     static void fill_position(std::ostream& os, const Position& position) {
-        os << PARENTH_OPEN << position.m_line << COLON_CHAR << position.m_column << PARENTH_CLOSE;
+        os << SPACE << PARENTH_OPEN << position.m_line << COLON_CHAR << position.m_column << PARENTH_CLOSE;
     }
 
     static void fill_content(std::ostream& os, const std::string& message) {
@@ -33,7 +33,7 @@ protected:
                                    const Position& position, bool is_text_position) {
         std::ostringstream oss;
         fill_name(oss, exception, error);
-        oss << AT << SPACE;
+        oss << SPACE << AT;
         if (is_text_position) {
             oss << static_cast<const TextPosition&>(position).m_index << SPACE;
         }
