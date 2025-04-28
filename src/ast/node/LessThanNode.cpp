@@ -28,7 +28,7 @@ LessThanNode::LessThanNode(logger_ptr_t logger,
 //}
 
 bool LessThanNode::get_bool(bool& value) const {
-    if (m_left->m_inferred_type == VarType::STRING) {
+    if (m_left->inferred_type() == VarType::STRING) {
         str_t ls, rs;
         bool la = m_left->get_str(ls);
         bool ra = m_left->get_str(rs);
@@ -49,8 +49,8 @@ bool LessThanNode::get_bool(bool& value) const {
 }
 
 void LessThanNode::infer_type() {
-    VarType left_type = m_left->m_inferred_type;
-    VarType right_type = m_right->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
+    VarType right_type = m_right->inferred_type();
     if (left_type == VarType::STRING && right_type == VarType::STRING) {
         m_inferred_type = VarType::BOOL;
         return;

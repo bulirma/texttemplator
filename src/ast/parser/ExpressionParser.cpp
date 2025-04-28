@@ -11,7 +11,9 @@
 #include "texttemplator/Position.h"
 #include "texttemplator/ast/node/AssignmentNode.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
+#include "texttemplator/ast/node/BoolBinOpExprNode.h"
 #include "texttemplator/ast/node/ExprNode.h"
+#include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/ast/node/SumNode.h"
 #include "texttemplator/ast/node/SubtNode.h"
 #include "texttemplator/ast/node/MultNode.h"
@@ -109,34 +111,34 @@ void ExpressionParser::create_operator_node(operand_stack_t& operands, BinOperat
                 operator_node = std::make_unique<ModNode>(m_logger, position);
                 break;
             case BinOperator::EQUALITY:
-                operator_node = std::make_unique<EqualNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::EQ>>(m_logger, position);
                 break;
             case BinOperator::INEQUALITY:
-                operator_node = std::make_unique<NotEqualNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::NEQ>>(m_logger, position);
                 break;
             case BinOperator::AND:
-                operator_node = std::make_unique<AndNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::AND>>(m_logger, position);
                 break;
             case BinOperator::OR:
-                operator_node = std::make_unique<OrNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::OR>>(m_logger, position);
                 break;
             case BinOperator::LT:
-                operator_node = std::make_unique<LessThanNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::LT>>(m_logger, position);
                 break;
             case BinOperator::GT:
-                operator_node = std::make_unique<GreaterThanNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::GT>>(m_logger, position);
                 break;
             case BinOperator::LEQ:
-                operator_node = std::make_unique<LessEqualNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::LEQ>>(m_logger, position);
                 break;
             case BinOperator::GEQ:
-                operator_node = std::make_unique<GreaterEqualNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::GEQ>>(m_logger, position);
                 break;
             case BinOperator::MATCH:
-                operator_node = std::make_unique<MatchNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::MATCH>>(m_logger, position);
                 break;
             case BinOperator::NOT_MATCH:
-                operator_node = std::make_unique<NotMatchNode>(m_logger, position);
+                operator_node = std::make_unique<BoolBinOpExprNode<NodeType::NOT_MATCH>>(m_logger, position);
                 break;
             case BinOperator::ASSIGNMENT:
                 operator_node = std::make_unique<AssignmentNode>(m_logger, position, m_memory);

@@ -1,3 +1,5 @@
+#include "texttemplator/ast/node/Node.h"
+#include "texttemplator/ast/node/NodeType.h"
 #define CATCH_CONFIG_MAIN
 #include "catch2/catch_test_macros.hpp"
 
@@ -6,6 +8,7 @@
 
 #include "texttemplator/ast/parser/ExpressionParser.h"
 #include "texttemplator/ast/node/AssignmentNode.h"
+#include "texttemplator/ast/node/BoolBinOpExprNode.h"
 #include "texttemplator/ast/node/IntDivNode.h"
 #include "texttemplator/ast/node/IntNode.h"
 #include "texttemplator/ast/node/MultNode.h"
@@ -56,4 +59,6 @@ TEST_CASE("Expression Parser") {
         std::make_unique<AssignmentNode>(logger, Position(11, 1), memory, std::move(h), std::move(g));
 
     REQUIRE(root->equal_tree(*i));
+
+    //BoolBinOpExprNode<NodeType::EQ> x;
 }

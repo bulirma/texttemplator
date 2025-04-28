@@ -43,7 +43,7 @@ bool RangeNode::get_str(str_t& text) const {
     if (!sa) { return false; }
     bool ba = m_begin->get_int(begin);
     if (!ba) { return false; }
-    if (m_end->m_inferred_type == VarType::NIL) {
+    if (m_end->inferred_type() == VarType::NIL) {
         end = source.size();
     } else {
         bool ea = m_end->get_int(end);
@@ -72,13 +72,13 @@ bool RangeNode::get_str(str_t& text) const {
 }
 
 void RangeNode::infer_type() {
-    if (m_source->m_inferred_type != VarType::STRING) {
+    if (m_source->inferred_type() != VarType::STRING) {
         return;
     }
-    if (m_begin->m_inferred_type != VarType::INT) {
+    if (m_begin->inferred_type() != VarType::INT) {
         return;
     }
-    if (m_end->m_inferred_type != VarType::INT || m_end->m_inferred_type != VarType::NIL) {
+    if (m_end->inferred_type() != VarType::INT || m_end->inferred_type() != VarType::NIL) {
         return;
     }
     m_inferred_type = VarType::STRING;

@@ -1,36 +1,15 @@
 #ifndef _TEXTTEMPLATOR_EXPR_NODE_H_
 #define _TEXTTEMPLATOR_EXPR_NODE_H_
 
+#include <string>
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/variable/Variable.h"
-#include <string>
 
 
 class ExprNode: public Node {
-    friend class Parser;
-    friend class SumNode;
-    friend class SubtNode;
-    friend class MultNode;
-    friend class DivNode;
-    friend class IntDivNode;
-    friend class ModNode;
-    friend class LengthNode;
-    friend class IndexNode;
-    friend class RangeNode;
-    friend class EqualNode;
-    friend class NotEqualNode;
-    friend class LessThanNode;
-    friend class LessEqualNode;
-    friend class GreaterThanNode;
-    friend class GreaterEqualNode;
-    friend class NotNode;
-    friend class AndNode;
-    friend class OrNode;
-    friend class MatchNode;
-    friend class NotMatchNode;
-    friend class AssignmentNode;
+    //friend class Parser;
 
 protected:
     bool m_is_silent;
@@ -97,6 +76,9 @@ public:
     }
 
     virtual void infer_type() = 0;
+    inline VarType inferred_type() const {
+        return m_inferred_type;
+    }
 
     VarType expr_type() const {
         return m_inferred_type;

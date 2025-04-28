@@ -56,7 +56,7 @@ bool AssignmentNode::get_str(str_t& text) const {
 }
 
 void AssignmentNode::infer_type() {
-    m_inferred_type = m_right->m_inferred_type;
+    m_inferred_type = m_right->inferred_type();
 }
 
 NodeType AssignmentNode::type() const {
@@ -68,8 +68,8 @@ void AssignmentNode::eval(str_t& output) {
         // TODO: error
     }
     VarNode* left = dynamic_cast<VarNode*>(m_left.get());
-    VarType left_value_type = m_left->m_inferred_type;
-    VarType right_value_type = m_right->m_inferred_type;
+    VarType left_value_type = m_left->inferred_type();
+    VarType right_value_type = m_right->inferred_type();
     const std::string& fullname = left->m_varibale_ptr->fullname();
     if (left_value_type != right_value_type) {
         std::unique_ptr<Variable>&& variable = nullptr;

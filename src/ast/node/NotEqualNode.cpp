@@ -5,6 +5,12 @@
 
 NotEqualNode::NotEqualNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
+NotEqualNode::NotEqualNode(logger_ptr_t logger,
+                           Position position,
+                           std::unique_ptr<ExprNode>&& left,
+                           std::unique_ptr<ExprNode>&& right):
+    BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+
 //bool NotEqualNode::is_intifiable() const {
 //    return false;
 //}
@@ -22,7 +28,7 @@ NotEqualNode::NotEqualNode(logger_ptr_t logger, Position position): BinOpExprNod
 //}
 
 bool NotEqualNode::get_bool(bool& value) const {
-    if (m_left->m_inferred_type == VarType::BOOL) {
+    if (m_left->inferred_type() == VarType::BOOL) {
         bool lb, rb;
         bool la = m_left->get_bool(lb);
         bool ra = m_left->get_bool(rb);
@@ -32,7 +38,7 @@ bool NotEqualNode::get_bool(bool& value) const {
         }
         return false;
     }
-    if (m_left->m_inferred_type == VarType::STRING) {
+    if (m_left->inferred_type() == VarType::STRING) {
         str_t ls, rs;
         bool la = m_left->get_str(ls);
         bool ra = m_left->get_str(rs);
@@ -53,8 +59,8 @@ bool NotEqualNode::get_bool(bool& value) const {
 }
 
 void NotEqualNode::infer_type() {
-    VarType left_type = m_left->m_inferred_type;
-    VarType right_type = m_right->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
+    VarType right_type = m_right->inferred_type();
     if (left_type == right_type) {
         m_inferred_type = VarType::BOOL;
         return;

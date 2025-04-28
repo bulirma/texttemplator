@@ -13,6 +13,11 @@ class EqualNode: public BinOpExprNode {
 public:
     EqualNode(logger_ptr_t logger, Position position);
 
+    EqualNode(logger_ptr_t logger,
+              Position position,
+              std::unique_ptr<ExprNode>&& left,
+              std::unique_ptr<ExprNode>&& right);
+
     //bool is_intifiable() const override;
     //bool is_floatifiable() const override;
     //bool is_boolifiable() const override;

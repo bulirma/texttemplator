@@ -81,8 +81,8 @@ bool SumNode::get_str(str_t& text) const {
 }
 
 void SumNode::infer_type() {
-    VarType left_type = m_left->m_inferred_type;
-    VarType right_type = m_right->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
+    VarType right_type = m_right->inferred_type();
     if (left_type == VarType::INT) {
         if (right_type == VarType::INT) {
             m_inferred_type = VarType::INT;

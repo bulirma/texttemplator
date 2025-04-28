@@ -32,7 +32,7 @@ bool NotNode::get_bool(bool& value) const {
 }
 
 void NotNode::infer_type() {
-    VarType operand_type = m_operand->m_inferred_type;
+    VarType operand_type = m_operand->inferred_type();
     if (operand_type == VarType::BOOL) {
         m_inferred_type = VarType::BOOL;
     }

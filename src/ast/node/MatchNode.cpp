@@ -42,8 +42,8 @@ bool MatchNode::get_bool(bool& value) const {
 }
 
 void MatchNode::infer_type() {
-    VarType left_type = m_left->m_inferred_type;
-    VarType right_type = m_right->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
+    VarType right_type = m_right->inferred_type();
     if (left_type == VarType::STRING && right_type == VarType::STRING) {
         m_inferred_type = VarType::BOOL;
     }

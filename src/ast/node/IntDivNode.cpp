@@ -45,8 +45,8 @@ bool IntDivNode::get_int(i64_t& number) const {
 }
 
 void IntDivNode::infer_type() {
-    VarType left_type = m_left->m_inferred_type;
-    VarType right_type = m_right->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
+    VarType right_type = m_right->inferred_type();
     if (left_type == VarType::INT || left_type == VarType::FLOAT) {
         if (right_type == VarType::INT || right_type == VarType::FLOAT) {
             m_inferred_type = VarType::INT;

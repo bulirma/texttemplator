@@ -4,26 +4,7 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Position.h"
-
-
-enum class NodeType {
-    CONTAINER, TEXT,
-
-    FOR, IF,
-
-    EXPR,
-    ASSIGN,
-    SUM, SUBT, MULT, DIV, INTDIV, MOD,
-    EQ, NEQ,
-    LT, GT, LEQ, GEQ,
-    AND, OR, NOT,
-    MATCH, NOT_MATCH,
-
-    INDEX, RANGE, LENGTH,
-    
-    VAR,
-    INT, FLOAT, BOOL, STR, NIL
-};
+#include "texttemplator/ast/node/NodeType.h"
 
 
 class Node {

@@ -39,8 +39,8 @@ bool OrNode::get_bool(bool& value) const {
 }
 
 void OrNode::infer_type() {
-    VarType left_type = m_left->m_inferred_type;
-    VarType right_type = m_right->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
+    VarType right_type = m_right->inferred_type();
     if (left_type == VarType::BOOL && right_type == VarType::BOOL) {
         m_inferred_type = VarType::BOOL;
     }

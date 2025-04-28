@@ -84,7 +84,7 @@ bool IndexNode::get_str(str_t& text) const {
 
 void IndexNode::infer_type() {
     if (m_left->type() != NodeType::VAR) { return; }
-    VarType left_type = m_left->m_inferred_type;
+    VarType left_type = m_left->inferred_type();
     if (left_type == VarType::ASSOC_ARR) {
         str_t pointer;
         bool pa = m_right->get_str(pointer);
@@ -96,7 +96,7 @@ void IndexNode::infer_type() {
         }
         return;
     }
-    VarType right_type = m_right->m_inferred_type;
+    VarType right_type = m_right->inferred_type();
     if (left_type == VarType::STRING && right_type == VarType::INT) {
         m_inferred_type = VarType::STRING;
     }
