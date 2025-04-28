@@ -8,7 +8,7 @@ SubtNode::SubtNode(logger_ptr_t logger,
                    Position position,
                    std::unique_ptr<ExprNode>&& left,
                    std::unique_ptr<ExprNode>&& right):
-        BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+    BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
 
 bool SubtNode::get_int(i64_t& number) const {
     i64_t left, right;

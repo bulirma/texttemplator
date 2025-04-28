@@ -8,6 +8,12 @@
 
 SumNode::SumNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
+SumNode::SumNode(logger_ptr_t logger,
+                 Position position,
+                 std::unique_ptr<ExprNode>&& left,
+                 std::unique_ptr<ExprNode>&& right):
+    BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+
 //bool SumNode::is_intifiable() const {
 //    if (m_left->is_intifiable() && m_right->is_intifiable()) {
 //        return true;

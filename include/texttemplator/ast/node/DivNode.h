@@ -13,6 +13,11 @@ class DivNode: public BinOpExprNode {
 public:
     DivNode(logger_ptr_t logger, Position position);
 
+    DivNode(logger_ptr_t logger,
+            Position position,
+            std::unique_ptr<ExprNode>&& left,
+            std::unique_ptr<ExprNode>&& right);
+
     //bool is_boolifiable() const override;
     //bool is_stringifiable() const override;
     

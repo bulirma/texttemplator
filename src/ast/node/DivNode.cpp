@@ -9,6 +9,12 @@
 
 DivNode::DivNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
+DivNode::DivNode(logger_ptr_t logger,
+                 Position position,
+                 std::unique_ptr<ExprNode>&& left,
+                 std::unique_ptr<ExprNode>&& right):
+    BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+
 bool DivNode::get_int([[maybe_unused]]i64_t& number) const {
     return false;
 }

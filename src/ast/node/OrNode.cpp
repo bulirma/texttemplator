@@ -5,6 +5,12 @@
 
 OrNode::OrNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
 
+OrNode::OrNode(logger_ptr_t logger,
+               Position position,
+               std::unique_ptr<ExprNode>&& left,
+               std::unique_ptr<ExprNode>&& right):
+    BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+
 //bool OrNode::is_intifiable() const {
 //    return false;
 //}

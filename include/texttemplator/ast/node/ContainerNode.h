@@ -13,6 +13,7 @@ protected:
 public:
     ContainerNode(logger_ptr_t logger, Position position);
     //ContainerNode();
+    virtual bool equal_tree(const Node& other) const override;
     
     NodeType type() const override;
     void eval(str_t& output) override;

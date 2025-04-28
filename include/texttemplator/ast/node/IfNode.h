@@ -18,6 +18,11 @@ private:
 
 public:
     IfNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& condition);
+    IfNode(logger_ptr_t logger, Position position,
+           std::unique_ptr<ExprNode>&& condition,
+           std::unique_ptr<ContainerNode>&& else_node);
+
+    virtual bool equal_tree(const Node& other) const override;
 
     NodeType type() const override;
     void eval(str_t& output) override;

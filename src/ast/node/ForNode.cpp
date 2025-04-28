@@ -6,7 +6,15 @@ ForNode::ForNode(logger_ptr_t logger,
                  std::unique_ptr<ExprNode>&& init,
                  std::unique_ptr<ExprNode>&& condition,
                  std::unique_ptr<ExprNode>&& step):
-    ContainerNode(logger, position), m_init(std::move(init)), m_condition(std::move(condition)), m_step(std::move(step)) {}
+    ContainerNode(logger, position),
+    m_init(std::move(init)), m_condition(std::move(condition)), m_step(std::move(step)) {}
+
+bool ForNode::equal_tree(const Node& other) const {
+    if (ContainerNode::equal_tree(other)) { return false; }
+    const ForNode& o = dynamic_cast<const ForNode&>(other);
+    // node members shall not be null
+    return m_init->equal_tree(*o.m_init) && m_condition->equal_tree(*o.m_condition) && m_step->equal_tree(*o.m_step);
+}
 
 NodeType ForNode::type() const {
     return NodeType::FOR;
