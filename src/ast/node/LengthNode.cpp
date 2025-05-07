@@ -34,6 +34,7 @@ bool LengthNode::get_int(i64_t& number) const {
 }
 
 void LengthNode::infer_type() {
+    UnOpExprNode::infer_type();
     VarType operand_type = m_operand->inferred_type();
     if (operand_type == VarType::STRING) {
         m_inferred_type = VarType::INT;

@@ -3,6 +3,8 @@
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -81,6 +83,7 @@ bool SumNode::get_str(str_t& text) const {
 }
 
 void SumNode::infer_type() {
+    BinOpExprNode::infer_type();
     VarType left_type = m_left->inferred_type();
     VarType right_type = m_right->inferred_type();
     if (left_type == VarType::INT) {

@@ -1,8 +1,17 @@
 #include "texttemplator/ast/node/TextNode.h"
+
 #include "texttemplator/Alias.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 
 
 TextNode::TextNode(logger_ptr_t logger, Position position, const str_t& text): Node(logger, position), m_text(text) {}
+
+bool TextNode::equal_tree(const Node& other) const {
+    if (!Node::equal_tree(other)) { return false; }
+    const TextNode& o = dynamic_cast<const TextNode&>(other);
+    return m_text == o.m_text;
+}
 
 void TextNode::trim_left() {
     ts_t start = 0;
@@ -22,6 +31,17 @@ void TextNode::trim_right() {
 
 NodeType TextNode::type() const {
     return NodeType::TEXT;
+}
+
+void TextNode::print_tree(std::ostream& os, ts_t indent_level) const {
+    Node::print_indent(os, indent_level);
+    os << "text" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << std::endl;
+    Node::print_indent(os, indent_level + 1);
+    os << SINGLE_QUOT_MARK_CHAR << m_text << SINGLE_QUOT_MARK_CHAR << std::endl;
+    Node::print_indent(os, indent_level);
+    os << PARENTH_CLOSE;
 }
 
 void TextNode::eval(str_t& output) {

@@ -1,6 +1,8 @@
 #include "texttemplator/ast/node/IfNode.h"
 
 #include "texttemplator/ast/node/ContainerNode.h"
+#include "texttemplator/exception/Message.h"
+#include <ostream>
 
 
 IfNode::IfNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& condition):
@@ -23,6 +25,23 @@ bool IfNode::equal_tree(const Node& other) const {
 
 NodeType IfNode::type() const {
     return NodeType::IF;
+}
+
+void IfNode::print_tree(std::ostream& os, ts_t indent_level) const {
+    Node::print_indent(os, indent_level);
+    os << "if" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << SPACE << PARENTH_OPEN;
+    m_condition->print_tree(os);
+    os << PARENTH_CLOSE << std::endl;
+    ContainerNode::print_body_tree(os, indent_level + 1);
+    if (m_else != nullptr) {
+        Node::print_indent(os, indent_level);
+        os << "else:" << std::endl;
+        m_else->print_tree(os, indent_level + 1);
+    }
+    Node::print_indent(os, indent_level);
+    os << PARENTH_CLOSE;
 }
 
 void IfNode::eval(str_t& output) {

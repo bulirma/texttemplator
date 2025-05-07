@@ -33,7 +33,8 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
-    void eval(str_t& output) override;
+
+    virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
 };
 
 

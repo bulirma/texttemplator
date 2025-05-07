@@ -1,4 +1,7 @@
 #include "texttemplator/ast/node/ContainerNode.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
+#include <ostream>
 
 
 ContainerNode::ContainerNode(logger_ptr_t logger, Position position): Node(logger, position), m_body() {}
@@ -18,6 +21,23 @@ bool ContainerNode::equal_tree(const Node& other) const {
 
 NodeType ContainerNode::type() const {
     return NodeType::CONTAINER;
+}
+
+void ContainerNode::print_body_tree(std::ostream& os, ts_t indent_level) const {
+    for (auto& child: m_body) {
+        child->print_tree(os, indent_level);
+        os << COMMA_CHAR << std::endl;
+    }
+}
+
+void ContainerNode::print_tree(std::ostream& os, ts_t indent_level) const {
+    Node::print_indent(os, indent_level);
+    os << "containter" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << std::endl;
+    print_body_tree(os, indent_level + 1);
+    Node::print_indent(os, indent_level);
+    os << PARENTH_CLOSE;
 }
 
 void ContainerNode::eval(str_t& output) {

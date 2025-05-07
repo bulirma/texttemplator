@@ -52,6 +52,12 @@ NodeType FloatNode::type() const {
     return NodeType::FLOAT;
 }
 
+void FloatNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
+    os << "float" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << COLON_CHAR << SPACE << m_value << PARENTH_CLOSE;
+}
+
 void FloatNode::eval(str_t& output) {
     output += std::to_string(m_value);
 }

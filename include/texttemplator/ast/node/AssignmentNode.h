@@ -2,7 +2,6 @@
 #define _TEXTTEMPLATOR_ASSIGNMENT_NODE_H_
 
 
-#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/variable/AssocArrVariable.h"
 

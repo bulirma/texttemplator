@@ -18,8 +18,7 @@ const_token_list_it_t find_closest_token(const token_list_t& tokens,
 const_token_list_it_t find_closest_token_backwards(const token_list_t& tokens,
                                                    const_token_list_it_t begin,
                                                    TokenType token_type) {
-    for (auto it = begin; it != tokens.begin();) {
-        --it;
+    for (auto it = begin; it != tokens.begin(); --it) {
         if (it->get()->type() == token_type) {
             return it;
         }

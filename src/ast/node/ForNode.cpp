@@ -1,4 +1,6 @@
 #include "texttemplator/ast/node/ForNode.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 
 
 ForNode::ForNode(logger_ptr_t logger,
@@ -18,6 +20,22 @@ bool ForNode::equal_tree(const Node& other) const {
 
 NodeType ForNode::type() const {
     return NodeType::FOR;
+}
+
+void ForNode::print_tree(std::ostream& os, ts_t indent_level) const {
+    Node::print_indent(os, indent_level);
+    os << "for" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << SPACE << PARENTH_OPEN;
+    m_init->print_tree(os);
+    os << COMMA_CHAR << SPACE;
+    m_condition->print_tree(os);
+    os << COMMA_CHAR << SPACE;
+    m_step->print_tree(os);
+    os << PARENTH_CLOSE << std::endl;
+    ContainerNode::print_body_tree(os, indent_level + 1);
+    Node::print_indent(os, indent_level);
+    os << PARENTH_CLOSE;
 }
 
 void ForNode::eval(str_t& output) {

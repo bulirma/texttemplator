@@ -10,6 +10,9 @@
 
 
 class ForNode: public ContainerNode {
+    using ContainerNode::equal_tree;
+    using ContainerNode::print_body_tree;
+
 private:
     std::unique_ptr<ExprNode> m_init;
     std::unique_ptr<ExprNode> m_condition;
@@ -25,6 +28,9 @@ public:
     virtual bool equal_tree(const Node& other) const override;
 
     NodeType type() const override;
+
+    void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
+
     void eval(str_t& output) override;
 };
 

@@ -1,4 +1,5 @@
 #include "texttemplator/ast/node/NotNode.h"
+#include "texttemplator/ast/node/UnOpExprNode.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -32,6 +33,7 @@ bool NotNode::get_bool(bool& value) const {
 }
 
 void NotNode::infer_type() {
+    UnOpExprNode::infer_type();
     VarType operand_type = m_operand->inferred_type();
     if (operand_type == VarType::BOOL) {
         m_inferred_type = VarType::BOOL;

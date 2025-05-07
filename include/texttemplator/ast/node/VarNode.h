@@ -12,10 +12,10 @@ class VarNode: public ExprNode {
     //friend class RangeNode;
 
 private:
-    Variable* m_varibale_ptr;
+    Variable* m_variable_ptr;
 
 public:
-    VarNode(logger_ptr_t logger, Position position, Variable* varibale_ptr);
+    VarNode(logger_ptr_t logger, Position position, Variable* variable_ptr);
 
     virtual bool equal_tree(const Node& other) const override;
 
@@ -33,6 +33,9 @@ public:
     //VarType expr_type() const override;
     
     NodeType type() const override;
+
+    virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
+
     void eval(str_t& output) override;
 };
 

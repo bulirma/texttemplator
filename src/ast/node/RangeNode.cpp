@@ -1,8 +1,11 @@
 #include "texttemplator/ast/node/RangeNode.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 #include "texttemplator/Alias.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -72,6 +75,18 @@ bool RangeNode::get_str(str_t& text) const {
 }
 
 void RangeNode::infer_type() {
+    if (m_source == nullptr || m_begin == nullptr || m_end == nullptr) {
+        throw std::logic_error("when inferring type, the subnodes have to exist");
+    }
+    if (m_source->inferred_type() == VarType::UNDEFINED) {
+        m_source->infer_type();
+    }
+    if (m_begin->inferred_type() == VarType::UNDEFINED) {
+        m_begin->infer_type();
+    }
+    if (m_end->inferred_type() == VarType::UNDEFINED) {
+        m_end->infer_type();
+    }
     if (m_source->inferred_type() != VarType::STRING) {
         return;
     }
@@ -88,5 +103,14 @@ NodeType RangeNode::type() const {
     return NodeType::RANGE;
 }
 
-void RangeNode::eval(str_t& output) {
+void RangeNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
+    os << "range" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << SPACE << PIPE << SPACE;
+    m_source->print_tree(os);
+    os << BRACKET_OPEN;
+    m_begin->print_tree(os);
+    os << COLON_CHAR << SPACE;
+    m_end->print_tree(os);
+    os << BRACKET_CLOSE << PARENTH_CLOSE;
 }

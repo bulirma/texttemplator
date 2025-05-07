@@ -124,6 +124,9 @@ bool is_operation_operator(BinOperator op) {
 }
 
 bool right_lower_piority(BinOperator left, BinOperator right) {
+    if (left == BinOperator::ASSIGNMENT && right == BinOperator::ASSIGNMENT) {
+        return false;
+    }
     OperationPriority left_priority = operator_priority(left);
     OperationPriority right_priority = operator_priority(right);
     bool right_is_not_division = right != BinOperator::DIVISION

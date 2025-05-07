@@ -10,13 +10,16 @@
 
 class IntVariable: public Variable {
     using Variable::Variable;
+    
 private:
     i64_t m_value;
 
 public:
-    IntVariable(const std::string& name, i64_t value): Variable(name), m_value(value) {}
+    IntVariable(const std::string& fullname, i64_t value):
+        Variable(fullname), m_value(value) {}
 
-    //using Variable::fullname;
+    IntVariable(const std::string& name, const std::string& fullname, i64_t value):
+        Variable(name, fullname), m_value(value) {}
 
     inline void value(i64_t value) {
         m_value = value;

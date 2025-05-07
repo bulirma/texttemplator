@@ -29,6 +29,10 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
         for (; it != m_tokens.end(); ++it) {
             switch (it->get()->type()) {
                 case TokenType::TEXT: {
+                    if (m_logger != nullptr) {
+                        m_logger->debug("encountered text at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
                     const TextContentToken* token = static_cast<const TextContentToken*>(it->get());
                     std::unique_ptr<TextNode> text_node =
                         std::make_unique<TextNode>(m_logger, Position::from_token(*token), token->text());
@@ -53,6 +57,10 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                     [[fallthrough]];
                 }
                 case TokenType::EXPR_OPEN: {
+                    if (m_logger != nullptr) {
+                        m_logger->debug("encountered expression block at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
                     const_token_list_it_t end = find_expr_end(m_tokens, it + 1);
                     if (end == m_tokens.end()) {
                         if (m_logger != nullptr) {
@@ -65,6 +73,7 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                     }
                     std::unique_ptr<ExprNode> expr_node = m_expression_parser.parse(it + 1, end);
                     container.push_back(std::move(expr_node));
+                    it = end;
                     break;
                 }
                 case TokenType::TRIM_BLOCK_OPEN: {
@@ -73,6 +82,10 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                     [[fallthrough]];
                 }
                 case TokenType::BLOCK_OPEN: {
+                    if (m_logger != nullptr) {
+                        m_logger->debug("encountered control block at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
                     TokenType next_token_type = (it + 1)->get()->type();
                     if (next_token_type == TokenType::END || next_token_type == TokenType::ELSE) {
                         return it + 1;
@@ -103,12 +116,23 @@ const_token_list_it_t Parser::parse_statements(node_list_t& container, const_tok
         if (is_control && it->get()->type() == TokenType::BRACE_CLOSE) {
             return it;
         }
+        if (!is_control && it->get()->type() == TokenType::END) {
+            return it + 1;
+        }
         if (it->get()->type() == TokenType::FOR) {
+            if (m_logger != nullptr) {
+                m_logger->debug("encountered for loop at {0}:{1}",
+                                it->get()->line(), it->get()->start_column());
+            }
             it = parse_for(container, it + 1, is_control);
             if (it == end) { break; }
             continue;
         }
-        if (it->get()->type() == TokenType::FOR) {
+        if (it->get()->type() == TokenType::IF) {
+            if (m_logger != nullptr) {
+                m_logger->debug("encountered if statement at {0}:{1}",
+                                it->get()->line(), it->get()->start_column());
+            }
             it = parse_if(container, it + 1, is_control);
             if (it == end) { break; }
             continue;
@@ -137,8 +161,17 @@ const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list
     const_token_list_it_t condition_end = find_closest_token(m_tokens, init_end + 1, TokenType::COMMA_DELIM);
     const_token_list_it_t header_end = find_control_header_end(m_tokens, condition_end + 1);
     const_token_list_it_t step_end = find_closest_token_backwards(m_tokens, header_end - 1, TokenType::PARENTH_CLOSE);
+    if (m_logger != nullptr) {
+        m_logger->trace("parsing init expression");
+    }
     std::unique_ptr<ExprNode> init_node = m_expression_parser.parse(begin + 1, init_end);
+    if (m_logger != nullptr) {
+        m_logger->trace("parsing condition expression");
+    }
     std::unique_ptr<ExprNode> condition_node = m_expression_parser.parse(init_end + 1, condition_end);
+    if (m_logger != nullptr) {
+        m_logger->trace("parsing step expression");
+    }
     std::unique_ptr<ExprNode> step_node = m_expression_parser.parse(condition_end + 1, step_end);
     std::unique_ptr<ForNode> for_node;
     try {
@@ -193,6 +226,10 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
         end = parse_container(if_node->m_body, header_end + 1, trim_left_next_text_node);
     }
     while (end->get()->type() == TokenType::ELSE) {
+        if (m_logger != nullptr) {
+            m_logger->debug("encountered else branch at {0}:{1}",
+                            begin->get()->line(), begin->get()->start_column());
+        }
         TokenType next_token_type = (end + 1)->get()->type();
         if (next_token_type == TokenType::IF) {
             end = parse_if(container, end + 2, is_control);
@@ -225,7 +262,7 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
     return end;
 }
 
-void Parser::parse() {
+ContainerNode Parser::parse() {
     Position begin;
     ContainerNode root(m_logger, begin);
     const_token_list_it_t end = parse_container(root.m_body, m_tokens.begin());
@@ -237,4 +274,5 @@ void Parser::parse() {
         }
         throw ParseException::parsing_error_syntax_error(Position::from_token(token));
     }
+    return root;
 }

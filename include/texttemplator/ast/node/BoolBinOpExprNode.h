@@ -6,7 +6,6 @@
 
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/ast/node/NodeType.h"
-#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -157,6 +156,7 @@ public:
     }
 
     void infer_type() override {
+        BinOpExprNode::infer_type();
         VarType left_type = m_left->inferred_type();
         VarType right_type = m_right->inferred_type();
         switch (T) {

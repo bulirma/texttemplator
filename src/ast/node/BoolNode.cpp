@@ -1,6 +1,7 @@
 #include "texttemplator/ast/node/BoolNode.h"
 
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 
 
 BoolNode::BoolNode(logger_ptr_t logger, Position position, bool value): ExprNode(logger, position), m_value(value) {}
@@ -42,6 +43,12 @@ void BoolNode::infer_type() {
 //VarType BoolNode::expr_type() const {
 //    return VarType::INT;
 //}
+
+void BoolNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
+    os << "bool" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << COLON_CHAR << SPACE << (m_value ? "true" : "false") << PARENTH_CLOSE;
+}
 
 NodeType BoolNode::type() const {
     return NodeType::BOOL;

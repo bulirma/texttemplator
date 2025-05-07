@@ -11,7 +11,8 @@
 class IndexNode: public BinOpExprNode {
 private:
     //AssocArrVariable* m_memory;
-    Variable* m_variable_ptr;
+    //Variable* m_variable_ptr;
+    AssocArrVariable* get_left_assoc() const;
 
 public:
     //IndexNode(AssocArrVariable* memory,
@@ -33,11 +34,13 @@ public:
     bool get_str(str_t& text) const override;
 
     Variable* get_var() const;
+    void set_var(std::unique_ptr<Variable>&& variable) const;
 
     void infer_type() override;
 
     NodeType type() const override;
-    void eval(str_t& output) override;
+
+    virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
 };
 
 

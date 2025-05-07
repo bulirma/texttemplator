@@ -37,6 +37,7 @@ bool DivNode::get_float(dbl_t& number) const {
 }
 
 void DivNode::infer_type() {
+    BinOpExprNode::infer_type();
     VarType left_type = m_left->inferred_type();
     VarType right_type = m_right->inferred_type();
     if (left_type == VarType::INT || left_type == VarType::FLOAT) {

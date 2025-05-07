@@ -10,11 +10,16 @@
 
 class FloatVariable: public Variable {
     using Variable::Variable;
+    
 private:
     dbl_t m_value;
 
 public:
-    FloatVariable(const std::string& name, dbl_t value): Variable(name), m_value(value) {}
+    FloatVariable(const std::string& fullname, dbl_t value):
+        Variable(fullname), m_value(value) {}
+
+    FloatVariable(const std::string& name, const std::string& fullname, dbl_t value):
+        Variable(name, fullname), m_value(value) {}
 
     //using Variable::fullname;
 

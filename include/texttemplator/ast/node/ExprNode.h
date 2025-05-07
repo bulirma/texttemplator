@@ -9,7 +9,7 @@
 
 
 class ExprNode: public Node {
-    //friend class Parser;
+    friend class AssignmentNode;
 
 protected:
     bool m_is_silent;

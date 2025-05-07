@@ -30,8 +30,7 @@ private:
 public:
     Parser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger);
 
-    void parse();
-
+    ContainerNode parse();
 };
 
 #endif // !_TEXTTEMPLATOR_PARSER_H_

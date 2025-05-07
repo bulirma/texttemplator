@@ -2,6 +2,8 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/exception/Message.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
 #include <string>
 
@@ -53,6 +55,12 @@ void IntNode::infer_type() {
 
 NodeType IntNode::type() const {
     return NodeType::INT;
+}
+
+void IntNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
+    os << "int" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << COLON_CHAR << SPACE << m_value << PARENTH_CLOSE;
 }
 
 void IntNode::eval(str_t& output) {

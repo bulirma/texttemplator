@@ -1,6 +1,7 @@
 #include "texttemplator/ast/node/StrNode.h"
 
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 
 
 StrNode::StrNode(logger_ptr_t logger, Position position, const str_t& value):
@@ -46,6 +47,12 @@ void StrNode::infer_type() {
 
 NodeType StrNode::type() const {
     return NodeType::STR;
+}
+
+void StrNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
+    os << "string" << PARENTH_OPEN;
+    Node::print_header(os);
+    os << COLON_CHAR << SPACE << SINGLE_QUOT_MARK_CHAR << m_value << SINGLE_QUOT_MARK_CHAR << PARENTH_CLOSE;
 }
 
 void StrNode::eval(str_t& output) {

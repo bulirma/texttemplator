@@ -14,9 +14,11 @@ private:
     bool m_value;
 
 public:
-    BoolVariable(const std::string& name, bool value): Variable(name), m_value(value) {}
+    BoolVariable(const std::string& fullname, bool value):
+        Variable(fullname), m_value(value) {}
 
-    //using Variable::fullname;
+    BoolVariable(const std::string& name, const std::string& fullname, bool value):
+        Variable(name, fullname), m_value(value) {}
 
     inline void value(bool value) {
         m_value = value;

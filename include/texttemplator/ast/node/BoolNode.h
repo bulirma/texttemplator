@@ -27,6 +27,8 @@ public:
     void infer_type() override;
     //VarType expr_type() const override;
 
+    virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
+
     NodeType type() const override;
 };
 
