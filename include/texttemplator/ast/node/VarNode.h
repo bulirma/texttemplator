@@ -2,7 +2,10 @@
 #define _TEXTTEMPLATOR_VAR_NODE_H_
 
 
+#include <memory>
+
 #include "texttemplator/ast/node/ExprNode.h"
+#include "texttemplator/variable/Memory.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -10,12 +13,14 @@ class VarNode: public ExprNode {
     friend class AssignmentNode;
     friend class IndexNode;
     //friend class RangeNode;
+    friend class ExpressionParser;
 
 private:
+    std::shared_ptr<Memory> m_memory;
     Variable* m_variable_ptr;
 
 public:
-    VarNode(logger_ptr_t logger, Position position, Variable* variable_ptr);
+    VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, Variable* variable_ptr);
 
     virtual bool equal_tree(const Node& other) const override;
 

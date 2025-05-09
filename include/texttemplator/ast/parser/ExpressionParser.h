@@ -9,6 +9,7 @@
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/parser/Operator.h"
 #include "texttemplator/variable/AssocArrVariable.h"
+#include "texttemplator/variable/Memory.h"
 
 
 using operand_stack_t = std::stack<std::unique_ptr<ExprNode>>;
@@ -16,7 +17,7 @@ using operand_stack_t = std::stack<std::unique_ptr<ExprNode>>;
 class ExpressionParser {
 private:
     const token_list_t& m_tokens;
-    AssocArrVariable& m_memory;
+    std::shared_ptr<Memory> m_memory;
     logger_ptr_t m_logger;
 
     void check_variable_type(ExprNode* node);
@@ -35,7 +36,7 @@ private:
                                                  const_token_list_it_t token_it);
 
 public:
-    ExpressionParser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger);
+    ExpressionParser(const token_list_t& tokens, std::shared_ptr<Memory> memory, logger_ptr_t logger);
 
     std::unique_ptr<ExprNode> parse(const_token_list_it_t begin, const_token_list_it_t end);
 

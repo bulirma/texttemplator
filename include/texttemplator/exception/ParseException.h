@@ -78,6 +78,14 @@ public:
         return ParseException(PARSING_ERROR, UNEXPECTED_END_MSG);
     }
 
+    inline static ParseException parsing_error_operator_does_not_accept_nil(const Position& position) {
+        return ParseException(PARSING_ERROR, position, NIL_NOT_ACCEPTED_BY_OPERATOR_MSG);
+    }
+
+    inline static ParseException parsing_error_left_operand_unassignable(const Position& position) {
+        return ParseException(PARSING_ERROR, position, LEFT_OPERAND_UNASSIGNABLE_MSG);
+    }
+
     //inline static ParseException parsing_error_unmatched_expression_opening(const Position& position) {
     //    return ParseException(PARSING_ERROR, position, UNMATCHED_OPEN_EXPR_MSG);
     //}

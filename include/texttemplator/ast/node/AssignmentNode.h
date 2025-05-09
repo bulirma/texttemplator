@@ -2,20 +2,22 @@
 #define _TEXTTEMPLATOR_ASSIGNMENT_NODE_H_
 
 
+#include <memory>
+
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/variable/AssocArrVariable.h"
 
 
 class AssignmentNode: public BinOpExprNode {
 private:
-    AssocArrVariable& m_memory;
+    std::shared_ptr<Memory> m_memory;
     
 public:
-    AssignmentNode(logger_ptr_t logger, Position position, AssocArrVariable& memory);
+    AssignmentNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory);
 
     AssignmentNode(logger_ptr_t logger,
                    Position position,
-                   AssocArrVariable& memory,
+                   std::shared_ptr<Memory> memory,
                    std::unique_ptr<ExprNode>&& left,
                    std::unique_ptr<ExprNode>&& right);
 

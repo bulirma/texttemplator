@@ -4,7 +4,6 @@
 #include "texttemplator/exception/MemoryException.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Memory.h"
-#include <iostream>
 #include <string>
 
 

@@ -1,16 +1,17 @@
 #include "texttemplator/ast/node/VarNode.h"
-#include "texttemplator/ast/node/FloatNode.h"
+
+#include <string>
+
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/variable/BoolVariable.h"
 #include "texttemplator/variable/FloatVariable.h"
 #include "texttemplator/variable/IntVariable.h"
 #include "texttemplator/variable/StrVariable.h"
 #include "texttemplator/variable/Variable.h"
-#include <string>
 
 
-VarNode::VarNode(logger_ptr_t logger, Position position, Variable* variable_ptr):
-    ExprNode(logger, position), m_variable_ptr(variable_ptr) {}
+VarNode::VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, Variable* variable_ptr):
+    ExprNode(logger, position), m_memory(memory), m_variable_ptr(variable_ptr) {}
 
 bool VarNode::equal_tree(const Node& other) const {
     if (!ExprNode::equal_tree(other)) { return false; }
@@ -86,7 +87,8 @@ void VarNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) c
     os << "var" << PARENTH_OPEN;
     Node::print_header(os);
     os << PIPE << VarTypeRepr[static_cast<ts_t>(m_inferred_type)] << PIPE;
-    os << SPACE << TICK /* << m_variable_ptr->name() */ << TICK << PARENTH_CLOSE;
+    os << SPACE << TICK << m_memory->get_var_name(m_variable_ptr->id()) << TICK << PARENTH_CLOSE;
+    //os << SPACE << TICK << m_variable_ptr->id() << TICK << PARENTH_CLOSE;
 }
 
 void VarNode::eval(str_t& output) {

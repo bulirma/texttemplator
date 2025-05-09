@@ -2,14 +2,18 @@
 #define _TEXTTEMPLATOR_INDEX_NODE_H_
 
 
-#include "texttemplator/ast/node/Node.h"
+#include <memory>
+
+#include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/variable/AssocArrVariable.h"
-#include "texttemplator/variable/Variable.h"
+#include "texttemplator/variable/Memory.h"
 
 
 class IndexNode: public BinOpExprNode {
 private:
+    std::shared_ptr<Memory> m_memory;
+
     //AssocArrVariable* m_memory;
     //Variable* m_variable_ptr;
     AssocArrVariable* get_left_assoc() const;
@@ -20,6 +24,7 @@ public:
     //          std::unique_ptr<ExprNode>&& right);
     IndexNode(logger_ptr_t logger,
               Position position,
+              std::shared_ptr<Memory> memory,
               std::unique_ptr<ExprNode>&& left,
               std::unique_ptr<ExprNode>&& right);
 
@@ -33,8 +38,7 @@ public:
     bool get_bool(bool& value) const override;
     bool get_str(str_t& text) const override;
 
-    Variable* get_var() const;
-    void set_var(std::unique_ptr<Variable>&& variable) const;
+    ts_t get_var_id() const;
 
     void infer_type() override;
 

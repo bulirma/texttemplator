@@ -35,6 +35,7 @@ bool is_operator(TokenType token_type);
 BinOperator translate_operator(TokenType token_type);
 OperationPriority operator_priority(BinOperator op);
 bool is_operation_operator(BinOperator op);
+bool accepts_nil(BinOperator op);
 bool right_lower_piority(BinOperator left, BinOperator right);
 
 

@@ -1,6 +1,7 @@
 #include "texttemplator/ast/parser/Operator.h"
 
 #include "texttemplator/lexer/TokenType.h"
+#include <stdexcept>
 
 
 bool is_literal(TokenType token_type) {
@@ -107,7 +108,7 @@ OperationPriority operator_priority(BinOperator op) {
         case BinOperator::ASSIGNMENT:
             return OperationPriority::ASSIGNMENT;
         default:
-            // TODO: handle undefined (error)
+            throw std::logic_error("priority not defined for given operator - shouldn't be needed");
             break;
     }
 }
@@ -120,6 +121,17 @@ bool is_operation_operator(BinOperator op) {
             return false;
         default:
             return true;
+    }
+}
+
+bool accepts_nil(BinOperator op) {
+    switch (op) {
+        case BinOperator::EQUALITY:
+        case BinOperator::INEQUALITY:
+        case BinOperator::ASSIGNMENT:
+            return true;
+        default:
+            return false;
     }
 }
 

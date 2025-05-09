@@ -46,13 +46,13 @@ ts_t Memory::new_var_id(MemoryPathAssocNode* assoc, const str_t& varname) {
 ts_t Memory::new_assoc_var_id(MemoryPathAssocNode* assoc, const str_t& varname) {
     ts_t id = new_var_id(assoc, varname);
     auto it = assoc->m_children.find(varname);
-    if (it == assoc->m_children.end()) {
-        assoc->m_children.emplace(varname, std::make_unique<MemoryPathAssocNode>(this, id));
-    } else {
-        assoc->m_children[varname] = std::make_unique<MemoryPathAssocNode>(this, id);
-    }
-    MemoryPathAssocNode* new_assoc = dynamic_cast<MemoryPathAssocNode*>(assoc->m_children[varname].get());
     try {
+        if (it == assoc->m_children.end()) {
+            assoc->m_children.emplace(varname, std::make_unique<MemoryPathAssocNode>(this, id));
+        } else {
+            assoc->m_children[varname] = std::make_unique<MemoryPathAssocNode>(this, id);
+        }
+        MemoryPathAssocNode* new_assoc = dynamic_cast<MemoryPathAssocNode*>(assoc->m_children[varname].get());
         m_memory.emplace(id, std::make_unique<AssocArrVariable>(this, new_assoc, id));
     } catch (const std::bad_alloc& e) {
         throw MemoryException::allocation_error_not_enough_memory(get_var_name(id), e.what());
@@ -62,8 +62,8 @@ ts_t Memory::new_assoc_var_id(MemoryPathAssocNode* assoc, const str_t& varname) 
 
 ts_t Memory::new_nil_var_id(MemoryPathAssocNode* assoc, const str_t& varname) {
     ts_t id = new_var_id(assoc, varname);
-    assoc->m_children.emplace(varname, std::make_unique<MemoryPathLeaf>(id));
     try {
+        assoc->m_children.emplace(varname, std::make_unique<MemoryPathLeaf>(id));
         m_memory.emplace(id, std::make_unique<NilVariable>(id));
     } catch (const std::bad_alloc& e) {
         throw MemoryException::allocation_error_not_enough_memory(get_var_name(id), e.what());
@@ -103,9 +103,14 @@ Variable* Memory::get_var(const str_t& name) {
 void Memory::set_var(ts_t id, std::unique_ptr<Variable>&& var) {
     auto it = m_memory.find(id);
     if (it == m_memory.end()) {
-        m_memory.emplace(id, std::move(var));
-    } else {
-        m_memory[id] = std::move(var);
+        throw MemoryException::access_error_variable_id_not_found(id);
+    }
+    m_memory[id] = std::move(var);
+    std::vector<ts_t> deleted_ids;
+    m_memory_tree_root->set_var_id(get_var_name(id), id, deleted_ids);
+    for (auto deleted_id: deleted_ids) {
+        m_var_names.erase(deleted_id);
+        m_memory.erase(deleted_id);
     }
 }
 
@@ -122,7 +127,6 @@ void Memory::set_var(const str_t& name, std::unique_ptr<Variable>&& var) {
     std::vector<ts_t> deleted_ids;
     m_memory_tree_root->set_var_id(name, id, deleted_ids);
     for (auto deleted_id: deleted_ids) {
-        //std::cout << deleted_id << ", " << m_var_names[deleted_id] << std::endl;
         m_var_names.erase(deleted_id);
         m_memory.erase(deleted_id);
     }

@@ -2,8 +2,6 @@
 #define _TEXTTEMPLATOR_NODE_TYPE_H_
 
 
-#include "texttemplator/lexer/TokenTextRepr.h"
-#include <type_traits>
 enum class NodeType {
     CONTAINER, TEXT,
 

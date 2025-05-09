@@ -15,8 +15,7 @@
 #include "texttemplator/ast/parser/ExpressionParser.h"
 #include "texttemplator/exception/Exception.h"
 #include "texttemplator/lexer/Lexer.h"
-#include "texttemplator/variable/AssocArrVariable.h"
-#include "texttemplator/variable/IntVariable.h"
+#include "texttemplator/variable/Memory.h"
 
 
 TEST_CASE("Expression Parser") {
@@ -24,7 +23,7 @@ TEST_CASE("Expression Parser") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
     logger->set_level(spdlog::level::info);
 
-    std::string expression_text = "{[ result = 3 * (number - 5) // 2 ]}";
+    std::string expression_text = "{[ result = a = b = 3 * (number - 5) // 2 ]}";
     
     Lexer lexer(default_directives, logger);
     std::unique_ptr<token_list_t> tokens;
@@ -34,8 +33,9 @@ TEST_CASE("Expression Parser") {
         logger->error(e.what());
     }
     
-    AssocArrVariable memory;
-    memory.set_var("number", std::make_unique<IntVariable>("number", 0));
+    std::shared_ptr<Memory> memory = std::make_shared<Memory>();
+    std::string number_name = "number";
+    memory->new_int_var(number_name, 0);
 
     logger->set_level(spdlog::level::trace);
     ExpressionParser expr_parser(*tokens, memory, logger);
@@ -47,22 +47,8 @@ TEST_CASE("Expression Parser") {
         logger->error(e.what());
     }
 
-    std::string structure = "assign([1:11]: var([1:4]|U| `result`) = mult([1:15]: int([1:13]: 3) * intdiv([1:30]: subt([1:25]: var([1:18]|I| `number`) - int([1:27]: 5)) // int([1:33]: 2))))";
+    std::string structure = "assign([1:11]: var([1:4]|I| `result`) = assign([1:15]: var([1:13]|I| `a`) = assign([1:19]: var([1:17]|I| `b`) = mult([1:23]: int([1:21]: 3) * intdiv([1:38]: subt([1:33]: var([1:26]|I| `number`) - int([1:35]: 5)) // int([1:41]: 2))))))";
 
-    // structure: i(h('result') = g(a(3) * f(d(b('number') - c(5)) // e(2))))
-
-    //std::unique_ptr<ExprNode> a = std::make_unique<IntNode>(logger, Position(13, 1), 3);
-    //std::unique_ptr<ExprNode> b = std::make_unique<VarNode>(logger, Position(18, 1), memory.get_var("number"));
-    //std::unique_ptr<ExprNode> c = std::make_unique<IntNode>(logger, Position(27, 1), 5);
-    //std::unique_ptr<ExprNode> d = std::make_unique<SubtNode>(logger, Position(25, 1), std::move(b), std::move(c));
-    //std::unique_ptr<ExprNode> e = std::make_unique<IntNode>(logger, Position(33, 1), 2);
-    //std::unique_ptr<ExprNode> f = std::make_unique<IntDivNode>(logger, Position(30, 1), std::move(d), std::move(e));
-    //std::unique_ptr<ExprNode> g = std::make_unique<MultNode>(logger, Position(15, 1), std::move(a), std::move(f));
-    //std::unique_ptr<ExprNode> h = std::make_unique<VarNode>(logger, Position(4, 1), memory.get_var("result"));
-    //std::unique_ptr<ExprNode> i =
-    //    std::make_unique<AssignmentNode>(logger, Position(11, 1), memory, std::move(h), std::move(g));
-
-    //REQUIRE(root->equal_tree(*i));
     
     std::stringstream ss;
     root->print_tree(ss);

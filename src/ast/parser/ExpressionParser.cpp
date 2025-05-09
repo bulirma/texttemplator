@@ -39,43 +39,47 @@
 #include "texttemplator/variable/Variable.h"
 
 
-ExpressionParser::ExpressionParser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger):
+ExpressionParser::ExpressionParser(const token_list_t& tokens, std::shared_ptr<Memory> memory, logger_ptr_t logger):
     m_tokens(tokens), m_memory(memory), m_logger(logger) {}
 
 
 void ExpressionParser::create_literal_operand_node(operand_stack_t& operands,
                                                    const Token* token) {
-    switch (token->type()) {
-        case TokenType::INT_LIT: {
-            const IntLitToken* lit_token = static_cast<const IntLitToken*>(token);
-            operands.push(std::make_unique<IntNode>(m_logger, Position::from_token(*token), lit_token->value()));
-            break;
+    try {
+        switch (token->type()) {
+            case TokenType::INT_LIT: {
+                const IntLitToken* lit_token = static_cast<const IntLitToken*>(token);
+                operands.push(std::make_unique<IntNode>(m_logger, Position::from_token(*token), lit_token->value()));
+                break;
+            }
+            case TokenType::FLOAT_LIT: {
+                const FloatLitToken* lit_token = static_cast<const FloatLitToken*>(token);
+                operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token), lit_token->value()));
+                break;
+            }
+            case TokenType::FLOAT_NAN:
+                operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token), std::nan("")));
+                break;
+            case TokenType::FLOAT_INF:
+                operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token),
+                                                          std::numeric_limits<dbl_t>::infinity()));
+                break;
+            case TokenType::BOOL_LIT: {
+                const BoolLitToken* lit_token = static_cast<const BoolLitToken*>(token);
+                operands.push(std::make_unique<BoolNode>(m_logger, Position::from_token(*token), lit_token->value()));
+                break;
+            }
+            case TokenType::STRING_LIT: {
+                const TextContentToken* lit_token = static_cast<const TextContentToken*>(token);
+                operands.push(std::make_unique<StrNode>(m_logger, Position::from_token(*token), lit_token->text()));
+                break;
+            }
+            default: /* TokenType::NIL */
+                operands.push(std::make_unique<NilNode>(m_logger, Position::from_token(*token)));
+                break;
         }
-        case TokenType::FLOAT_LIT: {
-            const FloatLitToken* lit_token = static_cast<const FloatLitToken*>(token);
-            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token), lit_token->value()));
-            break;
-        }
-        case TokenType::FLOAT_NAN:
-            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token), std::nan("")));
-            break;
-        case TokenType::FLOAT_INF:
-            operands.push(std::make_unique<FloatNode>(m_logger, Position::from_token(*token),
-                                                      std::numeric_limits<dbl_t>::infinity()));
-            break;
-        case TokenType::BOOL_LIT: {
-            const BoolLitToken* lit_token = static_cast<const BoolLitToken*>(token);
-            operands.push(std::make_unique<BoolNode>(m_logger, Position::from_token(*token), lit_token->value()));
-            break;
-        }
-        case TokenType::STRING_LIT: {
-            const TextContentToken* lit_token = static_cast<const TextContentToken*>(token);
-            operands.push(std::make_unique<StrNode>(m_logger, Position::from_token(*token), lit_token->text()));
-            break;
-        }
-        default: /* TokenType::NIL */
-            operands.push(std::make_unique<NilNode>(m_logger, Position::from_token(*token)));
-            break;
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*token), e.what());
     }
 }
 
@@ -84,7 +88,7 @@ void ExpressionParser::check_variable_type(ExprNode* node) {
         VarNode* varnode = dynamic_cast<VarNode*>(node);
         varnode->infer_type();
         if (varnode->inferred_type() == VarType::NIL) {
-            // TODO: throw error
+            throw ParseException::parsing_error_operator_does_not_accept_nil(node->position());
         }
         return;
     }
@@ -92,9 +96,12 @@ void ExpressionParser::check_variable_type(ExprNode* node) {
         IndexNode* indexnode = dynamic_cast<IndexNode*>(node);
         indexnode->infer_type();
         if (indexnode->inferred_type() == VarType::NIL) {
-            // TODO: throw error
+            throw ParseException::parsing_error_operator_does_not_accept_nil(node->position());
         }
         return;
+    }
+    if (node->type() == NodeType::NIL) {
+        throw ParseException::parsing_error_operator_does_not_accept_nil(node->position());
     }
 }
 
@@ -173,15 +180,15 @@ void ExpressionParser::create_operator_node(operand_stack_t& operands, BinOperat
     operands.pop();
     operator_node->m_left = std::move(left_node);
     operator_node->m_right = std::move(right_node);
-    check_variable_type(operator_node->m_right.get());
     if (op == BinOperator::ASSIGNMENT) {
-        if (operator_node->m_left->type() != NodeType::VAR || 
+        if (operator_node->m_left->type() != NodeType::VAR && 
             operator_node->m_left->type() != NodeType::INDEX) {
-            // TODO: syntax error
+            throw ParseException::parsing_error_left_operand_unassignable(operator_node->position());
         }
         operator_node->infer_type();
-    } else {
+    } else if (!accepts_nil(op)) {
         check_variable_type(operator_node->m_left.get());
+        check_variable_type(operator_node->m_right.get());
     }
     operands.push(std::move(operator_node));
 }
@@ -235,7 +242,7 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                 if (index_node == nullptr) {
                     throw ParseException::expression_parsing_error_missing_subscript_operand(allocation_position);
                 }
-                operands.push(std::make_unique<IndexNode>(m_logger, allocation_position,
+                operands.push(std::make_unique<IndexNode>(m_logger, allocation_position, m_memory,
                     std::move(source_node), std::move(index_node)));
             }
             token_it = end + 1;
@@ -253,10 +260,10 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
 const_token_list_it_t ExpressionParser::handle_identifier(operand_stack_t& operands,
                                                           const_token_list_it_t token_it) {
     const TextContentToken* identifier_token = static_cast<const TextContentToken*>(token_it->get());
-    Variable* var = m_memory.get_var(identifier_token->text());
+    Variable* var = m_memory->get_var(identifier_token->text());
     try {
         std::unique_ptr<VarNode>&& var_node =
-            std::make_unique<VarNode>(m_logger, Position::from_token(*identifier_token), var);
+            std::make_unique<VarNode>(m_logger, Position::from_token(*identifier_token), m_memory, var);
         operands.push(std::move(var_node));
     } catch (const std::bad_alloc& e) {
         throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*(token_it->get())), e.what());

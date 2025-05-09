@@ -22,9 +22,10 @@
 
 IndexNode::IndexNode(logger_ptr_t logger,
                      Position position, 
+                     std::shared_ptr<Memory> memory,
                      std::unique_ptr<ExprNode>&& left,
                      std::unique_ptr<ExprNode>&& right):
-    BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
+    BinOpExprNode(logger, position, std::move(left), std::move(right)), m_memory(memory) {}
 
 //bool IndexNode::is_intifiable() const {
 //    return false;
@@ -46,7 +47,7 @@ bool IndexNode::get_int(i64_t& number) const {
     if (m_inferred_type != VarType::INT) {
         return false;
     }
-    IntVariable* var = dynamic_cast<IntVariable*>(get_var());
+    IntVariable* var = dynamic_cast<IntVariable*>(m_memory->get_var(get_var_id()));
     number = var->value();
     return true;
 }
@@ -55,7 +56,7 @@ bool IndexNode::get_float(dbl_t& number) const {
     if (m_inferred_type != VarType::FLOAT) {
         return false;
     }
-    FloatVariable* var = dynamic_cast<FloatVariable*>(get_var());
+    FloatVariable* var = dynamic_cast<FloatVariable*>(m_memory->get_var(get_var_id()));
     number = var->value();
     return true;
 }
@@ -64,7 +65,7 @@ bool IndexNode::get_bool(bool& value) const {
     if (m_inferred_type != VarType::FLOAT) {
         return false;
     }
-    BoolVariable* var = dynamic_cast<BoolVariable*>(get_var());
+    BoolVariable* var = dynamic_cast<BoolVariable*>(m_memory->get_var(get_var_id()));
     value = var->value();
     return true;
 }
@@ -84,7 +85,7 @@ bool IndexNode::get_str(str_t& text) const {
         }
         return false;
     }
-    StrVariable* var = dynamic_cast<StrVariable*>(get_var());
+    StrVariable* var = dynamic_cast<StrVariable*>(m_memory->get_var(get_var_id()));
     text = var->value();
     return true;
 }
@@ -100,23 +101,13 @@ AssocArrVariable* IndexNode::get_left_assoc() const {
     return dynamic_cast<AssocArrVariable*>(left_var);
 }
 
-Variable* IndexNode::get_var() const {
-    str_t pointer;
-    bool pa = m_right->get_str(pointer);
+ts_t IndexNode::get_var_id() const {
+    str_t varname;
+    bool pa = m_right->get_str(varname);
     if (!pa) {
         // TODO: error
     }
-    return get_left_assoc()->get_var(pointer);
-}
-
-void IndexNode::set_var(std::unique_ptr<Variable>&& variable) const {
-    str_t pointer;
-    bool pa = m_right->get_str(pointer);
-    if (!pa) {
-        // TODO: error
-    }
-    AssocArrVariable* left_assoc = get_left_assoc();
-    left_assoc->set_var(pointer, std::move(variable));
+    return get_left_assoc()->get_var_id(varname);
 }
 
 void IndexNode::infer_type() {
@@ -124,12 +115,13 @@ void IndexNode::infer_type() {
     if (m_left->type() != NodeType::VAR) { return; }
     VarType left_type = m_left->inferred_type();
     if (left_type == VarType::ASSOC_ARR) {
-        str_t pointer;
-        bool pa = m_right->get_str(pointer);
+        str_t varname;
+        bool pa = m_right->get_str(varname);
         if (pa) {
             Variable* left_var = dynamic_cast<VarNode*>(m_left.get())->m_variable_ptr;
             AssocArrVariable* left_assoc = dynamic_cast<AssocArrVariable*>(left_var);
-            m_inferred_type = left_assoc->get_var(pointer)->type();
+            Variable* var = m_memory->get_var(left_assoc->get_var_id(varname));
+            m_inferred_type = var->type();
         }
         return;
     }

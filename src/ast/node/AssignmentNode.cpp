@@ -11,15 +11,16 @@
 #include "texttemplator/variable/FloatVariable.h"
 #include "texttemplator/variable/IntVariable.h"
 #include "texttemplator/variable/StrVariable.h"
+#include "texttemplator/variable/NilVariable.h"
 #include "texttemplator/variable/Variable.h"
 
 
-AssignmentNode::AssignmentNode(logger_ptr_t logger, Position position, AssocArrVariable& memory):
+AssignmentNode::AssignmentNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory):
     BinOpExprNode(logger, position), m_memory(memory) {}
 
 AssignmentNode::AssignmentNode(logger_ptr_t logger,
                                Position position,
-                               AssocArrVariable& memory,
+                               std::shared_ptr<Memory> memory,
                                std::unique_ptr<ExprNode>&& left,
                                std::unique_ptr<ExprNode>&& right):
     BinOpExprNode(logger, position, std::move(left), std::move(right)), m_memory(memory) {}
@@ -57,7 +58,9 @@ bool AssignmentNode::get_str(str_t& text) const {
 }
 
 void AssignmentNode::infer_type() {
-    m_right->infer_type();
+    if (m_right->inferred_type() == VarType::UNDEFINED) {
+        m_right->infer_type();
+    }
     VarNode* left = nullptr;
     IndexNode* left_indexnode = nullptr;
     if (m_left->type() == NodeType::VAR) {
@@ -67,23 +70,21 @@ void AssignmentNode::infer_type() {
     }
     VarType left_value_type = m_left->inferred_type();
     VarType right_value_type = m_right->inferred_type();
-    const std::string& varname = left != nullptr ? left->m_variable_ptr->name() : left_indexnode->get_var()->name();
-    const std::string& fullname =
-        left != nullptr ? left->m_variable_ptr->fullname() : left_indexnode->get_var()->fullname();
+    ts_t var_id = left != nullptr ? left->m_variable_ptr->id() : left_indexnode->get_var_id();
     if (left_value_type == VarType::UNDEFINED) {
         std::unique_ptr<Variable>&& variable = nullptr;
         switch (right_value_type) {
             case VarType::INT:
-                variable = std::make_unique<IntVariable>(varname, fullname, 0);
+                variable = std::make_unique<IntVariable>(var_id);
                 break;
             case VarType::FLOAT:
-                variable = std::make_unique<FloatVariable>(varname, fullname, 0);
+                variable = std::make_unique<FloatVariable>(var_id);
                 break;
             case VarType::BOOL:
-                variable = std::make_unique<BoolVariable>(varname, fullname, false);
+                variable = std::make_unique<BoolVariable>(var_id);
                 break;
             case VarType::STRING:
-                variable = std::make_unique<StrVariable>(varname, fullname, "");
+                variable = std::make_unique<StrVariable>(var_id);
                 break;
             case VarType::ASSOC_ARR: {
                 VarNode* right = dynamic_cast<VarNode*>(m_right.get());
@@ -91,18 +92,22 @@ void AssignmentNode::infer_type() {
                 break;
             }
             case VarType::NIL:
-                variable = std::make_unique<NilVariable>(varname, fullname);
+                variable = std::make_unique<NilVariable>(var_id);
                 break;
             case VarType::UNDEFINED:
                 // TODO: error
                 break;
         }
         if (variable != nullptr) {
-            m_memory.set_var(fullname, std::move(variable));
+            m_memory->set_var(var_id, std::move(variable));
         }
     }
     m_inferred_type = right_value_type;
     m_left->m_inferred_type = m_inferred_type;
+    if (m_left->type() == NodeType::VAR) {
+        left = dynamic_cast<VarNode*>(m_left.get()); 
+        left->m_variable_ptr = m_memory->get_var(var_id);
+    }
 }
 
 NodeType AssignmentNode::type() const {
@@ -110,14 +115,14 @@ NodeType AssignmentNode::type() const {
 }
 
 void AssignmentNode::eval(str_t& output) {
+    // TODO: add IndexNode
     if (m_left->type() != NodeType::VAR) {
         // TODO: error
     }
     VarNode* left = dynamic_cast<VarNode*>(m_left.get());
     VarType left_value_type = m_left->inferred_type();
     VarType right_value_type = m_right->inferred_type();
-    const std::string& varname = left->m_variable_ptr->name();
-    const std::string& fullname = left->m_variable_ptr->fullname();
+    ts_t var_id = left->m_variable_ptr->id();
     if (left_value_type != right_value_type) {
         std::unique_ptr<Variable>&& variable = nullptr;
         switch (right_value_type) {
@@ -127,7 +132,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!va) {
                     // TODO: error
                 }
-                variable = std::make_unique<IntVariable>(varname, fullname, value);
+                variable = std::make_unique<IntVariable>(var_id, value);
                 break;
             }
             case VarType::FLOAT: {
@@ -136,7 +141,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!va) {
                     // TODO: error
                 }
-                variable = std::make_unique<FloatVariable>(varname, fullname, value);
+                variable = std::make_unique<FloatVariable>(var_id, value);
                 break;
             }
             case VarType::BOOL: {
@@ -145,7 +150,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!va) {
                     // TODO: error
                 }
-                variable = std::make_unique<BoolVariable>(varname, fullname, value);
+                variable = std::make_unique<BoolVariable>(var_id, value);
                 break;
             }
             case VarType::STRING: {
@@ -154,7 +159,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!ta) {
                     // TODO: error
                 }
-                variable = std::make_unique<StrVariable>(varname, fullname, text);
+                variable = std::make_unique<StrVariable>(var_id, text);
                 break;
             }
             case VarType::ASSOC_ARR: {
@@ -163,14 +168,14 @@ void AssignmentNode::eval(str_t& output) {
                 break;
             }
             case VarType::NIL: {
-                variable = std::make_unique<NilVariable>(varname, fullname);
+                variable = std::make_unique<NilVariable>(var_id);
                 break;
             }
             case VarType::UNDEFINED:
                 // TODO: error
                 break;
         }
-        m_memory.set_var(fullname, std::move(variable));
+        m_memory->set_var(var_id, std::move(variable));
     } else {
         switch (right_value_type) {
             case VarType::INT: {
@@ -179,7 +184,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!va) {
                     // TODO: error
                 }
-                IntVariable* var = dynamic_cast<IntVariable*>(m_memory.get_var(fullname));
+                IntVariable* var = dynamic_cast<IntVariable*>(m_memory->get_var(var_id));
                 var->value(value);
                 break;
             }
@@ -189,7 +194,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!va) {
                     // TODO: error
                 }
-                FloatVariable* var = dynamic_cast<FloatVariable*>(m_memory.get_var(fullname));
+                FloatVariable* var = dynamic_cast<FloatVariable*>(m_memory->get_var(var_id));
                 var->value(value);
                 break;
             }
@@ -199,7 +204,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!va) {
                     // TODO: error
                 }
-                BoolVariable* var = dynamic_cast<BoolVariable*>(m_memory.get_var(fullname));
+                BoolVariable* var = dynamic_cast<BoolVariable*>(m_memory->get_var(var_id));
                 var->value(value);
                 break;
             }
@@ -209,7 +214,7 @@ void AssignmentNode::eval(str_t& output) {
                 if (!ta) {
                     // TODO: error
                 }
-                StrVariable* var = dynamic_cast<StrVariable*>(m_memory.get_var(fullname));
+                StrVariable* var = dynamic_cast<StrVariable*>(m_memory->get_var(var_id));
                 var->value(text);
                 break;
             }

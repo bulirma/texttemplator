@@ -34,34 +34,34 @@ set(LIBRARY_SOURCES
     src/lexer/WordConsumer.cpp
 
     ## AST parser
-    #src/ast/parser/ParseUtil.cpp
-    #src/ast/parser/Operator.cpp
+    src/ast/parser/ParseUtil.cpp
+    src/ast/parser/Operator.cpp
     #src/ast/parser/Parser.cpp
-    #src/ast/parser/ExpressionParser.cpp
+    src/ast/parser/ExpressionParser.cpp
 
     ## AST structure
-    #src/ast/node/ContainerNode.cpp
-    #src/ast/node/TextNode.cpp
-    #src/ast/node/ForNode.cpp
-    #src/ast/node/IfNode.cpp
-    #src/ast/node/IntNode.cpp
-    #src/ast/node/IntNode.cpp
-    #src/ast/node/FloatNode.cpp
-    #src/ast/node/BoolNode.cpp
-    #src/ast/node/StrNode.cpp
-    #src/ast/node/NilNode.cpp
-    #src/ast/node/VarNode.cpp
-    #src/ast/node/SumNode.cpp
-    #src/ast/node/SubtNode.cpp
-    #src/ast/node/MultNode.cpp
-    #src/ast/node/DivNode.cpp
-    #src/ast/node/IntDivNode.cpp
-    #src/ast/node/ModNode.cpp
-    #src/ast/node/NotNode.cpp
-    #src/ast/node/LengthNode.cpp
-    #src/ast/node/IndexNode.cpp
-    #src/ast/node/RangeNode.cpp
-    #src/ast/node/AssignmentNode.cpp
+    src/ast/node/ContainerNode.cpp
+    src/ast/node/TextNode.cpp
+    src/ast/node/ForNode.cpp
+    src/ast/node/IfNode.cpp
+    src/ast/node/IntNode.cpp
+    src/ast/node/IntNode.cpp
+    src/ast/node/FloatNode.cpp
+    src/ast/node/BoolNode.cpp
+    src/ast/node/StrNode.cpp
+    src/ast/node/NilNode.cpp
+    src/ast/node/VarNode.cpp
+    src/ast/node/SumNode.cpp
+    src/ast/node/SubtNode.cpp
+    src/ast/node/MultNode.cpp
+    src/ast/node/DivNode.cpp
+    src/ast/node/IntDivNode.cpp
+    src/ast/node/ModNode.cpp
+    src/ast/node/NotNode.cpp
+    src/ast/node/LengthNode.cpp
+    src/ast/node/IndexNode.cpp
+    src/ast/node/RangeNode.cpp
+    src/ast/node/AssignmentNode.cpp
 )
 
 include(FetchContent)
@@ -96,9 +96,8 @@ add_executable(lexer-number-consumer_test tests/lexer/NumberConsumer_Test.cpp)
 add_executable(lexer-char-consumer_test tests/lexer/CharConsumer_Test.cpp)
 add_executable(lexer-word-consumer_test tests/lexer/WordConsumer_Test.cpp)
 add_executable(lexer-control-reader_test tests/lexer/ControlReader_Test.cpp)
-#add_executable(context-assoc-arr-variable_test tests/context/AssocArrVariable_Test.cpp)
 add_executable(context-memory_test tests/context/Memory_Test.cpp)
-#add_executable(parser-expression-parser_test tests/parser/ExpressionParser_Test.cpp)
+add_executable(parser-expression-parser_test tests/parser/ExpressionParser_Test.cpp)
 #add_executable(parser-parser_test tests/parser/Parser_Test.cpp)
 
 target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
@@ -109,9 +108,8 @@ target_link_libraries(lexer-number-consumer_test PRIVATE ${LIBRARY_NAME} Catch2:
 target_link_libraries(lexer-char-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(lexer-word-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(lexer-control-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
-#target_link_libraries(context-assoc-arr-variable_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(context-memory_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
-#target_link_libraries(parser-expression-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(parser-expression-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 #target_link_libraries(parser-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 
 include(CTest)
@@ -123,7 +121,6 @@ catch_discover_tests(lexer-number-consumer_test)
 catch_discover_tests(lexer-char-consumer_test)
 catch_discover_tests(lexer-word-consumer_test)
 catch_discover_tests(lexer-control-reader_test)
-#catch_discover_tests(context-assoc-arr-variable_test)
 catch_discover_tests(context-memory_test)
-#catch_discover_tests(parser-expression-parser_test)
+catch_discover_tests(parser-expression-parser_test)
 #catch_discover_tests(parser-parser_test)
