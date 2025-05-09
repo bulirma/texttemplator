@@ -1,6 +1,7 @@
 #include "texttemplator/ast/node/TextNode.h"
 
 #include "texttemplator/Alias.h"
+#include "texttemplator/Util.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 
@@ -22,8 +23,8 @@ void TextNode::trim_left() {
 }
 
 void TextNode::trim_right() {
-    ts_t end = m_text.size() - 1;
-    while(end >= 0 && std::isspace(static_cast<unsigned char>(m_text[end]))) {
+    ts_t end = m_text.size();
+    while(end > 0 && std::isspace(static_cast<unsigned char>(m_text[end - 1]))) {
         --end;
     }
     m_text.erase(end);
@@ -39,7 +40,8 @@ void TextNode::print_tree(std::ostream& os, ts_t indent_level) const {
     Node::print_header(os);
     os << std::endl;
     Node::print_indent(os, indent_level + 1);
-    os << SINGLE_QUOT_MARK_CHAR << m_text << SINGLE_QUOT_MARK_CHAR << std::endl;
+    os << SINGLE_QUOT_MARK_CHAR << str_full_replace(m_text, NEWLINE, NEWLINE_TEXT_REPR) << SINGLE_QUOT_MARK_CHAR;
+    os << std::endl;
     Node::print_indent(os, indent_level);
     os << PARENTH_CLOSE;
 }

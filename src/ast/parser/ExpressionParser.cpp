@@ -217,13 +217,12 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
             }
             std::unique_ptr<ExprNode> source_node = std::move(operands.top());
             operands.pop();
-            check_variable_type(source_node.get());
+            source_node->infer_type();
             const_token_list_it_t end = find_closest_token(m_tokens, token_it + 1, TokenType::BRACKET_CLOSE);
-            allocation_position = Position::from_token(*(token_it->get()));
             if (end == m_tokens.end()) {
                 throw ParseException::expression_parsing_error_missing_closing_bracket(allocation_position);
             }
-            if (is_subscript_range(token_it + 2, end)) {
+            if (is_subscript_range(token_it + 1, end)) {
                 // check if expression nodes (begin & end) are not null - otherwise substitute to boundaries
                 // (end boundary is handled by NilNode)
                 const_token_list_it_t delim = find_closest_token(m_tokens, token_it + 1, TokenType::COLON_DELIM);
@@ -235,6 +234,8 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                 if (end_node == nullptr) {
                     end_node = std::make_unique<NilNode>(m_logger, allocation_position);
                 }
+                begin_node->infer_type();
+                end_node->infer_type();
                 operands.push(std::make_unique<RangeNode>(m_logger, allocation_position,
                     std::move(source_node), std::move(begin_node), std::move(end_node)));
             } else {
@@ -242,6 +243,7 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                 if (index_node == nullptr) {
                     throw ParseException::expression_parsing_error_missing_subscript_operand(allocation_position);
                 }
+                index_node->infer_type();
                 operands.push(std::make_unique<IndexNode>(m_logger, allocation_position, m_memory,
                     std::move(source_node), std::move(index_node)));
             }
@@ -263,7 +265,7 @@ const_token_list_it_t ExpressionParser::handle_identifier(operand_stack_t& opera
     Variable* var = m_memory->get_var(identifier_token->text());
     try {
         std::unique_ptr<VarNode>&& var_node =
-            std::make_unique<VarNode>(m_logger, Position::from_token(*identifier_token), m_memory, var);
+            std::make_unique<VarNode>(m_logger, Position::from_token(*identifier_token), m_memory, var->id());
         operands.push(std::move(var_node));
     } catch (const std::bad_alloc& e) {
         throw MemoryException::allocation_error_not_enough_memory(Position::from_token(*(token_it->get())), e.what());
@@ -401,6 +403,10 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
     operands.pop();
     if (!operands.empty()) {
         throw ParseException::expression_parsing_error_unused_operands(operands.top().get()->position());
+    }
+
+    if (root_node->inferred_type() == VarType::UNDEFINED) {
+        root_node->infer_type();
     }
 
     return root_node;

@@ -47,3 +47,15 @@ std::double_t float_mod(std::double_t dividend, std::double_t divisor) {
     std::int64_t quotient = static_cast<std::int64_t>(dividend / divisor);
     return dividend - quotient;
 }
+
+std::string str_full_replace(const std::string& text, const std::string& substring, const std::string& replacement) {
+    std::string result = text;
+    std::size_t i = 0;
+
+    while ((i = result.find(substring, i)) != std::string::npos) {
+        result.replace(i, substring.size(), replacement);
+        i += replacement.size();
+    }
+
+    return result;
+}

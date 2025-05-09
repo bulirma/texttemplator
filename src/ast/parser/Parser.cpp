@@ -5,6 +5,7 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Position.h"
+#include "texttemplator/ast/node/AssignmentNode.h"
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/node/ForNode.h"
@@ -18,7 +19,7 @@
 #include "texttemplator/lexer/TokenType.h"
 
 
-Parser::Parser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger):
+Parser::Parser(const token_list_t& tokens, std::shared_ptr<Memory> memory, logger_ptr_t logger):
     m_tokens(tokens), m_memory(memory), m_expression_parser(m_tokens, m_memory, logger), m_logger(logger) {}
 
 const_token_list_it_t Parser::parse_container(node_list_t& container, const_token_list_it_t begin,
@@ -44,7 +45,7 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                     break;
                 }
                 case TokenType::TRIM_TMPL_COMMENT_OPEN: {
-                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
+                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size() - 1].get());
                     prev_text_node->trim_right();
                     break;
                 }
@@ -52,7 +53,7 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                     trim_left_next_text_node = true;
                     break;
                 case TokenType::TRIM_EXPR_OPEN: {
-                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
+                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size() - 1].get());
                     prev_text_node->trim_right();
                     [[fallthrough]];
                 }
@@ -77,7 +78,7 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                     break;
                 }
                 case TokenType::TRIM_BLOCK_OPEN: {
-                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size()].get());
+                    TextNode* prev_text_node = dynamic_cast<TextNode*>(container[container.size() - 1].get());
                     prev_text_node->trim_right();
                     [[fallthrough]];
                 }
@@ -113,37 +114,51 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
 const_token_list_it_t Parser::parse_statements(node_list_t& container, const_token_list_it_t begin, bool is_control) {
     const_token_list_it_t end = find_control_block_end(m_tokens, begin);
     for (auto it = begin; it != end;) {
-        if (is_control && it->get()->type() == TokenType::BRACE_CLOSE) {
+        TokenType type = it->get()->type();
+        if (type == TokenType::NEWLINE || type == TokenType::COMMENT_LINE) {
+            ++it;
+            continue;
+        }
+        if (is_control && type == TokenType::BRACE_CLOSE) {
             return it;
         }
-        if (!is_control && it->get()->type() == TokenType::END) {
+        if (!is_control && type == TokenType::END) {
             return it + 1;
         }
-        if (it->get()->type() == TokenType::FOR) {
+        if (type == TokenType::FOR) {
             if (m_logger != nullptr) {
                 m_logger->debug("encountered for loop at {0}:{1}",
                                 it->get()->line(), it->get()->start_column());
             }
             it = parse_for(container, it + 1, is_control);
             if (it == end) { break; }
+            if (it->get()->type() == TokenType::BRACE_CLOSE) {
+                ++it;
+            }
             continue;
         }
-        if (it->get()->type() == TokenType::IF) {
+        if (type == TokenType::IF) {
             if (m_logger != nullptr) {
                 m_logger->debug("encountered if statement at {0}:{1}",
                                 it->get()->line(), it->get()->start_column());
             }
             it = parse_if(container, it + 1, is_control);
             if (it == end) { break; }
+            if (it->get()->type() == TokenType::BRACE_CLOSE) {
+                ++it;
+            }
             continue;
         }
 
+        if (m_logger != nullptr) {
+            m_logger->debug("parsing statement expression at {0}:{1}",
+                            it->get()->line(), it->get()->start_column());
+        }
         const_token_list_it_t expr_end = find_statement_end(m_tokens, it);
         std::unique_ptr<ExprNode> expr_node = m_expression_parser.parse(it, expr_end);
         container.push_back(std::move(expr_node));
         if (expr_end == end) { break; }
-
-        ++it;
+        it = expr_end;
     }
     if (is_control) {
         throw ParseException::parsing_error_unmatched_opening_brace(Position::from_token(*(end->get())));
@@ -174,6 +189,9 @@ const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list
     }
     std::unique_ptr<ExprNode> step_node = m_expression_parser.parse(condition_end + 1, step_end);
     std::unique_ptr<ForNode> for_node;
+    //if (step_node->type() == NodeType::ASSIGN) {
+    //    dynamic_cast<AssignmentNode*>(step_node.get())->print_left_var_id();
+    //}
     try {
          for_node = std::make_unique<ForNode>(m_logger,
                                               Position::from_token(*((begin - 1)->get())),
@@ -206,8 +224,7 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
     const_token_list_it_t condition_end =
         find_closest_token_backwards(m_tokens, header_end - 1, TokenType::PARENTH_CLOSE);
     std::unique_ptr<ExprNode> condition_node = m_expression_parser.parse(begin + 1, condition_end);
-    std::unique_ptr<IfNode> if_node =
-        std::make_unique<IfNode>(m_logger, Position::from_token(*((begin - 1)->get())), std::move(condition_node));
+    std::unique_ptr<IfNode> if_node;
     try {
         if_node = std::make_unique<IfNode>(m_logger, Position::from_token(*((begin - 1)->get())),
                                            std::move(condition_node));

@@ -2,21 +2,19 @@
 #define _TEXTTEMPLATOR_PARSER_H_
 
 
-#include <stack>
+#include <memory>
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/parser/ExpressionParser.h"
 #include "texttemplator/ast/node/ContainerNode.h"
-#include "texttemplator/lexer/TokenType.h"
 #include "texttemplator/variable/AssocArrVariable.h"
+#include "texttemplator/variable/Memory.h"
 
-
-//using container_stack_t = std::stack<std::unique_ptr<ContainerNode>>;
 
 class Parser {
 private:
     const token_list_t& m_tokens;
-    AssocArrVariable& m_memory;
+    std::shared_ptr<Memory> m_memory;
     ExpressionParser m_expression_parser;
     logger_ptr_t m_logger;
 
@@ -28,7 +26,7 @@ private:
     const_token_list_it_t parse_else();
 
 public:
-    Parser(const token_list_t& tokens, AssocArrVariable& memory, logger_ptr_t logger);
+    Parser(const token_list_t& tokens, std::shared_ptr<Memory> memory, logger_ptr_t logger);
 
     ContainerNode parse();
 };

@@ -17,10 +17,14 @@ class VarNode: public ExprNode {
 
 private:
     std::shared_ptr<Memory> m_memory;
-    Variable* m_variable_ptr;
+    ts_t m_var_id;
 
 public:
-    VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, Variable* variable_ptr);
+    VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, ts_t var_id);
+
+    inline ts_t var_id() const {
+        return m_var_id;
+    }
 
     virtual bool equal_tree(const Node& other) const override;
 
@@ -33,6 +37,8 @@ public:
     bool get_float(dbl_t& number) const override;
     bool get_bool(bool& value) const override;
     bool get_str(str_t& text) const override;
+
+    Variable* get_var() const;
 
     void infer_type() override;
     //VarType expr_type() const override;

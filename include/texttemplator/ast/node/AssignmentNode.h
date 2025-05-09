@@ -5,7 +5,8 @@
 #include <memory>
 
 #include "texttemplator/ast/node/BinOpExprNode.h"
-#include "texttemplator/variable/AssocArrVariable.h"
+#include "texttemplator/ast/node/VarNode.h"
+#include "texttemplator/variable/Memory.h"
 
 
 class AssignmentNode: public BinOpExprNode {

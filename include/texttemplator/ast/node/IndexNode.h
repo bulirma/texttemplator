@@ -11,6 +11,7 @@
 
 
 class IndexNode: public BinOpExprNode {
+    friend class AssignmentNode;
 private:
     std::shared_ptr<Memory> m_memory;
 

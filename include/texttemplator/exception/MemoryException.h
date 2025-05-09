@@ -45,11 +45,11 @@ public:
     }
 
     inline static MemoryException access_error_variable_is_not_assoc(const std::string& varname) {
-        return MemoryException(ALLOCATION_ERROR, VARIABLE_IS_NOT_ASSOC_MSG, varname);
+        return MemoryException(ACCESS_ERROR, VARIABLE_IS_NOT_ASSOC_MSG, varname);
     }
 
     inline static MemoryException access_error_variable_id_not_found(ts_t id) {
-        return MemoryException(ALLOCATION_ERROR, VARIABLE_ID_NOT_FOUND_MSG, id);
+        return MemoryException(ACCESS_ERROR, VARIABLE_ID_NOT_FOUND_MSG, id);
     }
 };
 

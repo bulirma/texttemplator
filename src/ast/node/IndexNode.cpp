@@ -11,6 +11,7 @@
 #include "texttemplator/variable/IntVariable.h"
 #include "texttemplator/variable/StrVariable.h"
 #include "texttemplator/variable/Variable.h"
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -97,7 +98,7 @@ AssocArrVariable* IndexNode::get_left_assoc() const {
     if (m_left->inferred_type() == VarType::STRING) {
         throw std::logic_error("should not be called on index with string variable/literal");
     }
-    Variable* left_var = dynamic_cast<VarNode*>(m_left.get())->m_variable_ptr;
+    Variable* left_var = dynamic_cast<VarNode*>(m_left.get())->get_var();
     return dynamic_cast<AssocArrVariable*>(left_var);
 }
 
@@ -116,13 +117,33 @@ void IndexNode::infer_type() {
     VarType left_type = m_left->inferred_type();
     if (left_type == VarType::ASSOC_ARR) {
         str_t varname;
-        bool pa = m_right->get_str(varname);
-        if (pa) {
-            Variable* left_var = dynamic_cast<VarNode*>(m_left.get())->m_variable_ptr;
-            AssocArrVariable* left_assoc = dynamic_cast<AssocArrVariable*>(left_var);
-            Variable* var = m_memory->get_var(left_assoc->get_var_id(varname));
-            m_inferred_type = var->type();
+        bool va;
+        switch (m_right->inferred_type()) {
+            case VarType::STRING:
+                va = m_right->get_str(varname);
+                if (!va) { return; }
+                break;
+            case VarType::INT: {
+                i64_t index;
+                va = m_right->get_int(index);
+                if (!va) { return; }
+                varname = std::to_string(index);
+                break;
+            }
+            case VarType::FLOAT: {
+                dbl_t index;
+                va = m_right->get_float(index);
+                if (!va) { return; }
+                varname = std::to_string(index);
+                break;
+            }
+            default:
+                return;
         }
+        Variable* left_var = dynamic_cast<VarNode*>(m_left.get())->get_var();
+        AssocArrVariable* left_assoc = dynamic_cast<AssocArrVariable*>(left_var);
+        Variable* var = m_memory->get_var(left_assoc->get_var_id(varname));
+        m_inferred_type = var->type();
         return;
     }
     VarType right_type = m_right->inferred_type();

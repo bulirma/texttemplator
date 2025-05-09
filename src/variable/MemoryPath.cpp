@@ -23,7 +23,7 @@ void MemoryPathAssocNode::map_subtree_ids(std::vector<ts_t>& var_ids) const {
 }
 
 std::optional<ts_t> MemoryPathAssocNode::try_get_var_id_rec(const str_t& name, ts_t name_node) const {
-    ts_t pivot = name.substr(name_node).find(DOT_CHAR);
+    ts_t pivot = name.find(DOT_CHAR, name_node);
     if (pivot != std::string::npos) {
         str_t node_name = name.substr(name_node, pivot - name_node);
         auto it = m_children.find(node_name);

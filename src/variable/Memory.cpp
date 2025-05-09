@@ -16,6 +16,7 @@
 #include "texttemplator/variable/MemoryPath.h"
 #include "texttemplator/variable/StrVariable.h"
 #include "texttemplator/variable/NilVariable.h"
+#include "texttemplator/variable/Variable.h"
 
 
 Memory::Memory(): m_memory(), m_var_names(), m_id_counter(1) {
@@ -130,6 +131,25 @@ void Memory::set_var(const str_t& name, std::unique_ptr<Variable>&& var) {
         m_var_names.erase(deleted_id);
         m_memory.erase(deleted_id);
     }
+}
+
+void Memory::change_to_assoc_var(ts_t id) {
+    if (get_var(id)->type() == VarType::ASSOC_ARR) {
+        return;
+    }
+    const str_t& name = get_var_name(id);
+    auto it = std::find(name.rbegin(), name.rend(), DOT_CHAR);
+    MemoryPathAssocNode* assoc_node;
+    if (it == name.rend()) {
+        assoc_node = m_memory_tree_root.get();
+    } else {
+        ts_t pivot = name.size() - 1 - (it - name.rbegin());
+        str_t assoc_name = name.substr(0, pivot);
+        Variable* assoc_var = get_var(assoc_name);
+        AssocArrVariable* assoc = dynamic_cast<AssocArrVariable*>(assoc_var);
+        assoc_node = assoc->m_memory_node;
+    }
+    m_memory[id] = std::make_unique<AssocArrVariable>(this, assoc_node, id);
 }
 
 void Memory::new_int_var(const str_t& name, i64_t value) {

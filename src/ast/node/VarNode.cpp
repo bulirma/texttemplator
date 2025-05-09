@@ -10,13 +10,13 @@
 #include "texttemplator/variable/Variable.h"
 
 
-VarNode::VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, Variable* variable_ptr):
-    ExprNode(logger, position), m_memory(memory), m_variable_ptr(variable_ptr) {}
+VarNode::VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, ts_t var_id):
+    ExprNode(logger, position), m_memory(memory), m_var_id(var_id) {}
 
 bool VarNode::equal_tree(const Node& other) const {
     if (!ExprNode::equal_tree(other)) { return false; }
     const VarNode& o = dynamic_cast<const VarNode&>(other);
-    return m_variable_ptr == o.m_variable_ptr;
+    return m_var_id == o.m_var_id;
 }
 
 //bool VarNode::is_intifiable() const {
@@ -37,7 +37,7 @@ bool VarNode::equal_tree(const Node& other) const {
 
 bool VarNode::get_int(i64_t& number) const {
     if (m_inferred_type == VarType::INT) {
-        IntVariable* variable = dynamic_cast<IntVariable*>(m_variable_ptr);
+        IntVariable* variable = dynamic_cast<IntVariable*>(get_var());
         number = variable->value();
         return true;
     }
@@ -46,7 +46,7 @@ bool VarNode::get_int(i64_t& number) const {
 
 bool VarNode::get_float(dbl_t& number) const {
     if (m_inferred_type == VarType::FLOAT) {
-        FloatVariable* variable = dynamic_cast<FloatVariable*>(m_variable_ptr);
+        FloatVariable* variable = dynamic_cast<FloatVariable*>(get_var());
         number = variable->value();
         return true;
     }
@@ -55,7 +55,7 @@ bool VarNode::get_float(dbl_t& number) const {
 
 bool VarNode::get_bool(bool& value) const {
     if (m_inferred_type == VarType::FLOAT) {
-        BoolVariable* variable = dynamic_cast<BoolVariable*>(m_variable_ptr);
+        BoolVariable* variable = dynamic_cast<BoolVariable*>(get_var());
         value = variable->value();
         return true;
     }
@@ -64,15 +64,19 @@ bool VarNode::get_bool(bool& value) const {
 
 bool VarNode::get_str(str_t& text) const {
     if (m_inferred_type == VarType::STRING) {
-        StrVariable* variable = dynamic_cast<StrVariable*>(m_variable_ptr);
+        StrVariable* variable = dynamic_cast<StrVariable*>(get_var());
         text = variable->value();
         return true;
     }
     return false;
 }
 
+Variable* VarNode::get_var() const {
+    return m_memory->get_var(m_var_id);
+}
+
 void VarNode::infer_type() {
-    m_inferred_type = m_variable_ptr->type();
+    m_inferred_type = get_var()->type();
 }
 
 //VarType VarNode::expr_type() const {
@@ -87,7 +91,7 @@ void VarNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) c
     os << "var" << PARENTH_OPEN;
     Node::print_header(os);
     os << PIPE << VarTypeRepr[static_cast<ts_t>(m_inferred_type)] << PIPE;
-    os << SPACE << TICK << m_memory->get_var_name(m_variable_ptr->id()) << TICK << PARENTH_CLOSE;
+    os << SPACE << TICK << m_memory->get_var_name(m_var_id) << TICK << PARENTH_CLOSE;
     //os << SPACE << TICK << m_variable_ptr->id() << TICK << PARENTH_CLOSE;
 }
 

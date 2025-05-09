@@ -6,6 +6,7 @@
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/ast/node/IndexNode.h"
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/ast/node/VarNode.h"
 #include "texttemplator/variable/BoolVariable.h"
 #include "texttemplator/variable/FloatVariable.h"
@@ -65,13 +66,26 @@ void AssignmentNode::infer_type() {
     IndexNode* left_indexnode = nullptr;
     if (m_left->type() == NodeType::VAR) {
         left = dynamic_cast<VarNode*>(m_left.get()); 
+        left->infer_type();
     } else /* NodeType::INDEX */ {
         left_indexnode = dynamic_cast<IndexNode*>(m_left.get()); 
+        if (left_indexnode->m_left->type() != NodeType::VAR) {
+            // TODO: error
+        }
+        VarNode* left_var = dynamic_cast<VarNode*>(left_indexnode->m_left.get());
+        //if (left_var->inferred_type() == VarType::NIL || left_var->inferred_type() == VarType::UNDEFINED) {
+        if (left_var->inferred_type() == VarType::NIL) {
+            m_memory->change_to_assoc_var(left_var->var_id());
+            left_var->m_inferred_type = VarType::ASSOC_ARR;
+        } else if (left_var->inferred_type() != VarType::ASSOC_ARR) {
+            // TODO: error
+        }
     }
+    m_left->infer_type();
     VarType left_value_type = m_left->inferred_type();
     VarType right_value_type = m_right->inferred_type();
-    ts_t var_id = left != nullptr ? left->m_variable_ptr->id() : left_indexnode->get_var_id();
-    if (left_value_type == VarType::UNDEFINED) {
+    ts_t var_id = left != nullptr ? left->var_id() : left_indexnode->get_var_id();
+    if ((left != nullptr && left_value_type == VarType::NIL) || left_value_type != right_value_type) {
         std::unique_ptr<Variable>&& variable = nullptr;
         switch (right_value_type) {
             case VarType::INT:
@@ -87,11 +101,19 @@ void AssignmentNode::infer_type() {
                 variable = std::make_unique<StrVariable>(var_id);
                 break;
             case VarType::ASSOC_ARR: {
-                VarNode* right = dynamic_cast<VarNode*>(m_right.get());
-                left->m_variable_ptr = right->m_variable_ptr;
+                if (m_right->type() == NodeType::VAR) {
+                    VarNode* right = dynamic_cast<VarNode*>(m_right.get());
+                    left->m_var_id = right->var_id();
+                } else {
+                    IndexNode* right = dynamic_cast<IndexNode*>(m_right.get());
+                    left->m_var_id = right->get_var_id();
+                }
                 break;
             }
             case VarType::NIL:
+                if (left_value_type == VarType::NIL) {
+                    break;
+                }
                 variable = std::make_unique<NilVariable>(var_id);
                 break;
             case VarType::UNDEFINED:
@@ -104,10 +126,6 @@ void AssignmentNode::infer_type() {
     }
     m_inferred_type = right_value_type;
     m_left->m_inferred_type = m_inferred_type;
-    if (m_left->type() == NodeType::VAR) {
-        left = dynamic_cast<VarNode*>(m_left.get()); 
-        left->m_variable_ptr = m_memory->get_var(var_id);
-    }
 }
 
 NodeType AssignmentNode::type() const {
@@ -122,7 +140,7 @@ void AssignmentNode::eval(str_t& output) {
     VarNode* left = dynamic_cast<VarNode*>(m_left.get());
     VarType left_value_type = m_left->inferred_type();
     VarType right_value_type = m_right->inferred_type();
-    ts_t var_id = left->m_variable_ptr->id();
+    ts_t var_id = left->var_id();
     if (left_value_type != right_value_type) {
         std::unique_ptr<Variable>&& variable = nullptr;
         switch (right_value_type) {
@@ -163,8 +181,13 @@ void AssignmentNode::eval(str_t& output) {
                 break;
             }
             case VarType::ASSOC_ARR: {
-                VarNode* right = dynamic_cast<VarNode*>(m_right.get());
-                left->m_variable_ptr = right->m_variable_ptr;
+                if (m_right->type() == NodeType::VAR) {
+                    VarNode* right = dynamic_cast<VarNode*>(m_right.get());
+                    left->m_var_id = right->var_id();
+                } else {
+                    IndexNode* right = dynamic_cast<IndexNode*>(m_right.get());
+                    left->m_var_id = right->get_var_id();
+                }
                 break;
             }
             case VarType::NIL: {
@@ -219,8 +242,13 @@ void AssignmentNode::eval(str_t& output) {
                 break;
             }
             case VarType::ASSOC_ARR: {
-                VarNode* right = dynamic_cast<VarNode*>(m_right.get());
-                left->m_variable_ptr = right->m_variable_ptr;
+                if (m_right->type() == NodeType::VAR) {
+                    VarNode* right = dynamic_cast<VarNode*>(m_right.get());
+                    left->m_var_id = right->var_id();
+                } else {
+                    IndexNode* right = dynamic_cast<IndexNode*>(m_right.get());
+                    left->m_var_id = right->get_var_id();
+                }
                 break;
             }
             case VarType::NIL:

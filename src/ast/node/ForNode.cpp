@@ -1,4 +1,6 @@
 #include "texttemplator/ast/node/ForNode.h"
+#include "texttemplator/ast/node/AssignmentNode.h"
+#include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 
