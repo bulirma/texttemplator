@@ -8,10 +8,10 @@
 #include "texttemplator/variable/StrVariable.h"
 #include "texttemplator/variable/Variable.h"
 
-Context::Context(): m_memory("memory") {}
+Context::Context(): m_memory() {}
 
 std::optional<bool> Context::get_bool(const std::string& name) {
-    Variable* var = m_memory.get_var(name);
+    Variable* var = m_memory->get_var(name);
     if (var->type() == VarType::BOOL) {
         return dynamic_cast<BoolVariable*>(var)->value();
     }
@@ -19,11 +19,11 @@ std::optional<bool> Context::get_bool(const std::string& name) {
 }
 
 void Context::set_bool(const std::string& name, bool value) {
-    m_memory.set_var(name, std::make_unique<BoolVariable>(name, value));
+    m_memory->new_bool_var(name, value);
 }
 
 std::optional<i64_t> Context::get_int(const std::string& name) {
-    Variable* var = m_memory.get_var(name);
+    Variable* var = m_memory->get_var(name);
     if (var->type() == VarType::INT) {
         return dynamic_cast<IntVariable*>(var)->value();
     }
@@ -31,11 +31,11 @@ std::optional<i64_t> Context::get_int(const std::string& name) {
 }
 
 void Context::set_int(const std::string& name, i64_t value) {
-    m_memory.set_var(name, std::make_unique<IntVariable>(name, value));
+    m_memory->new_int_var(name, value);
 }
 
 std::optional<dbl_t> Context::get_float(const std::string& name) {
-    Variable* var = m_memory.get_var(name);
+    Variable* var = m_memory->get_var(name);
     if (var->type() == VarType::FLOAT) {
         return dynamic_cast<FloatVariable*>(var)->value();
     }
@@ -43,11 +43,11 @@ std::optional<dbl_t> Context::get_float(const std::string& name) {
 }
 
 void Context::set_float(const std::string& name, dbl_t value) {
-    m_memory.set_var(name, std::make_unique<FloatVariable>(name, value));
+    m_memory->new_float_var(name, value);
 }
 
 std::optional<std::string> Context::get_str(const std::string& name) {
-    Variable* var = m_memory.get_var(name);
+    Variable* var = m_memory->get_var(name);
     if (var->type() == VarType::FLOAT) {
         std::string value = dynamic_cast<StrVariable*>(var)->value();
         return value;
@@ -56,5 +56,5 @@ std::optional<std::string> Context::get_str(const std::string& name) {
 }
 
 void Context::set_str(const std::string& name, const std::string& value) {
-    m_memory.set_var(name, std::make_unique<StrVariable>(name, value));
+    m_memory->new_str_var(name, value);
 }

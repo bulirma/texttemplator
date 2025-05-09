@@ -8,6 +8,7 @@ constexpr char TOKENZATION_ERROR[]                  = "Tokenization error";
 constexpr char EXPRESSION_PARSING_ERROR[]           = "Expression parsing error";
 constexpr char PARSING_ERROR[]                      = "Parsing error";
 constexpr char ALLOCATION_ERROR[]                   = "Allocation error";
+constexpr char ACCESS_ERROR[]                   = "Allocation error";
 constexpr char AT[]                                 = "at";
 constexpr char AT_SYMBOL[]                          = "@";
 constexpr char TICK[]                               = "`";
@@ -18,6 +19,9 @@ constexpr char PARENTH_OPEN[]                       = "(";
 constexpr char PARENTH_CLOSE[]                      = ")";
 constexpr char BRACKET_OPEN[]                       = "[";
 constexpr char BRACKET_CLOSE[]                      = "]";
+
+constexpr char VARIABLE[]                           = "variable";
+constexpr char VARIABLE_ID[]                        = "variable id";
 
 constexpr char UNDEFINED_TOKEN_MSG[]                = "Detected undefined token";
 constexpr char SYNTAX_ERROR_MSG[]                   = "Syntax error";
@@ -34,6 +38,8 @@ constexpr char EARLY_CONTROL_BLOCK_CLOSING_MSG[]    = "Early control block closi
 constexpr char UNEXPECTED_END_MSG[]                 = "Unexpected end";
 //constexpr char UNMATCHED_OPEN_EXPR_MSG[]            = "Unmatched expression opening";
 constexpr char NOT_ENOUGH_MEMORY_MSG[]              = "Not enough memory error";
+constexpr char VARIABLE_IS_NOT_ASSOC_MSG[]          = "The variable is not an associative array";
+constexpr char VARIABLE_ID_NOT_FOUND_MSG[]          = "There is no variable with given id";
 
 
 #endif // !_TEXTTEMPLATOR_MESSAGE_H_

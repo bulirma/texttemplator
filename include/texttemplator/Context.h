@@ -2,17 +2,17 @@
 #define _TEXTTEMPLATOR_CONTEXT_H_
 
 
+#include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "texttemplator/Alias.h"
-#include "texttemplator/variable/AssocArrVariable.h"
+#include "texttemplator/variable/Memory.h"
 
 
 class Context {
 private:
-    AssocArrVariable m_memory;
+    std::shared_ptr<Memory> m_memory;
 
 public:
     Context();

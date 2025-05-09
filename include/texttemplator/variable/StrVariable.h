@@ -2,26 +2,17 @@
 #define _TEXTTEMPLATOR_STR_VARIABLE_H_
 
 
-#include <string>
-
 #include "texttemplator/Alias.h"
 #include "texttemplator/variable/Variable.h"
 
 
 class StrVariable: public Variable {
-    using Variable::Variable;
-
 private:
     str_t m_value;
 
 public:
-    StrVariable(const std::string& fullname, const str_t& value):
-        Variable(fullname), m_value(value) {}
-
-    StrVariable(const std::string& name, const std::string& fullname, const str_t& value):
-        Variable(name, fullname), m_value(value) {}
-
-    //using Variable::fullname;
+    StrVariable(ts_t id): Variable(id) {}
+    StrVariable(ts_t id, const str_t& value): Variable(id), m_value(value) {}
 
     inline void value(const str_t& value) {
         m_value = value;

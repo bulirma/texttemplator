@@ -42,6 +42,24 @@ protected:
         m_message = oss.str();
     }
 
+    void handle_varname_exception(const std::string& exception, const std::string& error,
+                                  const std::string& message, const std::string& varname) {
+        std::ostringstream oss;
+        fill_name(oss, exception, error);
+        fill_content(oss, message);
+        oss << SPACE << PARENTH_OPEN << VARIABLE << SPACE << TICK << varname << TICK << PARENTH_CLOSE;
+        m_message = oss.str();
+    }
+
+    void handle_id_exception(const std::string& exception, const std::string& error,
+                             const std::string& message, ts_t id) {
+        std::ostringstream oss;
+        fill_name(oss, exception, error);
+        fill_content(oss, message);
+        oss << SPACE << PARENTH_OPEN << VARIABLE_ID << COLON_CHAR << SPACE << id << PARENTH_CLOSE;
+        m_message = oss.str();
+    }
+
 public:
     virtual ~Exception() {}
 
