@@ -19,29 +19,29 @@ int main() {
 
     std::string nl(NEWLINE);
     std::string template_text = 
-        "{[" + nl +
-        "    sum = 0" + nl +
-        "    if (limit > 0)" + nl +
-        "-]}" + nl +
-        "{[" + nl +
-        "    sum = 0" + nl +
-        "    for (i = 0, i < limit, i = i + 1) {" + nl +
-        "        multiples_of_ten[i] = i * 10" + nl +
-        "        sum = sum + i" + nl +
-        "    }" + nl +
-        "]}" + nl +
-        "{[- else if (to_print) -]}" + nl +
-        "sum: {{ sum }}" + nl +
-        "{[ if (limit > 0) -]}" + nl +
-        "multiples of ten:" + nl +
-        "    {[ for (i = 0, i < limit, i = i + 1) ]}" + nl +
-        "    {{ multiples_of_ten[i] }}" + nl +
-        "    {[- end -]}" + nl +
-        "{[- end -]}" + nl +
-        "{[ else -]}" + nl +
-        "nothing to compute, nothing to print" + nl +
-        "{[- end ]}" + nl +
-        "{#- clear #}(end of template here - this message is not mandatory)";
+/*1*/   "{[" + nl +
+/*2*/   "    sum = 0" + nl +
+/*3*/   "    if (limit > 0)" + nl +
+/*4*/   "-]}" + nl +
+/*5*/   "{[" + nl +
+/*6*/   "    sum = 0" + nl +
+/*7*/   "    for (i = 0, i < limit, i = i + 1) {" + nl +
+/*8*/   "        multiples_of_ten[i] = i * 10" + nl +
+/*9*/   "        sum = sum + i" + nl +
+/*10*/  "    }" + nl +
+/*11*/  "]}" + nl +
+/*12*/  "{[- else if (to_print) -]}" + nl +
+/*13*/  "sum: {{ sum }}" + nl +
+/*14*/  "{[ if (limit > 0) -]}" + nl +
+/*15*/  "multiples of ten:" + nl +
+/*16*/  "    {[ for (i = 0, i < limit, i = i + 1) ]}" + nl +
+/*17*/  "    {{ multiples_of_ten[i] }}" + nl +
+/*18*/  "    {[- end -]}" + nl +
+/*19*/  "{[- end -]}" + nl +
+/*20*/  "{[ else -]}" + nl +
+/*21*/  "nothing to compute, nothing to print" + nl +
+/*22*/  "{[- end ]}" + nl +
+/*23*/  "{#- clear #}(end of template here - this message is not mandatory)";
 
     Lexer lexer(default_directives, logger);
     std::unique_ptr<token_list_t> tokens;
@@ -60,12 +60,12 @@ int main() {
 
 
     ContainerNode root(logger, Position());
-    //root = parser.parse();
-    try {
-        root = parser.parse();
-    } catch (const Exception& e) {
-        logger->error(e.what());
-    }
+    root = parser.parse();
+    //try {
+    //    root = parser.parse();
+    //} catch (const Exception& e) {
+    //    logger->error(e.what());
+    //}
 
     try {
         root.print_tree(std::cout);

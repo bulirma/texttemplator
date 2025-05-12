@@ -28,6 +28,7 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
     const_token_list_it_t it = begin;
     try {
         for (; it != m_tokens.end(); ++it) {
+            m_logger->info(TokenTypeRepr[static_cast<ts_t>(it->get()->type())]);
             switch (it->get()->type()) {
                 case TokenType::TEXT: {
                     if (m_logger != nullptr) {
@@ -92,6 +93,10 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
                         return it + 1;
                     }
                     it = parse_statements(container, it + 1, false);
+                    m_logger->info(TokenTypeRepr[static_cast<ts_t>(it->get()->type())]);
+                    if (it->get()->type() == TokenType::END) {
+                        return it + 1;
+                    }
                     if (it->get()->type() == TokenType::TRIM_BLOCK_CLOSE) {
                         trim_left_next_text_node = true;
                     }
@@ -114,11 +119,9 @@ const_token_list_it_t Parser::parse_container(node_list_t& container, const_toke
 const_token_list_it_t Parser::parse_statements(node_list_t& container, const_token_list_it_t begin, bool is_control) {
     const_token_list_it_t end = find_control_block_end(m_tokens, begin);
     for (auto it = begin; it != end;) {
+        it = ignore_newlines(m_tokens, it);
         TokenType type = it->get()->type();
-        if (type == TokenType::NEWLINE || type == TokenType::COMMENT_LINE) {
-            ++it;
-            continue;
-        }
+        m_logger->info(TokenTypeRepr[static_cast<ts_t>(type)]);
         if (is_control && type == TokenType::BRACE_CLOSE) {
             return it;
         }
@@ -131,9 +134,13 @@ const_token_list_it_t Parser::parse_statements(node_list_t& container, const_tok
                                 it->get()->line(), it->get()->start_column());
             }
             it = parse_for(container, it + 1, is_control);
-            if (it == end) { break; }
             if (it->get()->type() == TokenType::BRACE_CLOSE) {
                 ++it;
+                continue;
+            }
+            if (it == end) { break; }
+            if (it->get()->type() == TokenType::END) {
+                return it;
             }
             continue;
         }
@@ -143,9 +150,13 @@ const_token_list_it_t Parser::parse_statements(node_list_t& container, const_tok
                                 it->get()->line(), it->get()->start_column());
             }
             it = parse_if(container, it + 1, is_control);
-            if (it == end) { break; }
             if (it->get()->type() == TokenType::BRACE_CLOSE) {
                 ++it;
+                continue;
+            }
+            if (it == end) { break; }
+            if (it->get()->type() == TokenType::END) {
+                return it;
             }
             continue;
         }
@@ -216,6 +227,7 @@ const_token_list_it_t Parser::parse_for(node_list_t& container, const_token_list
 }
 
 const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_it_t begin, bool is_control) {
+    m_logger->info("parsing if at {0}:{1}", begin->get()->line(), begin->get()->start_column());
     if (begin->get()->type() != TokenType::PARENTH_OPEN) {
         ParseException::parsing_error_missing_control_header_opening_parenthesis(
             Position::from_token(*(begin->get())));
@@ -242,13 +254,19 @@ const_token_list_it_t Parser::parse_if(node_list_t& container, const_token_list_
         bool trim_left_next_text_node = header_end_type == TokenType::TRIM_BLOCK_CLOSE;
         end = parse_container(if_node->m_body, header_end + 1, trim_left_next_text_node);
     }
+    m_logger->info("continuation of if statement after if body at {0}:{1}", 
+                   header_end->get()->line(), header_end->get()->start_column());
     while (end->get()->type() == TokenType::ELSE) {
         if (m_logger != nullptr) {
             m_logger->debug("encountered else branch at {0}:{1}",
-                            begin->get()->line(), begin->get()->start_column());
+                            end->get()->line(), end->get()->start_column());
         }
         TokenType next_token_type = (end + 1)->get()->type();
         if (next_token_type == TokenType::IF) {
+            if (m_logger != nullptr) {
+                m_logger->debug("encoutered (inner) if of else branch at {0}:{1}",
+                                (end + 1)->get()->line(), (end + 1)->get()->start_column());
+            }
             end = parse_if(container, end + 2, is_control);
             ContainerNode* else_node_observer =
                 dynamic_cast<ContainerNode*>(container[container.size() - 1].release());
