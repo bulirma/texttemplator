@@ -10,6 +10,7 @@
 
 class IfNode: public ContainerNode {
     friend class Parser;
+    friend class ControlDirectiveParser;
     using ContainerNode::equal_tree;
     using ContainerNode::print_body_tree;
 

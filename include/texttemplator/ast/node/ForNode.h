@@ -10,6 +10,7 @@
 
 
 class ForNode: public ContainerNode {
+    friend class ControlDirectiveParser;
     using ContainerNode::equal_tree;
     using ContainerNode::print_body_tree;
 
