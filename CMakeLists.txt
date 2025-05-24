@@ -36,8 +36,10 @@ set(LIBRARY_SOURCES
     ## AST parser
     src/ast/parser/ParseUtil.cpp
     src/ast/parser/Operator.cpp
+    src/ast/parser/ParseResult.cpp
     src/ast/parser/Parser.cpp
     src/ast/parser/ExpressionParser.cpp
+    src/ast/parser/ControlDirectiveParser.cpp
 
     ## AST structure
     src/ast/node/ContainerNode.cpp
@@ -98,6 +100,7 @@ add_executable(lexer-word-consumer_test tests/lexer/WordConsumer_Test.cpp)
 add_executable(lexer-control-reader_test tests/lexer/ControlReader_Test.cpp)
 add_executable(context-memory_test tests/context/Memory_Test.cpp)
 add_executable(parser-expression-parser_test tests/parser/ExpressionParser_Test.cpp)
+add_executable(parser-control-directive-parser_test tests/parser/ControlDirectiveParser_Test.cpp)
 add_executable(parser-parser_test tests/parser/Parser_Test.cpp)
 
 target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
@@ -110,6 +113,7 @@ target_link_libraries(lexer-word-consumer_test PRIVATE ${LIBRARY_NAME} Catch2::C
 target_link_libraries(lexer-control-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(context-memory_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(parser-expression-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(parser-control-directive-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(parser-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 
 include(CTest)
@@ -123,4 +127,5 @@ catch_discover_tests(lexer-word-consumer_test)
 catch_discover_tests(lexer-control-reader_test)
 catch_discover_tests(context-memory_test)
 catch_discover_tests(parser-expression-parser_test)
+catch_discover_tests(parser-control-directive-parser_test)
 catch_discover_tests(parser-parser_test)

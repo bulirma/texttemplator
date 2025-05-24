@@ -1,10 +1,15 @@
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_sinks.h>
+#include <string>
 
 #include "texttemplator/Alias.h"
+#include "texttemplator/ast/node/BoolNode.h"
 #include "texttemplator/ast/node/ContainerNode.h"
+#include "texttemplator/ast/parser/ControlDirectiveParser.h"
+#include "texttemplator/ast/parser/ExpressionParser.h"
 #include "texttemplator/ast/parser/Parser.h"
 #include "texttemplator/exception/Exception.h"
 #include "texttemplator/lexer/Lexer.h"
@@ -16,6 +21,7 @@ int main() {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
     logger->set_level(spdlog::level::trace);
+
 
     std::string nl(NEWLINE);
     std::string template_text = 
@@ -43,6 +49,9 @@ int main() {
 /*22*/  "{[- end ]}" + nl +
 /*23*/  "{#- clear #}(end of template here - this message is not mandatory)";
 
+    // dummy condition node
+    //std::unique_ptr<BoolNode> condition = BoolNode(logger, Position position, bool value)
+
     Lexer lexer(default_directives, logger);
     std::unique_ptr<token_list_t> tokens;
     try {
@@ -60,12 +69,11 @@ int main() {
 
 
     ContainerNode root(logger, Position());
-    root = parser.parse();
-    //try {
-    //    root = parser.parse();
-    //} catch (const Exception& e) {
-    //    logger->error(e.what());
-    //}
+    try {
+        root = parser.parse();
+    } catch (const Exception& e) {
+        logger->error(e.what());
+    }
 
     try {
         root.print_tree(std::cout);

@@ -7,6 +7,7 @@
 #include "texttemplator/Position.h"
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/ast/node/NodeType.h"
+#include "texttemplator/ast/parser/ParseResult.h"
 #include "texttemplator/ast/parser/ParseUtil.h"
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/node/ForNode.h"
@@ -15,15 +16,6 @@
 #include "texttemplator/exception/ParseException.h"
 #include "texttemplator/lexer/TokenType.h"
 
-
-ControlDirectiveParserResult::ControlDirectiveParserResult():
-    m_construct(), m_trim_next_text_node_left(false), m_last_subnode(nullptr) {}
-
-ControlDirectiveParserResult::ControlDirectiveParserResult(ControlDirectiveConstruct construct,
-                                                           bool trim_next_text_node_left,
-                                                           ContainerNode* last_subnode):
-    m_construct(construct), m_trim_next_text_node_left(trim_next_text_node_left),
-    m_last_subnode(last_subnode) {}
 
 ControlDirectiveParser::ControlDirectiveParser(const token_list_t& tokens,
                                                std::shared_ptr<ExpressionParser> expression_parser,
@@ -102,39 +94,67 @@ const_token_list_it_t ControlDirectiveParser::parse_for_header(node_list_t& cont
 const_token_list_it_t ControlDirectiveParser::parse_statements(node_list_t& container_body,
                                                                const_token_list_it_t begin) {
     auto it = begin;
-    bool last_if = false;
-    while (true) {
+    IfNode* last_if_subnode = nullptr;
+    while (it != m_tokens.end()) {
         it = ignore_newlines(m_tokens, it);
         TokenType type = it->get()->type();
         switch (type) {
             case TokenType::BRACE_CLOSE:
                 return it + 1;
-            case TokenType::IF:
-                it = parse_if_header(container_body, it + 1, true);
-                last_if = true;
-                break;
-            case TokenType::ELSE: {
-                if (!last_if) {
-                    // TODO: syntax error
+            case TokenType::IF: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("parsing if at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
                 }
+                it = parse_if_header(container_body, it + 1, true);
                 IfNode* if_node = dynamic_cast<IfNode*>(container_body[container_body.size() - 1].get());
+                it = parse_statements(if_node->m_body, it + 1);
+                last_if_subnode = if_node;
+                break;
+            }
+            case TokenType::ELSE: {
+                IfNode* if_node = last_if_subnode;
+                if (if_node == nullptr) {
+                    Node* node = dynamic_cast<Node*>(container_body[container_body.size() - 1].get());
+                    if (node->type() != NodeType::IF) {
+                        throw ParseException::parsing_error_missing_if_statement(Position::from_token(*(it->get())));
+                    }
+                    if_node = dynamic_cast<IfNode*>(node);
+                }
                 if ((it + 1)->get()->type() == TokenType::IF) {
+                    if (m_logger != nullptr) {
+                        m_logger->debug("parsing else if at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
                     node_list_t node_list;
-                    it = parse_if_header(node_list, it + 1, true);
+                    it = parse_if_header(node_list, it + 2, true);
                     if_node->m_else = std::unique_ptr<ContainerNode>(
                         dynamic_cast<ContainerNode*>(node_list[0].release()));
+                    last_if_subnode = dynamic_cast<IfNode*>(if_node->m_else.get());
                 } else {
-                    last_if = false;
-                    std::unique_ptr<ContainerNode> container =
-                        std::make_unique<ContainerNode>(m_logger, Position::from_token(*(it->get())));
-                    if_node->m_else = std::move(container);
+                    if (m_logger != nullptr) {
+                        m_logger->debug("parsing else at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
+                    try {
+                        std::unique_ptr<ContainerNode> container =
+                            std::make_unique<ContainerNode>(m_logger, Position::from_token(*(it->get())));
+                        if_node->m_else = std::move(container);
+                    } catch (const std::bad_alloc& e) {
+                        throw MemoryException::allocation_error_not_enough_memory(
+                            Position::from_token(*(begin->get())), e.what());
+                    }
                     ++it;
                 }
-                it = parse_statements(if_node->m_body, it + 1);
+                ContainerNode* else_node = dynamic_cast<ContainerNode*>(if_node->m_else.get());
+                it = parse_statements(else_node->m_body, it + 1);
                 break;
             }
             case TokenType::FOR: {
-                last_if = false;
+                if (m_logger != nullptr) {
+                    m_logger->debug("parsing for at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
                 it = parse_for_header(container_body, it + 1, true);
                 ForNode* for_node = dynamic_cast<ForNode*>(container_body[container_body.size() - 1].get());
                 it = parse_statements(for_node->m_body, it + 1);
@@ -147,90 +167,130 @@ const_token_list_it_t ControlDirectiveParser::parse_statements(node_list_t& cont
             case TokenType::STRING_LIT:
             case TokenType::FLOAT_INF:
             case TokenType::FLOAT_NAN: {
-                const_token_list_it_t end = find_expr_end(m_tokens, it + 1);
-                std::unique_ptr<ExprNode> expr_node = m_expression_parser->parse(it + 1, end);
+                if (m_logger != nullptr) {
+                    m_logger->debug("parsing expression at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                const_token_list_it_t end = find_statement_end(m_tokens, it + 1);
+                std::unique_ptr<ExprNode> expr_node = m_expression_parser->parse(it, end);
                 container_body.push_back(std::move(expr_node));
                 it = end;
                 break;
             }
             default:
-                // TODO: error
+                throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
                 break;
         }
     }
+    throw ParseException::parsing_error_unexpected_end();
 }
 
 ControlDirectiveParserResult ControlDirectiveParser::parse(node_list_t& container_body,
-                                                           const_token_list_it_t begin) {
+                                                           const_token_list_it_t begin,
+                                                           IfNode* last_if_subnode) {
     const_token_list_it_t end = find_control_block_end(m_tokens, begin);
-    ControlDirectiveConstruct construct = ControlDirectiveConstruct::STATEMENTS;
     ContainerNode* last_subnode = nullptr;
     auto it = begin;
     while (it != end) {
+        if (it == m_tokens.end()) {
+            throw ParseException::parsing_error_unexpected_end();
+        }
         it = ignore_newlines(m_tokens, it);
         TokenType type = it->get()->type();
         switch (type) {
+            case TokenType::END: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("encountered container end at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                it = ignore_newlines(m_tokens, it + 1);
+                TokenType next_type = it->get()->type();
+                bool block_end = false;
+                bool trim = false;
+                if (next_type == TokenType::BLOCK_CLOSE) {
+                    block_end = true;
+                } else if (next_type == TokenType::TRIM_BLOCK_CLOSE) {
+                    block_end = true;
+                    trim = true;
+                }
+                return ControlDirectiveParserResult(block_end ? it + 1 : it,
+                                                    YieldResultMeansType::END, block_end, trim, last_subnode);
+            }
             case TokenType::TRIM_BLOCK_CLOSE:
             case TokenType::BLOCK_CLOSE:
                 continue;
             case TokenType::IF: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("parsing if at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
                 it = parse_if_header(container_body, it + 1, true);
                 TokenType open_type = it->get()->type();
                 IfNode* if_node = dynamic_cast<IfNode*>(container_body[container_body.size() - 1].get());
                 if (open_type == TokenType::BRACE_OPEN) {
                     it = parse_statements(if_node->m_body, it + 1);
-                } else if (open_type != TokenType::TRIM_BLOCK_OPEN && open_type != TokenType::BLOCK_CLOSE) {
-                    // TODO: error
+                } else if (open_type != TokenType::TRIM_BLOCK_CLOSE && open_type != TokenType::BLOCK_CLOSE) {
+                    throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
                 } else {
-                    construct = ControlDirectiveConstruct::IF_HEADER;
                     last_subnode = if_node;
                 }
+                last_if_subnode = if_node;
                 break;
             }
             case TokenType::ELSE: {
-                Node* node = dynamic_cast<Node*>(container_body[container_body.size() - 1].get());
-                if (node->type() != NodeType::IF) {
-                    // TODO: syntax error
+                IfNode* if_node = last_if_subnode;
+                if (if_node == nullptr) {
+                    return ControlDirectiveParserResult(it, YieldResultMeansType::ELSE, false, false, nullptr);
                 }
-                IfNode* if_node = dynamic_cast<IfNode*>(node);
-                bool else_if = false;
                 if ((it + 1)->get()->type() == TokenType::IF) {
-                    else_if = true;
+                    if (m_logger != nullptr) {
+                        m_logger->debug("parsing else if at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
                     node_list_t node_list;
-                    it = parse_if_header(node_list, it + 1, true);
+                    it = parse_if_header(node_list, it + 2, true);
                     if_node->m_else = std::unique_ptr<ContainerNode>(
                         dynamic_cast<ContainerNode*>(node_list[0].release()));
+                    last_if_subnode = dynamic_cast<IfNode*>(if_node->m_else.get());
                 } else {
-                    std::unique_ptr<ContainerNode> container =
-                        std::make_unique<ContainerNode>(m_logger, Position::from_token(*(it->get())));
-                    if_node->m_else = std::move(container);
+                    if (m_logger != nullptr) {
+                        m_logger->debug("parsing else at {0}:{1}",
+                                        it->get()->line(), it->get()->start_column());
+                    }
+                    try {
+                        std::unique_ptr<ContainerNode> container =
+                            std::make_unique<ContainerNode>(m_logger, Position::from_token(*(it->get())));
+                        if_node->m_else = std::move(container);
+                    } catch (const std::bad_alloc& e) {
+                        throw MemoryException::allocation_error_not_enough_memory(
+                            Position::from_token(*(begin->get())), e.what());
+                    }
                     it = ignore_newlines(m_tokens, it + 1);
                 }
                 TokenType open_type = it->get()->type();
                 if (open_type == TokenType::BRACE_OPEN) {
-                    it = parse_statements(if_node->m_body, it + 1);
-                } else if (open_type != TokenType::TRIM_BLOCK_OPEN && open_type != TokenType::BLOCK_CLOSE) {
-                    // TODO: error
+                    ContainerNode* else_node = dynamic_cast<ContainerNode*>(if_node->m_else.get());
+                    it = parse_statements(else_node->m_body, it + 1);
+                } else if (open_type != TokenType::TRIM_BLOCK_CLOSE && open_type != TokenType::BLOCK_CLOSE) {
+                    throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
                 } else {
-                    if (else_if) {
-                        construct = ControlDirectiveConstruct::ELSE_IF_HEADER;
-                    } else {
-                        construct = ControlDirectiveConstruct::ELSE_HEADER;
-                    }
                     last_subnode = if_node->m_else.get();
                 }
                 break;
             }
             case TokenType::FOR: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("parsing for at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
                 it = parse_for_header(container_body, it + 1, true);
                 TokenType open_type = it->get()->type();
                 ForNode* for_node = dynamic_cast<ForNode*>(container_body[container_body.size() - 1].get());
                 if (open_type == TokenType::BRACE_OPEN) {
                     it = parse_statements(for_node->m_body, it + 1);
-                } else if (open_type != TokenType::TRIM_BLOCK_OPEN && open_type != TokenType::BLOCK_CLOSE) {
-                    // TODO: error
+                } else if (open_type != TokenType::TRIM_BLOCK_CLOSE && open_type != TokenType::BLOCK_CLOSE) {
+                    throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
                 } else {
-                    construct = ControlDirectiveConstruct::FOR_HEADER;
                     last_subnode = for_node;
                 }
                 break;
@@ -242,17 +302,21 @@ ControlDirectiveParserResult ControlDirectiveParser::parse(node_list_t& containe
             case TokenType::STRING_LIT:
             case TokenType::FLOAT_INF:
             case TokenType::FLOAT_NAN: {
-                const_token_list_it_t expr_end = find_expr_end(m_tokens, it + 1);
-                std::unique_ptr<ExprNode> expr_node = m_expression_parser->parse(it + 1, expr_end);
+                if (m_logger != nullptr) {
+                    m_logger->debug("parsing expression at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                const_token_list_it_t expr_end = find_statement_end(m_tokens, it + 1);
+                std::unique_ptr<ExprNode> expr_node = m_expression_parser->parse(it, expr_end);
                 container_body.push_back(std::move(expr_node));
                 it = expr_end;
                 break;
             }
             default:
-                // TODO: error
+                throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
                 break;
         }
     }
     bool trim = it->get()->type() == TokenType::TRIM_BLOCK_CLOSE;
-    return ControlDirectiveParserResult(construct, trim, last_subnode);
+    return ControlDirectiveParserResult(it + 1, YieldResultMeansType::NORMAL, false, trim, last_subnode);
 }

@@ -7,6 +7,7 @@
 
 class ContainerNode: public Node {
     friend class Parser;
+    friend class ControlDirectiveParser;
 protected:
     node_list_t m_body;
 

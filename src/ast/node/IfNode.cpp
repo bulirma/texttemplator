@@ -33,12 +33,14 @@ void IfNode::print_tree(std::ostream& os, ts_t indent_level) const {
     Node::print_header(os);
     os << SPACE << PARENTH_OPEN;
     m_condition->print_tree(os);
+    //os << PARENTH_CLOSE << SPACE << PARENTH_OPEN << std::endl;
     os << PARENTH_CLOSE << std::endl;
     ContainerNode::print_body_tree(os, indent_level + 1);
     if (m_else != nullptr) {
         Node::print_indent(os, indent_level);
-        os << "else:" << std::endl;
+        os << "else" << std::endl;
         m_else->print_tree(os, indent_level + 1);
+        os << std::endl;
     }
     Node::print_indent(os, indent_level);
     os << PARENTH_CLOSE;

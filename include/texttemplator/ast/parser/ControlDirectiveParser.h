@@ -5,31 +5,10 @@
 #include <memory>
 
 #include "texttemplator/Alias.h"
-#include "texttemplator/ast/node/ContainerNode.h"
-#include "texttemplator/ast/node/ExprNode.h"
+#include "texttemplator/ast/node/IfNode.h"
 #include "texttemplator/ast/parser/ExpressionParser.h"
+#include "texttemplator/ast/parser/ParseResult.h"
 
-
-enum class ControlDirectiveConstruct {
-    STATEMENTS,
-    IF_HEADER,
-    ELSE_IF_HEADER,
-    ELSE_HEADER,
-    FOR_HEADER
-};
-
-struct ControlDirectiveParserResult {
-public:
-    ControlDirectiveConstruct m_construct;
-    bool m_trim_next_text_node_left;
-    ContainerNode* m_last_subnode;
-
-    ControlDirectiveParserResult();
-
-    ControlDirectiveParserResult(ControlDirectiveConstruct construct,
-                                 bool trim_next_text_node_left,
-                                 ContainerNode* last_subnode);
-};
 
 class ControlDirectiveParser {
 private:
@@ -48,7 +27,8 @@ public:
                            std::shared_ptr<ExpressionParser> expression_parser,
                            logger_ptr_t logger);
 
-    ControlDirectiveParserResult parse(node_list_t& container_body, const_token_list_it_t begin);
+    ControlDirectiveParserResult parse(node_list_t& container_body, const_token_list_it_t begin,
+                                       IfNode* last_if_subnode = nullptr);
 
 };
 
