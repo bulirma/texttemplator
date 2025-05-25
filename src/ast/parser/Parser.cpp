@@ -107,6 +107,12 @@ ParseContainerResult Parser::parse_container(node_list_t& container, const_token
                                     Position::from_token(*(it->get())));
                             }
                             IfNode* if_node = dynamic_cast<IfNode*>(node);
+                            while (if_node->m_else != nullptr) {
+                                if (if_node->m_else->type() != NodeType::IF) {
+                                    break;
+                                }
+                                if_node = dynamic_cast<IfNode*>(if_node->m_else.get());
+                            }
                             control_result = m_control_parser.parse(
                                 last_subnode == nullptr ? container : last_subnode->m_body, it, if_node);
                         } else {
