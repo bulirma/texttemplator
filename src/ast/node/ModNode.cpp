@@ -2,7 +2,6 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Util.h"
-#include "texttemplator/ast/node/Node.h"
 
 
 ModNode::ModNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
@@ -12,22 +11,6 @@ ModNode::ModNode(logger_ptr_t logger,
                  std::unique_ptr<ExprNode>&& left,
                  std::unique_ptr<ExprNode>&& right):
     BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
-
-//bool ModNode::is_intifiable() const {
-//    return false;
-//}
-//
-//bool ModNode::is_floatifiable() const {
-//    return false;
-//}
-//
-//bool ModNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool ModNode::is_stringifiable() const {
-//    return false;
-//}
 
 
 bool ModNode::get_int(i64_t& number) const {
@@ -39,7 +22,7 @@ bool ModNode::get_int(i64_t& number) const {
 
     if (la && ra) {
         if (right < std::numeric_limits<dbl_t>::epsilon()) {
-            // TODO: handle zero division
+            throw RuntimeException::value_error_zero_division(m_position);
         }
         number = static_cast<i64_t>(float_mod(left, right));
         return true;

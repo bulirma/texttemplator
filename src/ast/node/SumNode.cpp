@@ -2,9 +2,6 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
-#include "texttemplator/ast/node/Node.h"
-#include "texttemplator/exception/Message.h"
-#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -15,36 +12,6 @@ SumNode::SumNode(logger_ptr_t logger,
                  std::unique_ptr<ExprNode>&& left,
                  std::unique_ptr<ExprNode>&& right):
     BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
-
-//bool SumNode::is_intifiable() const {
-//    if (m_left->is_intifiable() && m_right->is_intifiable()) {
-//        return true;
-//    }
-//    if (m_left->is_floatifiable() && m_right->is_floatifiable()) {
-//        return true;
-//    }
-//    return false;
-//}
-//
-//bool SumNode::is_floatifiable() const {
-//    if (m_left->is_floatifiable()) {
-//        if (m_right->is_floatifiable()) {
-//            return true;
-//        }
-//        if (m_right->is_intifiable()) {
-//            return true;
-//        }
-//        return false;
-//    }
-//    if (m_left->is_intifiable() && m_right->is_floatifiable()) {
-//        return true;
-//    }
-//    return false;
-//}
-//
-//bool SumNode::is_boolifiable() const {
-//    return false;
-//}
 
 bool SumNode::get_int(i64_t& number) const {
     i64_t left, right;
@@ -107,10 +74,6 @@ void SumNode::infer_type() {
         m_inferred_type = VarType::STRING;
     }
 }
-
-//VarType SumNode::expr_type() const {
-//    return VarType::INT;
-//}
 
 NodeType SumNode::type() const {
     return NodeType::SUM;

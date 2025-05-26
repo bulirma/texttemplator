@@ -15,8 +15,6 @@ protected:
 
 public:
     ContainerNode(logger_ptr_t logger, Position position);
-
-    virtual bool equal_tree(const Node& other) const override;
     
     NodeType type() const override;
 

@@ -54,7 +54,7 @@ TEST_CASE("Control Directive Parser: no end") {
         "            assign([9:15]: var([9:13]|I| `x`) = int([9:17]: 2))," + nl +
         "        )," + nl +
         "    else" + nl +
-        "        containter([12:5]" + nl +
+        "        container([12:5]" + nl +
         "        )" + nl +
         "    )" + nl +
         ")" + nl;

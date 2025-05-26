@@ -1,6 +1,7 @@
 #include "texttemplator/ast/node/AssignmentNode.h"
 
 #include <memory>
+#include <stdexcept>
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
@@ -8,6 +9,7 @@
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/ast/node/VarNode.h"
+#include "texttemplator/exception/RuntimeException.h"
 #include "texttemplator/variable/BoolVariable.h"
 #include "texttemplator/variable/FloatVariable.h"
 #include "texttemplator/variable/IntVariable.h"
@@ -25,22 +27,6 @@ AssignmentNode::AssignmentNode(logger_ptr_t logger,
                                std::unique_ptr<ExprNode>&& left,
                                std::unique_ptr<ExprNode>&& right):
     BinOpExprNode(logger, position, std::move(left), std::move(right)), m_memory(memory) {}
-
-//bool AssignmentNode::is_intifiable() const {
-//    return false;
-//}
-//
-//bool AssignmentNode::is_floatifiable() const {
-//    return false;
-//}
-//
-//bool AssignmentNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool AssignmentNode::is_stringifiable() const {
-//    return false;
-//}
 
 bool AssignmentNode::get_int(i64_t& number) const {
     return m_right->get_int(number);
@@ -67,10 +53,10 @@ void AssignmentNode::infer_type() {
     if (m_left->type() == NodeType::VAR) {
         left = dynamic_cast<VarNode*>(m_left.get()); 
         left->infer_type();
-    } else /* NodeType::INDEX */ {
+    } else if (m_left->type() == NodeType::INDEX) {
         left_indexnode = dynamic_cast<IndexNode*>(m_left.get()); 
         if (left_indexnode->m_left->type() != NodeType::VAR) {
-            // TODO: error
+            throw RuntimeException::type_error_var_expected_as_assignment_indexed_target(m_position);
         }
         VarNode* left_var = dynamic_cast<VarNode*>(left_indexnode->m_left.get());
         //if (left_var->inferred_type() == VarType::NIL || left_var->inferred_type() == VarType::UNDEFINED) {
@@ -78,8 +64,10 @@ void AssignmentNode::infer_type() {
             m_memory->change_to_assoc_var(left_var->var_id());
             left_var->m_inferred_type = VarType::ASSOC_ARR;
         } else if (left_var->inferred_type() != VarType::ASSOC_ARR) {
-            // TODO: error
+            throw RuntimeException::type_error_indexed_var_must_be_assoc_array(m_position);
         }
+    } else {
+        throw std::logic_error("Left node of an assignment can be either VarNode or IndexNode");
     }
     m_left->infer_type();
     VarType left_value_type = m_left->inferred_type();
@@ -117,7 +105,7 @@ void AssignmentNode::infer_type() {
                 variable = std::make_unique<NilVariable>(var_id);
                 break;
             case VarType::UNDEFINED:
-                // TODO: error
+                throw RuntimeException::type_error_undefined_type(m_position);
                 break;
         }
         if (variable != nullptr) {
@@ -133,14 +121,32 @@ NodeType AssignmentNode::type() const {
 }
 
 void AssignmentNode::eval(str_t& output) {
-    // TODO: add IndexNode
-    if (m_left->type() != NodeType::VAR) {
-        // TODO: error
+    Node::log_begin_eval();
+
+    VarNode* left = nullptr;
+    IndexNode* left_indexnode = nullptr;
+    if (m_left->type() == NodeType::VAR) {
+        left = dynamic_cast<VarNode*>(m_left.get()); 
+    } else if (m_left->type() == NodeType::INDEX) {
+        left_indexnode = dynamic_cast<IndexNode*>(m_left.get()); 
+        if (left_indexnode->m_left->type() != NodeType::VAR) {
+            throw RuntimeException::type_error_var_expected_as_assignment_indexed_target(m_position);
+        }
+        VarNode* left_var = dynamic_cast<VarNode*>(left_indexnode->m_left.get());
+        //if (left_var->inferred_type() == VarType::NIL || left_var->inferred_type() == VarType::UNDEFINED) {
+        if (left_var->inferred_type() == VarType::NIL) {
+            m_memory->change_to_assoc_var(left_var->var_id());
+            left_var->m_inferred_type = VarType::ASSOC_ARR;
+        } else if (left_var->inferred_type() != VarType::ASSOC_ARR) {
+            throw RuntimeException::type_error_indexed_var_must_be_assoc_array(m_position);
+        }
+    } else {
+        throw std::logic_error("Left node of an assignment can be either VarNode or IndexNode");
     }
-    VarNode* left = dynamic_cast<VarNode*>(m_left.get());
+
     VarType left_value_type = m_left->inferred_type();
     VarType right_value_type = m_right->inferred_type();
-    ts_t var_id = left->var_id();
+    ts_t var_id = left != nullptr ? left->var_id() : left_indexnode->get_var_id();
     if (left_value_type != right_value_type) {
         std::unique_ptr<Variable>&& variable = nullptr;
         switch (right_value_type) {
@@ -148,7 +154,7 @@ void AssignmentNode::eval(str_t& output) {
                 i64_t value;
                 bool va = m_right->get_int(value);
                 if (!va) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 variable = std::make_unique<IntVariable>(var_id, value);
                 break;
@@ -157,7 +163,7 @@ void AssignmentNode::eval(str_t& output) {
                 dbl_t value;
                 bool va = m_right->get_float(value);
                 if (!va) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 variable = std::make_unique<FloatVariable>(var_id, value);
                 break;
@@ -166,7 +172,7 @@ void AssignmentNode::eval(str_t& output) {
                 bool value;
                 bool va = m_right->get_bool(value);
                 if (!va) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 variable = std::make_unique<BoolVariable>(var_id, value);
                 break;
@@ -175,7 +181,7 @@ void AssignmentNode::eval(str_t& output) {
                 std::string text;
                 bool ta = m_right->get_str(text);
                 if (!ta) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 variable = std::make_unique<StrVariable>(var_id, text);
                 break;
@@ -195,7 +201,7 @@ void AssignmentNode::eval(str_t& output) {
                 break;
             }
             case VarType::UNDEFINED:
-                // TODO: error
+                throw RuntimeException::type_error_undefined_type(m_position);
                 break;
         }
         m_memory->set_var(var_id, std::move(variable));
@@ -205,7 +211,7 @@ void AssignmentNode::eval(str_t& output) {
                 i64_t value;
                 bool va = m_right->get_int(value);
                 if (!va) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 IntVariable* var = dynamic_cast<IntVariable*>(m_memory->get_var(var_id));
                 var->value(value);
@@ -215,7 +221,7 @@ void AssignmentNode::eval(str_t& output) {
                 dbl_t value;
                 bool va = m_right->get_float(value);
                 if (!va) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 FloatVariable* var = dynamic_cast<FloatVariable*>(m_memory->get_var(var_id));
                 var->value(value);
@@ -225,7 +231,7 @@ void AssignmentNode::eval(str_t& output) {
                 bool value;
                 bool va = m_right->get_bool(value);
                 if (!va) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 BoolVariable* var = dynamic_cast<BoolVariable*>(m_memory->get_var(var_id));
                 var->value(value);
@@ -235,7 +241,7 @@ void AssignmentNode::eval(str_t& output) {
                 std::string text;
                 bool ta = m_right->get_str(text);
                 if (!ta) {
-                    // TODO: error
+                    throw RuntimeException::type_error_value_not_available(m_position);
                 }
                 StrVariable* var = dynamic_cast<StrVariable*>(m_memory->get_var(var_id));
                 var->value(text);
@@ -255,14 +261,15 @@ void AssignmentNode::eval(str_t& output) {
                 // should just pass
                 break;
             case VarType::UNDEFINED:
-                // TODO: error
+                throw RuntimeException::type_error_undefined_type(m_position);
                 break;
         }
     }
+    if (m_is_silent) { return; }
     str_t text;
     bool ta = get_str(text);
     if (!ta) {
-        // TODO: error
+        throw RuntimeException::type_error_value_not_available(m_position);
     }
     output += text;
 }

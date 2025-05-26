@@ -11,8 +11,6 @@
 
 class ForNode: public ContainerNode {
     friend class ControlDirectiveParser;
-    using ContainerNode::equal_tree;
-    using ContainerNode::print_body_tree;
 
 private:
     std::unique_ptr<ExprNode> m_init;
@@ -25,8 +23,6 @@ public:
             std::unique_ptr<ExprNode>&& m_init,
             std::unique_ptr<ExprNode>&& m_condition,
             std::unique_ptr<ExprNode>&& m_step);
-
-    virtual bool equal_tree(const Node& other) const override;
 
     NodeType type() const override;
 

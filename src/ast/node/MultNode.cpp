@@ -2,7 +2,6 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Util.h"
-#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -13,42 +12,6 @@ MultNode::MultNode(logger_ptr_t logger,
                    std::unique_ptr<ExprNode>&& left,
                    std::unique_ptr<ExprNode>&& right):
         BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
-
-//bool MultNode::is_intifiable() const {
-//    bool left = m_left->is_intifiable() || m_left->is_floatifiable();
-//    bool right = m_right->is_intifiable() || m_right->is_floatifiable();
-//    return left && right;
-//}
-//
-//bool MultNode::is_floatifiable() const {
-//    if (m_left->is_floatifiable()) {
-//        if (m_right->is_floatifiable()) {
-//            return true;
-//        }
-//        if (m_right->is_intifiable()) {
-//            return true;
-//        }
-//        return false;
-//    }
-//    if (m_left->is_intifiable() && m_right->is_floatifiable()) {
-//        return true;
-//    }
-//    return false;
-//}
-//
-//bool MultNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool MultNode::is_stringifiable() const {
-//    if (m_left->is_intifiable() && m_right->is_stringifiable()) {
-//        return true;
-//    }
-//    if (m_left->is_stringifiable() && m_right->is_intifiable()) {
-//        return true;
-//    }
-//    return false;
-//}
 
 bool MultNode::get_int(i64_t& number) const {
     i64_t left, right;

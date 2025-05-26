@@ -30,7 +30,7 @@ void NilNode::infer_type() {
 //}
 
 void NilNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
-    os << "nil" << PARENTH_OPEN;
+    os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << PARENTH_CLOSE;
 }

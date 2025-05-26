@@ -38,6 +38,7 @@ const_token_list_it_t ControlDirectiveParser::parse_if_header(node_list_t& conta
     }
 
     std::unique_ptr<ExprNode> condition_node = m_expression_parser->parse(begin + 1, condition_end);
+    condition_node->silence();
     std::unique_ptr<IfNode> if_node;
     try {
         if_node = std::make_unique<IfNode>(m_logger, Position::from_token(*((begin - 1)->get())),
@@ -69,14 +70,17 @@ const_token_list_it_t ControlDirectiveParser::parse_for_header(node_list_t& cont
         m_logger->trace("parsing init expression");
     }
     std::unique_ptr<ExprNode> init_node = m_expression_parser->parse(begin + 1, init_end);
+    init_node->silence();
     if (m_logger != nullptr) {
         m_logger->trace("parsing condition expression");
     }
     std::unique_ptr<ExprNode> condition_node = m_expression_parser->parse(init_end + 1, condition_end);
+    condition_node->silence();
     if (m_logger != nullptr) {
         m_logger->trace("parsing step expression");
     }
     std::unique_ptr<ExprNode> step_node = m_expression_parser->parse(condition_end + 1, step_end);
+    step_node->silence();
     std::unique_ptr<ForNode> for_node;
     try {
          for_node = std::make_unique<ForNode>(m_logger,
@@ -173,6 +177,7 @@ const_token_list_it_t ControlDirectiveParser::parse_statements(node_list_t& cont
                 }
                 const_token_list_it_t end = find_statement_end(m_tokens, it + 1);
                 std::unique_ptr<ExprNode> expr_node = m_expression_parser->parse(it, end);
+                expr_node->silence();
                 container_body.push_back(std::move(expr_node));
                 it = end;
                 break;
@@ -308,6 +313,7 @@ ControlDirectiveParserResult ControlDirectiveParser::parse(node_list_t& containe
                 }
                 const_token_list_it_t expr_end = find_statement_end(m_tokens, it + 1);
                 std::unique_ptr<ExprNode> expr_node = m_expression_parser->parse(it, expr_end);
+                expr_node->silence();
                 container_body.push_back(std::move(expr_node));
                 it = expr_end;
                 break;

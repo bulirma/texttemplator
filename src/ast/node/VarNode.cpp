@@ -3,6 +3,7 @@
 #include <string>
 
 #include "texttemplator/exception/Message.h"
+#include "texttemplator/exception/RuntimeException.h"
 #include "texttemplator/variable/BoolVariable.h"
 #include "texttemplator/variable/FloatVariable.h"
 #include "texttemplator/variable/IntVariable.h"
@@ -12,28 +13,6 @@
 
 VarNode::VarNode(logger_ptr_t logger, Position position, std::shared_ptr<Memory> memory, ts_t var_id):
     ExprNode(logger, position), m_memory(memory), m_var_id(var_id) {}
-
-bool VarNode::equal_tree(const Node& other) const {
-    if (!ExprNode::equal_tree(other)) { return false; }
-    const VarNode& o = dynamic_cast<const VarNode&>(other);
-    return m_var_id == o.m_var_id;
-}
-
-//bool VarNode::is_intifiable() const {
-//    return false;
-//}
-//
-//bool VarNode::is_floatifiable() const {
-//    return false;
-//}
-//
-//bool VarNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool VarNode::is_stringifiable() const {
-//    return false;
-//}
 
 bool VarNode::get_int(i64_t& number) const {
     if (m_inferred_type == VarType::INT) {
@@ -54,7 +33,7 @@ bool VarNode::get_float(dbl_t& number) const {
 }
 
 bool VarNode::get_bool(bool& value) const {
-    if (m_inferred_type == VarType::FLOAT) {
+    if (m_inferred_type == VarType::BOOL) {
         BoolVariable* variable = dynamic_cast<BoolVariable*>(get_var());
         value = variable->value();
         return true;
@@ -79,38 +58,44 @@ void VarNode::infer_type() {
     m_inferred_type = get_var()->type();
 }
 
-//VarType VarNode::expr_type() const {
-//    return m_varibale_ptr->type();
-//}
-
 NodeType VarNode::type() const {
     return NodeType::VAR;
 }
 
 void VarNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
-    os << "var" << PARENTH_OPEN;
+    os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << PIPE << VarTypeRepr[static_cast<ts_t>(m_inferred_type)] << PIPE;
     os << SPACE << TICK << m_memory->get_var_name(m_var_id) << TICK << PARENTH_CLOSE;
-    //os << SPACE << TICK << m_variable_ptr->id() << TICK << PARENTH_CLOSE;
 }
 
 void VarNode::eval(str_t& output) {
+    bool available = false;
     switch (m_inferred_type) {
         case VarType::INT: {
-            i64_t value;
-            get_int(value);
-            output = std::to_string(value);
+            i64_t number;
+            available = get_int(number);
+            if (available) {
+                output += std::to_string(number);
+            }
             break;
         }
         case VarType::FLOAT: {
-            dbl_t value;
-            get_float(value);
-            output = std::to_string(value);
+            dbl_t number;
+            available = get_float(number);
+            if (available) {
+                output += std::to_string(number);
+            }
+            break;
+        }
+        case VarType::STRING: {
+            str_t text;
+            available = get_str(text);
+            output += text;
             break;
         }
         default:
-            // TODO: error
+            throw RuntimeException::type_error_not_stringifiable(m_position);
             break;
     }
 }

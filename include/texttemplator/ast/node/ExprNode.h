@@ -1,10 +1,12 @@
 #ifndef _TEXTTEMPLATOR_EXPR_NODE_H_
 #define _TEXTTEMPLATOR_EXPR_NODE_H_
 
+#include <stdexcept>
 #include <string>
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/exception/RuntimeException.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -23,18 +25,13 @@ public:
     ExprNode(logger_ptr_t logger, Position position):
         Node(logger, position), m_is_silent(false), m_inferred_type(VarType::UNDEFINED) {}
 
-    virtual bool equal_tree(const Node& other) const override {
-        if (type() != other.type()) { return false; }
-        const ExprNode& o = dynamic_cast<const ExprNode&>(other);
-        return m_position == o.m_position && 
-            m_is_silent == o.m_is_silent && 
-            m_inferred_type == o.m_inferred_type;
+    inline void silence() {
+        m_is_silent = true;
     }
 
-    //virtual bool is_intifiable() const = 0;
-    //virtual bool is_floatifiable() const = 0;
-    //virtual bool is_boolifiable() const = 0;
-    //virtual bool is_stringifiable() const = 0;
+    inline bool is_silent() const {
+        return m_is_silent;
+    }
     
     virtual bool get_int([[maybe_unused]]i64_t& number) const {
         return false;
@@ -68,7 +65,7 @@ public:
                 break;
             }
             case VarType::STRING:
-                // TODO: throw logic error - should be overriden
+                throw std::logic_error("`get_str` should be overriden for string type");
             default:
                 break;
         }
@@ -85,6 +82,7 @@ public:
     }
 
     void eval(str_t& output) override {
+        if (m_is_silent) { return; }
         str_t text;
         bool available = false;
         switch (m_inferred_type) {
@@ -111,7 +109,7 @@ public:
                 break;
         }
         if (!available) {
-            // TODO: error
+            throw RuntimeException::type_error_value_not_available(m_position);
         }
         output += text;
     }

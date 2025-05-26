@@ -334,9 +334,10 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
     std::stack<Position> operator_positions;
     for (auto it = begin; it != end; ++it) {
         const Token* token = it->get();
-        m_logger->debug("processing token {0} at {1}:{2}", TokenTypeRepr[static_cast<ts_t>(token->type())],
-                        token->line(), token->start_column());
-        //m_logger->trace("operators: {0}; positions: {1}", operators.size(), operator_positions.size());
+        if (m_logger != nullptr) {
+            m_logger->debug("processing token {0} at {1}:{2}", TokenTypeRepr[static_cast<ts_t>(token->type())],
+                            token->line(), token->start_column());
+        }
         if (is_literal(token->type())) {
             create_literal_operand_node(operands, token);
         } else if (token->type() == TokenType::IDENTIFIER) {
@@ -360,13 +361,10 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
             operators.pop();
             operator_positions.pop();
         } else if (is_operator(token->type())) {
-            //m_logger->trace("operator detected");
             BinOperator current_op = translate_operator(token->type());
             BinOperator stack_op = BinOperator::UNDEFINED;
             while (!operators.empty() && is_operation_operator(operators.top())) {
                 stack_op = operators.top();
-                //m_logger->trace("stack operator: {0}; detected operator: {1}",
-                //                static_cast<ts_t>(stack_op), static_cast<ts_t>(current_op));
                 if (!right_lower_piority(stack_op, current_op)) {
                     break;
                 }

@@ -26,7 +26,7 @@ public:
         if (m_left->inferred_type() == VarType::BOOL) {
             bool lb, rb;
             bool la = m_left->get_bool(lb);
-            bool ra = m_left->get_bool(rb);
+            bool ra = m_right->get_bool(rb);
             if (la && ra) {
                 switch (T) {
                     case NodeType::EQ:
@@ -52,7 +52,7 @@ public:
         if (m_left->inferred_type() == VarType::STRING) {
             str_t ls, rs;
             bool la = m_left->get_str(ls);
-            bool ra = m_left->get_str(rs);
+            bool ra = m_right->get_str(rs);
             if (la && ra) {
                 switch (T) {
                     case NodeType::EQ:
@@ -93,7 +93,7 @@ public:
         if (m_left->inferred_type() == VarType::INT && m_right->inferred_type() == VarType::INT) {
             i64_t li, ri;
             bool la = m_left->get_int(li);
-            bool ra = m_left->get_int(ri);
+            bool ra = m_right->get_int(ri);
             if (la && ra) {
                 switch (T) {
                     case NodeType::EQ:
@@ -124,7 +124,7 @@ public:
         }
         dbl_t lf, rf;
         bool la = m_left->get_float(lf);
-        bool ra = m_left->get_float(rf);
+        bool ra = m_right->get_float(rf);
         if (la && ra) {
             switch (T) {
                 case NodeType::EQ:

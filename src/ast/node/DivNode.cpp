@@ -4,6 +4,7 @@
 #include <limits>
 
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/exception/RuntimeException.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -28,7 +29,7 @@ bool DivNode::get_float(dbl_t& number) const {
 
     if (la && ra) {
         if (fabs(right) < std::numeric_limits<dbl_t>::epsilon()) {
-            // TODO: handle zero division
+            throw RuntimeException::value_error_zero_division(m_position);
         }
         number = left / right;
         return true;

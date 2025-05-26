@@ -12,7 +12,6 @@
 class VarNode: public ExprNode {
     friend class AssignmentNode;
     friend class IndexNode;
-    //friend class RangeNode;
     friend class ExpressionParser;
 
 private:
@@ -25,13 +24,6 @@ public:
     inline ts_t var_id() const {
         return m_var_id;
     }
-
-    virtual bool equal_tree(const Node& other) const override;
-
-    //bool is_intifiable() const override;
-    //bool is_floatifiable() const override;
-    //bool is_boolifiable() const override;
-    //bool is_stringifiable() const override;
     
     bool get_int(i64_t& number) const override;
     bool get_float(dbl_t& number) const override;
@@ -41,7 +33,6 @@ public:
     Variable* get_var() const;
 
     void infer_type() override;
-    //VarType expr_type() const override;
     
     NodeType type() const override;
 

@@ -2,6 +2,11 @@
 #define _TEXTTEMPLATOR_NODE_TYPE_H_
 
 
+#include <array>
+#include <cstddef>
+#include <string>
+
+
 enum class NodeType {
     CONTAINER, TEXT,
 
@@ -21,6 +26,42 @@ enum class NodeType {
     INT, FLOAT, BOOL, STR, NIL
 };
 
+constexpr std::array<std::string_view, static_cast<std::size_t>(NodeType::NIL) + 1> NodeTypeRepr = {
+    "container",
+    "text",
+    "for",
+    "if",
+    "expr",
+    "assign",
+    "sum",
+    "subt",
+    "mult",
+    "div",
+    "intdiv",
+    "mod",
+    "eq",
+    "neq",
+    "lt",
+    "gt",
+    "leq",
+    "geq",
+    "and",
+    "or",
+    "not",
+    "match",
+    "not_match",
+    "index",
+    "range",
+    "length",
+    "var",
+    "int",
+    "float",
+    "bool",
+    "str",
+    "nil",
+};
+
+constexpr char ELSE_SUBNODE_REPR[] = "else";
 
 consteval bool is_bool_bin_op_type(NodeType type) {
     switch (type) {
@@ -37,6 +78,18 @@ consteval bool is_bool_bin_op_type(NodeType type) {
             return true;
         default:
             return false;
+    }
+}
+
+inline bool is_expr_node(NodeType type) {
+    switch (type) {
+        case NodeType::TEXT:
+        case NodeType::CONTAINER:
+        case NodeType::IF:
+        case NodeType::FOR:
+            return false;
+        default:
+            return true;
     }
 }
 

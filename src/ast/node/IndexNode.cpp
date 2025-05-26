@@ -1,25 +1,23 @@
 #include "texttemplator/ast/node/IndexNode.h"
 
+#include <memory>
+#include <stdexcept>
+#include <string>
+
+
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/VarNode.h"
 #include "texttemplator/exception/Message.h"
+#include "texttemplator/exception/RuntimeException.h"
 #include "texttemplator/variable/AssocArrVariable.h"
 #include "texttemplator/variable/BoolVariable.h"
 #include "texttemplator/variable/FloatVariable.h"
 #include "texttemplator/variable/IntVariable.h"
 #include "texttemplator/variable/StrVariable.h"
 #include "texttemplator/variable/Variable.h"
-#include <memory>
-#include <stdexcept>
-#include <string>
 
-
-//IndexNode::IndexNode(AssocArrVariable* memory,
-//                     std::unique_ptr<ExprNode>&& left,
-//                     std::unique_ptr<ExprNode>&& right):
-//    BinOpExprNode(std::move(left), std::move(right)), m_memory(memory), m_variable_ptr(nullptr) {}
 
 IndexNode::IndexNode(logger_ptr_t logger,
                      Position position, 
@@ -27,22 +25,6 @@ IndexNode::IndexNode(logger_ptr_t logger,
                      std::unique_ptr<ExprNode>&& left,
                      std::unique_ptr<ExprNode>&& right):
     BinOpExprNode(logger, position, std::move(left), std::move(right)), m_memory(memory) {}
-
-//bool IndexNode::is_intifiable() const {
-//    return false;
-//}
-//
-//bool IndexNode::is_floatifiable() const {
-//    return false;
-//}
-//
-//bool IndexNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool IndexNode::is_stringifiable() const {
-//    return false;
-//}
 
 bool IndexNode::get_int(i64_t& number) const {
     if (m_inferred_type != VarType::INT) {
@@ -79,7 +61,7 @@ bool IndexNode::get_str(str_t& text) const {
         str_t left;
         i64_t right;
         bool la = m_left->get_str(left);
-        bool ra = m_left->get_int(right);
+        bool ra = m_right->get_int(right);
         if (la && ra) {
             text = std::string(1, left[right]);
             return true;
@@ -104,9 +86,29 @@ AssocArrVariable* IndexNode::get_left_assoc() const {
 
 ts_t IndexNode::get_var_id() const {
     str_t varname;
-    bool pa = m_right->get_str(varname);
+    bool pa = false;
+    switch (m_right->inferred_type()) {
+        case VarType::INT: {
+            i64_t value;
+            pa = m_right->get_int(value);
+            varname = std::to_string(value);
+            break;
+        }
+        case VarType::FLOAT: {
+            dbl_t value;
+            pa = m_right->get_float(value);
+            varname = std::to_string(value);
+            break;
+        }
+        case VarType::STRING:
+            pa = m_right->get_str(varname);
+            break;
+        default:
+            throw RuntimeException::type_error_not_stringifiable(m_position);
+            break;
+    }
     if (!pa) {
-        // TODO: error
+        throw RuntimeException::type_error_value_not_available(m_position);
     }
     return get_left_assoc()->get_var_id(varname);
 }
@@ -158,7 +160,7 @@ NodeType IndexNode::type() const {
 
 void IndexNode::print_tree(std::ostream& os, ts_t indent_level) const {
     Node::print_indent(os, indent_level);
-    os << "index" << PARENTH_OPEN;
+    os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << SPACE << PIPE << SPACE;
     m_left->print_tree(os);

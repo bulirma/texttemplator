@@ -16,28 +16,6 @@ RangeNode::RangeNode(logger_ptr_t logger,
                      std::unique_ptr<ExprNode>&& end):
     ExprNode(logger, position), m_source(std::move(source)), m_begin(std::move(begin)), m_end(std::move(end)) {}
 
-bool RangeNode::equal_tree(const Node& other) const {
-    if (!ExprNode::equal_tree(other)) { return false; }
-    const RangeNode& o = dynamic_cast<const RangeNode&>(other);
-    // node members shall not be null
-    return m_source->equal_tree(*o.m_source) && m_begin->equal_tree(*o.m_begin) && m_end->equal_tree(*o.m_end);
-}
-//bool RangeNode::is_intifiable() const {
-//    return false;
-//}
-//
-//bool RangeNode::is_floatifiable() const {
-//    return false;
-//}
-//
-//bool RangeNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool RangeNode::is_stringifiable() const {
-//    return false;
-//}
-
 bool RangeNode::get_str(str_t& text) const {
     str_t source;
     i64_t begin, end;
@@ -105,7 +83,7 @@ NodeType RangeNode::type() const {
 
 void RangeNode::print_tree(std::ostream& os, ts_t indent_level) const {
     Node::print_indent(os, indent_level);
-    os << "range" << PARENTH_OPEN;
+    os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << SPACE << PIPE << SPACE;
     m_source->print_tree(os);

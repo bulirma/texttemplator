@@ -13,8 +13,6 @@ private:
 public:
     TextNode(logger_ptr_t logger, Position position, const str_t& text);
 
-    virtual bool equal_tree(const Node& other) const override;
-
     void trim_left();
     void trim_right();
     

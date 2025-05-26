@@ -38,9 +38,9 @@ int main() {
 /*11*/  "]}" + nl +
 /*12*/  "{[- else if (to_print) -]}" + nl +
 /*13*/  "sum: {{ sum }}" + nl +
-/*14*/  "{[ if (limit > 0) -]}" + nl +
+/*14*/  "{[ if (print_limit > 0) -]}" + nl +
 /*15*/  "multiples of ten:" + nl +
-/*16*/  "    {[ for (i = 0, i < limit, i = i + 1) ]}" + nl +
+/*16*/  "    {[ for (i = 0, i < print_limit, i = i + 1) ]}" + nl +
 /*17*/  "    {{ multiples_of_ten[i] }}" + nl +
 /*18*/  "    {[- end -]}" + nl +
 /*19*/  "{[- end -]}" + nl +
@@ -62,7 +62,16 @@ int main() {
     
     std::shared_ptr<Memory> memory = std::make_shared<Memory>();
     memory->new_int_var("limit", 0);
+    memory->new_int_var("print_limit", 8);
     memory->new_bool_var("to_print", true);
+    memory->new_int_var("multiples_of_ten.0", 0);
+    memory->new_int_var("multiples_of_ten.1", 10);
+    memory->new_int_var("multiples_of_ten.2", 20);
+    memory->new_int_var("multiples_of_ten.3", 30);
+    memory->new_int_var("multiples_of_ten.4", 40);
+    memory->new_int_var("multiples_of_ten.5", 50);
+    memory->new_int_var("multiples_of_ten.6", 60);
+    memory->new_int_var("multiples_of_ten.7", 70);
 
     //logger->set_level(spdlog::level::trace);
     Parser parser(*tokens, memory, logger);
@@ -81,6 +90,11 @@ int main() {
         logger->error(e.what());
     }
     std::cout << std::endl;
+
+    std::string output;
+    root.eval(output);
+
+    std::cout << output;
 
     return 0;
 }

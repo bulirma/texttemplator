@@ -20,13 +20,6 @@ public:
               std::unique_ptr<ExprNode>&& source,
               std::unique_ptr<ExprNode>&& begin,
               std::unique_ptr<ExprNode>&& end);
-
-    virtual bool equal_tree(const Node& other) const override;
-
-    //bool is_intifiable() const override;
-    //bool is_floatifiable() const override;
-    //bool is_boolifiable() const override;
-    //bool is_stringifiable() const override;
     
     bool get_str(str_t& text) const override;
 

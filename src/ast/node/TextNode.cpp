@@ -8,12 +8,6 @@
 
 TextNode::TextNode(logger_ptr_t logger, Position position, const str_t& text): Node(logger, position), m_text(text) {}
 
-bool TextNode::equal_tree(const Node& other) const {
-    if (!Node::equal_tree(other)) { return false; }
-    const TextNode& o = dynamic_cast<const TextNode&>(other);
-    return m_text == o.m_text;
-}
-
 void TextNode::trim_left() {
     ts_t start = 0;
     while(start < m_text.size() && std::isspace(static_cast<unsigned char>(m_text[start]))) {
