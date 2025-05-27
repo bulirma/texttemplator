@@ -369,7 +369,7 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
                     break;
                 }
                 operators.pop();
-                create_operator_node(operands, current_op, operator_positions.top());
+                create_operator_node(operands, stack_op, operator_positions.top());
                 operator_positions.pop();
             }
             operators.push(current_op);
@@ -391,11 +391,9 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
         operator_positions.pop();
     }
 
-    // empty expression - should not happen
-    //
-    //if (operands.empty()) {
-    //    return nullptr;
-    //}
+    if (operands.empty()) {
+        throw std::logic_error("expected root node");
+    }
 
     std::unique_ptr<ExprNode> root_node = std::move(operands.top());
     operands.pop();

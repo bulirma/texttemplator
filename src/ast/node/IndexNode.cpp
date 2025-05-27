@@ -158,8 +158,7 @@ NodeType IndexNode::type() const {
     return NodeType::INDEX;
 }
 
-void IndexNode::print_tree(std::ostream& os, ts_t indent_level) const {
-    Node::print_indent(os, indent_level);
+void IndexNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
     os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << SPACE << PIPE << SPACE;

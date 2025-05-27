@@ -27,7 +27,7 @@ public:
         }
     }
 
-    virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override {
+    virtual void print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level = 0) const override {
         std::string op;
         switch (type()) {
             case NodeType::LENGTH:
@@ -39,7 +39,6 @@ public:
             default:
                 throw std::logic_error("UnOpExprNode cannot have given type.");
         }
-        Node::print_indent(os, indent_level);
         os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
         Node::print_header(os);
         os << COLON_CHAR << SPACE;

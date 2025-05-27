@@ -14,10 +14,9 @@ set(LIBRARY_NAME "${PROJECT_NAME}")
 set(LIBRARY_SOURCES
     src/Util.cpp
     src/Alias.cpp
-    #src/TextTemplate.cpp
+    src/TextTemplate.cpp
 
     # Context
-    src/Context.cpp
     src/variable/Memory.cpp
     src/variable/MemoryPath.cpp
     src/variable/AssocArrVariable.cpp

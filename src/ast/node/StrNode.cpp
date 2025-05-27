@@ -9,7 +9,7 @@ StrNode::StrNode(logger_ptr_t logger, Position position, const str_t& value):
 
 bool StrNode::get_str(str_t& text) const {
     text = m_value;
-    return false;
+    return true;
 }
 
 void StrNode::infer_type() {

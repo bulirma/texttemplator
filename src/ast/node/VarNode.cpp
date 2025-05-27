@@ -29,6 +29,11 @@ bool VarNode::get_float(dbl_t& number) const {
         number = variable->value();
         return true;
     }
+    if (m_inferred_type == VarType::INT) {
+        IntVariable* variable = dynamic_cast<IntVariable*>(get_var());
+        number = variable->value();
+        return true;
+    }
     return false;
 }
 

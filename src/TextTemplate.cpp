@@ -1,17 +1,77 @@
 #include "texttemplator/TextTemplate.h"
 
-#include <iostream>
+#include <memory>
 
+#include "texttemplator/Alias.h"
+#include "texttemplator/lexer/Lexer.h"
+#include "texttemplator/ast/parser/Parser.h"
+#include "texttemplator/variable/BoolVariable.h"
+#include "texttemplator/variable/FloatVariable.h"
+#include "texttemplator/variable/IntVariable.h"
+#include "texttemplator/variable/StrVariable.h"
+#include "texttemplator/variable/Variable.h"
 
-TextTemplate::TextTemplate(const std::string& text_template):
-    tokenizer_(TemplateDirectives()), text_template_text_(text_template) {}
+TextTemplate::TextTemplate(logger_ptr_t logger):
+    m_memory(std::make_shared<Memory>()), m_logger(logger), m_template_root(nullptr) {}
 
-TextTemplate::TextTemplate(const std::string& text_template, const TemplateDirectives& directives):
-    tokenizer_(directives), text_template_text_(text_template) {}
+void TextTemplate::parse(const std::string& text_template, const TemplateDirectives& directives) {
+    Lexer lexer(directives, m_logger);
+    auto token_list = lexer.tokenize(text_template);
+    Parser parser(*token_list, m_memory, m_logger);
+    m_template_root = parser.parse();
+}
 
+std::optional<bool> TextTemplate::get_bool(const std::string& name) {
+    Variable* var = m_memory->get_var(name);
+    if (var->type() == VarType::BOOL) {
+        return dynamic_cast<BoolVariable*>(var)->value();
+    }
+    return std::nullopt;
+}
 
-void TextTemplate::execute(Context& context) {
-    tokenizer_.tokenize(text_template_text_);
-    text_template_text_.clear();
-    //std::cout << tokenizer_;
+void TextTemplate::set_bool(const std::string& name, bool value) {
+    m_memory->new_bool_var(name, value);
+}
+
+std::optional<i64_t> TextTemplate::get_int(const std::string& name) {
+    Variable* var = m_memory->get_var(name);
+    if (var->type() == VarType::INT) {
+        return dynamic_cast<IntVariable*>(var)->value();
+    }
+    return std::nullopt;
+}
+
+void TextTemplate::set_int(const std::string& name, i64_t value) {
+    m_memory->new_int_var(name, value);
+}
+
+std::optional<dbl_t> TextTemplate::get_float(const std::string& name) {
+    Variable* var = m_memory->get_var(name);
+    if (var->type() == VarType::FLOAT) {
+        return dynamic_cast<FloatVariable*>(var)->value();
+    }
+    return std::nullopt;
+}
+
+void TextTemplate::set_float(const std::string& name, dbl_t value) {
+    m_memory->new_float_var(name, value);
+}
+
+std::optional<std::string> TextTemplate::get_str(const std::string& name) {
+    Variable* var = m_memory->get_var(name);
+    if (var->type() == VarType::FLOAT) {
+        std::string value = dynamic_cast<StrVariable*>(var)->value();
+        return value;
+    }
+    return std::nullopt;
+}
+
+void TextTemplate::set_str(const std::string& name, const std::string& value) {
+    m_memory->new_str_var(name, value);
+}
+
+std::string TextTemplate::eval() {
+    std::string output;
+    m_template_root->eval(output);
+    return output;
 }

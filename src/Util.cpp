@@ -39,6 +39,7 @@ std::string multiply_string(const std::string& text, std::int64_t n) {
     std::string result = text;
     while (n > 1) {
         result.append(text);
+        --n;
     }
     return result;
 }

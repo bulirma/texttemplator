@@ -14,6 +14,9 @@ NodeType ContainerNode::type() const {
 
 void ContainerNode::print_body_tree(std::ostream& os, ts_t indent_level) const {
     for (auto& child: m_body) {
+        if (is_expr_node(child->type())) {
+            Node::print_indent(os, indent_level);
+        }
         child->print_tree(os, indent_level);
         os << COMMA_CHAR << std::endl;
     }
@@ -36,15 +39,11 @@ void ContainerNode::eval(str_t& output) {
     for (auto&& it = m_body.begin(); it != m_body.end(); ++it) {
         if (is_expr_node(it->get()->type())) {
             ExprNode* node = dynamic_cast<ExprNode*>(it->get());
-            if (node->type() == NodeType::ASSIGN) {
-                str_t node_output;
-                node->eval(node_output);
-                if (node->is_silent()) {
-                    continue;
+            if (node->is_silent()) {
+                if (node->type() == NodeType::ASSIGN) {
+                    str_t trash;
+                    node->eval(trash);
                 }
-                output += node_output;
-            }
-            else if (node->is_silent()) {
                 continue;
             }
         }

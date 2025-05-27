@@ -26,7 +26,7 @@ private:
 public:
     Parser(const token_list_t& tokens, std::shared_ptr<Memory> memory, logger_ptr_t logger);
 
-    ContainerNode parse();
+    std::unique_ptr<ContainerNode> parse();
 };
 
 #endif // !_TEXTTEMPLATOR_PARSER_H_

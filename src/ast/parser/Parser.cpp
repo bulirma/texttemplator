@@ -154,11 +154,16 @@ ParseContainerResult Parser::parse_container(node_list_t& container, const_token
     return ParseContainerResult(m_tokens.end());
 }
 
-ContainerNode Parser::parse() {
+std::unique_ptr<ContainerNode> Parser::parse() {
     Position begin;
-    ContainerNode root(m_logger, begin);
+    std::unique_ptr<ContainerNode> root;
+    try {
+        root = std::make_unique<ContainerNode>(m_logger, begin);
+    } catch (const std::bad_alloc& e) {
+        throw MemoryException::allocation_error_not_enough_memory(begin, e.what());
+    }
     bool trim = false;
-    auto result = parse_container(root.m_body, m_tokens.begin(), trim);
+    auto result = parse_container(root->m_body, m_tokens.begin(), trim);
     if (result.m_it != m_tokens.end()) {
         const Token& token = *(result.m_it->get());
         if (m_logger != nullptr) {
