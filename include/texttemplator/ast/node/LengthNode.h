@@ -9,9 +9,6 @@
 
 
 class LengthNode: public UnOpExprNode {
-private:
-    std::unique_ptr<ExprNode> m_operand;
-
 public:
     LengthNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& operand);
 

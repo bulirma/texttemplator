@@ -5,7 +5,7 @@
 
 
 LengthNode::LengthNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& operand):
-    UnOpExprNode(logger, position), m_operand(std::move(operand)) {}
+    UnOpExprNode(logger, position, std::move(operand)) {}
 
 //bool LengthNode::is_intifiable() const {
 //    return false;

@@ -300,7 +300,7 @@ const_token_list_it_t ExpressionParser::handle_length_operator(operand_stack_t& 
             break;
         case TokenType::STRING_LIT:
             create_literal_operand_node(operands, (token_it + 1)->get());
-            end = token_it + 2;
+            end = token_it + 1;
             break;
         case TokenType::PARENTH_OPEN: {
             end = search_closing_parethesis(token_it + 1);
@@ -340,6 +340,9 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
         }
         if (is_literal(token->type())) {
             create_literal_operand_node(operands, token);
+            if (token->type() == TokenType::STRING_LIT) {
+                it = handle_subscript_operand(operands, it + 1);
+            }
         } else if (token->type() == TokenType::IDENTIFIER) {
             it = handle_identifier(operands, it);
         } else if (token->type() == TokenType::LENGTH_OP) {
