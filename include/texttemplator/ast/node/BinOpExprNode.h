@@ -98,22 +98,6 @@ public:
         m_right->print_tree(os);
         os << PARENTH_CLOSE;
     }
-
-    //bool is_intifiable() const override {
-    //    return m_left->is_intifiable() && m_right->is_intifiable();
-    //}
-
-    //bool is_floatifiable() const override {
-    //    return m_left->is_floatifiable() && m_right->is_floatifiable();
-    //}
-
-    //bool is_boolifiable() const override {
-    //    return m_left->is_boolifiable() && m_right->is_boolifiable();
-    //}
-
-    //bool is_stringifiable() const override {
-    //    return m_left->is_stringifiable() && m_right->is_stringifiable();
-    //}
 };
 
 

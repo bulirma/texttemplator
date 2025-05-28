@@ -1,5 +1,6 @@
 #include "texttemplator/ast/node/ForNode.h"
 
+#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
@@ -33,7 +34,7 @@ void ForNode::print_tree(std::ostream& os, ts_t indent_level) const {
     os << PARENTH_CLOSE;
 }
 
-void ForNode::eval(str_t& output) {
+ValidEvalSubResult ForNode::eval(str_t& output) {
     Node::log_begin_eval();
     str_t trash;
     m_init->eval(trash);
@@ -46,11 +47,16 @@ void ForNode::eval(str_t& output) {
     }
     
     while (condition) {
-        ContainerNode::eval(output);
+        ValidEvalSubResult result = ContainerNode::eval(output);
+        if (result == ValidEvalSubResult::BREAK) {
+            break;
+        }
         m_step->eval(trash);
         ca = m_condition->get_bool(condition);
         if (!ca) {
             throw RuntimeException::type_error_value_not_available(m_position);
         }
     }
+
+    return ValidEvalSubResult::FINISHED;
 }

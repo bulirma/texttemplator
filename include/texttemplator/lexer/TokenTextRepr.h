@@ -3,7 +3,7 @@
 
 #include <array>
 #include <cstddef>
-#include <string>
+#include <string_view>
 
 #include "texttemplator/lexer/TokenType.h"
 
@@ -13,7 +13,8 @@ constexpr char OR_OP[]              = "or";
 constexpr char IF[]                 = "if";
 constexpr char ELSE[]               = "else";
 constexpr char FOR[]                = "for";
-constexpr char IN[]                 = "in";
+constexpr char BREAK[]              = "break";
+constexpr char CONTINUE[]           = "continue";
 constexpr char END[]                = "end";
 constexpr char TRUE[]               = "true";
 constexpr char FALSE[]              = "false";
@@ -107,7 +108,8 @@ constexpr std::array<std::string_view, static_cast<std::size_t>(TokenType::UNDEF
     "IF",
     "ELSE",
     "FOR",
-    "IN",
+    "BREAK",
+    "CONTINUE",
     "END",
     "NIL",
     "PARENTH_OPEN",

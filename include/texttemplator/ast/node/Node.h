@@ -11,6 +11,8 @@
 #include "texttemplator/lexer/TokenTextRepr.h"
 
 
+enum class ValidEvalSubResult { FINISHED, BREAK, CONTINUE };
+
 class Node {
 protected:
     logger_ptr_t m_logger;
@@ -37,7 +39,7 @@ public:
 
     virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const = 0;
 
-    virtual void eval(str_t& output) = 0;
+    virtual ValidEvalSubResult eval(str_t& output) = 0;
 
     inline void log_begin_eval() const {
         if (m_logger != nullptr) {

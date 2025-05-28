@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/exception/RuntimeException.h"
 #include "texttemplator/variable/BoolVariable.h"
@@ -74,7 +75,7 @@ void VarNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) c
     os << SPACE << TICK << m_memory->get_var_name(m_var_id) << TICK << PARENTH_CLOSE;
 }
 
-void VarNode::eval(str_t& output) {
+ValidEvalSubResult VarNode::eval(str_t& output) {
     bool available = false;
     switch (m_inferred_type) {
         case VarType::INT: {
@@ -103,4 +104,5 @@ void VarNode::eval(str_t& output) {
             throw RuntimeException::type_error_not_stringifiable(m_position);
             break;
     }
+    return ValidEvalSubResult::FINISHED;
 }

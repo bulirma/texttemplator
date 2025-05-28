@@ -20,8 +20,6 @@ public:
     NodeType type() const override;
 
     virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
-
-    void eval(str_t& output) override;
 };
 
 

@@ -2,6 +2,8 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Util.h"
+#include "texttemplator/ast/node/Node.h"
+#include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 
@@ -30,7 +32,7 @@ NodeType TextNode::type() const {
 
 void TextNode::print_tree(std::ostream& os, ts_t indent_level) const {
     Node::print_indent(os, indent_level);
-    os << "text" << PARENTH_OPEN;
+    os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << std::endl;
     Node::print_indent(os, indent_level + 1);
@@ -40,6 +42,7 @@ void TextNode::print_tree(std::ostream& os, ts_t indent_level) const {
     os << PARENTH_CLOSE;
 }
 
-void TextNode::eval(str_t& output) {
+ValidEvalSubResult TextNode::eval(str_t& output) {
     output += m_text;
+    return ValidEvalSubResult::FINISHED;
 }

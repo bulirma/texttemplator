@@ -120,7 +120,7 @@ NodeType AssignmentNode::type() const {
     return NodeType::ASSIGN;
 }
 
-void AssignmentNode::eval(str_t& output) {
+ValidEvalSubResult AssignmentNode::eval(str_t& output) {
     Node::log_begin_eval();
 
     VarNode* left = nullptr;
@@ -265,11 +265,12 @@ void AssignmentNode::eval(str_t& output) {
                 break;
         }
     }
-    if (m_is_silent) { return; }
+    if (m_is_silent) { return ValidEvalSubResult::FINISHED; }
     str_t text;
     bool ta = get_str(text);
     if (!ta) {
         throw RuntimeException::type_error_value_not_available(m_position);
     }
     output += text;
+    return ValidEvalSubResult::FINISHED;
 }

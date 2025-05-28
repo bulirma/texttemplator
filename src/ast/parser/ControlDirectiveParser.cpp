@@ -11,6 +11,8 @@
 #include "texttemplator/ast/parser/ParseUtil.h"
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/node/ForNode.h"
+#include "texttemplator/ast/node/BreakNode.h"
+#include "texttemplator/ast/node/ContinueNode.h"
 #include "texttemplator/ast/node/IfNode.h"
 #include "texttemplator/exception/MemoryException.h"
 #include "texttemplator/exception/ParseException.h"
@@ -164,6 +166,36 @@ const_token_list_it_t ControlDirectiveParser::parse_statements(node_list_t& cont
                 it = parse_statements(for_node->m_body, it + 1);
                 break;
             }
+            case TokenType::BREAK: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("encountered break at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                Position allocation_position = Position::from_token(*(it->get()));
+                try {
+                    std::unique_ptr<BreakNode>&& var_node =
+                        std::make_unique<BreakNode>(m_logger, allocation_position);
+                    container_body.push_back(std::move(var_node));
+                } catch (const std::bad_alloc& e) {
+                    throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
+                }
+                break;
+            }
+            case TokenType::CONTINUE: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("encountered continue at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                Position allocation_position = Position::from_token(*(it->get()));
+                try {
+                    std::unique_ptr<ContinueNode>&& var_node =
+                        std::make_unique<ContinueNode>(m_logger, allocation_position);
+                    container_body.push_back(std::move(var_node));
+                } catch (const std::bad_alloc& e) {
+                    throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
+                }
+                break;
+            }
             case TokenType::IDENTIFIER:
             case TokenType::INT_LIT:
             case TokenType::FLOAT_LIT:
@@ -297,6 +329,36 @@ ControlDirectiveParserResult ControlDirectiveParser::parse(node_list_t& containe
                     throw ParseException::parsing_error_syntax_error(Position::from_token(*(it->get())));
                 } else {
                     last_subnode = for_node;
+                }
+                break;
+            }
+            case TokenType::BREAK: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("encountered break at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                Position allocation_position = Position::from_token(*(it->get()));
+                try {
+                    std::unique_ptr<BreakNode>&& var_node =
+                        std::make_unique<BreakNode>(m_logger, allocation_position);
+                    container_body.push_back(std::move(var_node));
+                } catch (const std::bad_alloc& e) {
+                    throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
+                }
+                break;
+            }
+            case TokenType::CONTINUE: {
+                if (m_logger != nullptr) {
+                    m_logger->debug("encountered continue at {0}:{1}",
+                                    it->get()->line(), it->get()->start_column());
+                }
+                Position allocation_position = Position::from_token(*(it->get()));
+                try {
+                    std::unique_ptr<ContinueNode>&& var_node =
+                        std::make_unique<ContinueNode>(m_logger, allocation_position);
+                    container_body.push_back(std::move(var_node));
+                } catch (const std::bad_alloc& e) {
+                    throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
                 }
                 break;
             }

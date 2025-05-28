@@ -4,7 +4,6 @@
 
 #include <memory>
 
-#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/ExprNode.h"
 
 

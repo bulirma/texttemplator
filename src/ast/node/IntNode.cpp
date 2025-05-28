@@ -5,7 +5,6 @@
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
-#include <string>
 
 
 IntNode::IntNode(logger_ptr_t logger, Position position, i64_t value): ExprNode(logger, position), m_value(value) {}
@@ -32,8 +31,4 @@ void IntNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) c
     os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
     os << COLON_CHAR << SPACE << m_value << PARENTH_CLOSE;
-}
-
-void IntNode::eval(str_t& output) {
-    output += std::to_string(m_value);
 }

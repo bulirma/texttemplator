@@ -26,6 +26,7 @@ void StrNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) c
     os << COLON_CHAR << SPACE << SINGLE_QUOT_MARK_CHAR << m_value << SINGLE_QUOT_MARK_CHAR << PARENTH_CLOSE;
 }
 
-void StrNode::eval(str_t& output) {
+ValidEvalSubResult StrNode::eval(str_t& output) {
     output += m_value;
+    return ValidEvalSubResult::FINISHED;
 }

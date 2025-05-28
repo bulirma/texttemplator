@@ -1,6 +1,7 @@
 #include "texttemplator/ast/node/IfNode.h"
 
 #include "texttemplator/ast/node/ContainerNode.h"
+#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/exception/RuntimeException.h"
@@ -37,7 +38,7 @@ void IfNode::print_tree(std::ostream& os, ts_t indent_level) const {
     os << PARENTH_CLOSE;
 }
 
-void IfNode::eval(str_t& output) {
+ValidEvalSubResult IfNode::eval(str_t& output) {
     Node::log_begin_eval();
     bool condition;
     bool ca = m_condition->get_bool(condition);
@@ -45,8 +46,10 @@ void IfNode::eval(str_t& output) {
         throw RuntimeException::type_error_value_not_available(m_position);
     }
     if (condition) {
-        ContainerNode::eval(output);
+        ValidEvalSubResult result = ContainerNode::eval(output);
+        return result;
     } else if (m_else != nullptr) {
         m_else->eval(output);
     }
+    return ValidEvalSubResult::FINISHED;
 }

@@ -20,7 +20,7 @@ public:
 
     virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
 
-    void eval(str_t& output) override;
+    ValidEvalSubResult eval(str_t& output) override;
 };
 
 

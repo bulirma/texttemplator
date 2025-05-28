@@ -1,19 +1,11 @@
-#include <cctype>
-#include <cmath>
-#include <cstddef>
-#include <cstdint>
-#include <iostream>
 #include <memory>
-#include <utility>
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/lexer/Lexer.h"
 #include "texttemplator/lexer/TemplateCommentReader.h"
 #include "texttemplator/lexer/TextReader.h"
 #include "texttemplator/lexer/ControlReader.h"
-#include "texttemplator/lexer/TokenType.h"
 #include "texttemplator/lexer/Common.h"
-#include "texttemplator/Util.h"
 
 
 Lexer::Lexer(const TemplateDirectives& template_directives, logger_ptr_t logger):

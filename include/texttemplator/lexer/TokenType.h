@@ -37,7 +37,7 @@ enum class TokenType {
     FLOAT_NAN, FLOAT_INF,
 
     // control keywords
-    IF, ELSE, FOR, IN, END,
+    IF, ELSE, FOR, BREAK, CONTINUE, END,
 
     NIL,
 

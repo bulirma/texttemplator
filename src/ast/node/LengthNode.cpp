@@ -7,22 +7,6 @@
 LengthNode::LengthNode(logger_ptr_t logger, Position position, std::unique_ptr<ExprNode>&& operand):
     UnOpExprNode(logger, position, std::move(operand)) {}
 
-//bool LengthNode::is_intifiable() const {
-//    return false;
-//}
-//
-//bool LengthNode::is_floatifiable() const {
-//    return false;
-//}
-//
-//bool LengthNode::is_boolifiable() const {
-//    return false;
-//}
-//
-//bool LengthNode::is_stringifiable() const {
-//    return false;
-//}
-
 bool LengthNode::get_int(i64_t& number) const {
     str_t operand;
     bool a = m_operand->get_str(operand);

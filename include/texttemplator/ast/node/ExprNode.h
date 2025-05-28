@@ -81,8 +81,8 @@ public:
         return m_inferred_type;
     }
 
-    void eval(str_t& output) override {
-        if (m_is_silent) { return; }
+    ValidEvalSubResult eval(str_t& output) override {
+        if (m_is_silent) { return ValidEvalSubResult::FINISHED; }
         str_t text;
         bool available = false;
         switch (m_inferred_type) {
@@ -112,6 +112,7 @@ public:
             throw RuntimeException::type_error_value_not_available(m_position);
         }
         output += text;
+        return ValidEvalSubResult::FINISHED;
     }
 };
 

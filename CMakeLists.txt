@@ -44,6 +44,8 @@ set(LIBRARY_SOURCES
     src/ast/node/ContainerNode.cpp
     src/ast/node/TextNode.cpp
     src/ast/node/ForNode.cpp
+    src/ast/node/BreakNode.cpp
+    src/ast/node/ContinueNode.cpp
     src/ast/node/IfNode.cpp
     src/ast/node/IntNode.cpp
     src/ast/node/IntNode.cpp

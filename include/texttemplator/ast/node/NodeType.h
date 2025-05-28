@@ -4,13 +4,13 @@
 
 #include <array>
 #include <cstddef>
-#include <string>
+#include <string_view>
 
 
 enum class NodeType {
     CONTAINER, TEXT,
 
-    FOR, IF,
+    FOR, BREAK, CONTINUE, IF,
 
     EXPR,
     ASSIGN,
@@ -30,6 +30,8 @@ constexpr std::array<std::string_view, static_cast<std::size_t>(NodeType::NIL) +
     "container",
     "text",
     "for",
+    "break",
+    "continue",
     "if",
     "expr",
     "assign",

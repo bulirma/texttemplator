@@ -4,6 +4,7 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/ExprNode.h"
+#include "texttemplator/ast/node/Node.h"
 
 
 class StrNode: public ExprNode {
@@ -21,7 +22,7 @@ public:
 
     virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
 
-    void eval(str_t& output) override;
+    ValidEvalSubResult eval(str_t& output) override;
 };
 
 #endif // !_TEXTTEMPLATOR_STR_NODE_H_

@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "texttemplator/ast/node/BinOpExprNode.h"
+#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/VarNode.h"
 #include "texttemplator/variable/Memory.h"
 
@@ -30,7 +31,7 @@ public:
     void infer_type() override;
 
     NodeType type() const override;
-    void eval(str_t& output) override;
+    ValidEvalSubResult eval(str_t& output) override;
 };
 
 

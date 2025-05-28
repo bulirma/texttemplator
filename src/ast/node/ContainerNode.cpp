@@ -1,5 +1,6 @@
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/ast/node/ExprNode.h"
+#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
@@ -32,7 +33,7 @@ void ContainerNode::print_tree(std::ostream& os, ts_t indent_level) const {
     os << PARENTH_CLOSE;
 }
 
-void ContainerNode::eval(str_t& output) {
+ValidEvalSubResult ContainerNode::eval(str_t& output) {
     if (type() == NodeType::CONTAINER) {
         Node::log_begin_eval();
     }
@@ -48,7 +49,11 @@ void ContainerNode::eval(str_t& output) {
             }
         }
         str_t node_output;
-        it->get()->eval(node_output);
+        ValidEvalSubResult result = it->get()->eval(node_output);
         output += node_output;
+        if (result != ValidEvalSubResult::FINISHED) {
+            return result;
+        }
     }
+    return ValidEvalSubResult::FINISHED;
 }

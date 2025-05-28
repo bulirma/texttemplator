@@ -6,6 +6,7 @@
 
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/node/ContainerNode.h"
+#include "texttemplator/ast/node/Node.h"
 
 
 class IfNode: public ContainerNode {
@@ -26,7 +27,7 @@ public:
 
     virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
 
-    void eval(str_t& output) override;
+    ValidEvalSubResult eval(str_t& output) override;
 };
 
 
