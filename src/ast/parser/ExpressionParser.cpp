@@ -218,7 +218,7 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
             std::unique_ptr<ExprNode> source_node = std::move(operands.top());
             operands.pop();
             source_node->infer_type();
-            const_token_list_it_t end = find_closest_token(m_tokens, token_it + 1, TokenType::BRACKET_CLOSE);
+            const_token_list_it_t end = find_closest_matching_close_bracket(m_tokens, token_it + 1);
             if (end == m_tokens.end()) {
                 throw ParseException::expression_parsing_error_missing_closing_bracket(allocation_position);
             }
@@ -230,7 +230,7 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                 if (begin_node == nullptr) {
                     begin_node = std::make_unique<IntNode>(m_logger, allocation_position, 0);
                 }
-                std::unique_ptr<ExprNode>&& end_node = parse(delim, end);
+                std::unique_ptr<ExprNode>&& end_node = parse(delim + 1, end);
                 if (end_node == nullptr) {
                     end_node = std::make_unique<NilNode>(m_logger, allocation_position);
                 }

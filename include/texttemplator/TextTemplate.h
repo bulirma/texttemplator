@@ -32,6 +32,18 @@ public:
     std::optional<std::string> get_str(const std::string& name);
     void set_str(const std::string& name, const std::string& value);
 
+    //std::optional<bool> get_bool(const std::string&& name);
+    //void set_bool(const std::string&& name, bool value);
+
+    //std::optional<i64_t> get_int(const std::string&& name);
+    //void set_int(const std::string&& name, i64_t value);
+
+    //std::optional<dbl_t> get_float(const std::string&& name);
+    //void set_float(const std::string&& name, dbl_t value);
+
+    //std::optional<std::string> get_str(const std::string&& name);
+    //void set_str(const std::string&& name, const std::string& value);
+
     std::string eval();
 };
 

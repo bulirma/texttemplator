@@ -21,8 +21,7 @@ const_token_list_it_t find_control_block_end(const token_list_t& tokens, const_t
 const_token_list_it_t find_statement_end(const token_list_t& tokens, const_token_list_it_t begin);
 const_token_list_it_t find_control_header_end(const token_list_t& tokens, const_token_list_it_t begin);
 
-//bool is_block_end(TokenType token_type);
-
+const_token_list_it_t find_closest_matching_close_bracket(const token_list_t& tokens, const_token_list_it_t begin);
 
 
 #endif // !_TEXTTEMPLATOR_PARSE_UTIL_H_

@@ -71,7 +71,7 @@ void RangeNode::infer_type() {
     if (m_begin->inferred_type() != VarType::INT) {
         return;
     }
-    if (m_end->inferred_type() != VarType::INT || m_end->inferred_type() != VarType::NIL) {
+    if (m_end->inferred_type() != VarType::INT && m_end->inferred_type() != VarType::NIL) {
         return;
     }
     m_inferred_type = VarType::STRING;

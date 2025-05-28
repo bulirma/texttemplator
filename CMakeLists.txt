@@ -92,6 +92,8 @@ target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 
 
 add_executable(example example/Main.cpp)
+add_executable(demo-tree demo/Tree.cpp)
+add_executable(demo-shopping-list demo/ShoppingList.cpp)
 
 add_executable(lexer-text-reader_test tests/lexer/TextReader_Test.cpp)
 add_executable(lexer-template-comment-reader_test tests/lexer/TemplateCommentReader_Test.cpp)
@@ -105,6 +107,8 @@ add_executable(parser-control-directive-parser_test tests/parser/ControlDirectiv
 add_executable(parser-parser_test tests/parser/Parser_Test.cpp)
 
 target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
+target_link_libraries(demo-tree PRIVATE ${LIBRARY_NAME} spdlog)
+target_link_libraries(demo-shopping-list PRIVATE ${LIBRARY_NAME} spdlog)
 
 target_link_libraries(lexer-text-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(lexer-template-comment-reader_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)

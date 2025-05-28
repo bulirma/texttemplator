@@ -82,13 +82,15 @@ const_token_list_it_t find_control_header_end(const token_list_t& tokens, const_
     return tokens.end();
 }
 
-//bool is_block_end(TokenType token_type) {
-//    switch (token_type) {
-//        case TokenType::TRIM_BLOCK_CLOSE:
-//        case TokenType::BLOCK_CLOSE:
-//            return true;
-//        default:
-//            return false;
-//    }
-//}
-
+const_token_list_it_t find_closest_matching_close_bracket(const token_list_t& tokens, const_token_list_it_t begin) {
+    ts_t count = 0;
+    for (auto it = begin; it != tokens.end(); ++it) {
+        TokenType type = it->get()->type();
+        if (type == TokenType::BRACKET_OPEN) { ++count; }
+        else if (type == TokenType::BRACKET_CLOSE) {
+            if (count > 0) { --count; }
+            else { return it; }
+        }
+    }
+    return tokens.end();
+}
