@@ -14,11 +14,16 @@
 TextTemplate::TextTemplate(logger_ptr_t logger):
     m_memory(std::make_shared<Memory>()), m_logger(logger), m_template_root(nullptr) {}
 
-void TextTemplate::parse(const std::string& text_template, const TemplateDirectives& directives) {
-    Lexer lexer(directives, m_logger);
+void TextTemplate::parse(const std::string& text_template, const TemplateDirectives& directives,
+                         const std::string& newline) {
+    Lexer lexer(directives, m_logger, newline);
     auto token_list = lexer.tokenize(text_template);
     Parser parser(*token_list, m_memory, m_logger);
     m_template_root = parser.parse();
+}
+
+void TextTemplate::parse(const std::string& text_template, const std::string& newline) {
+    parse(text_template, TemplateDirectives(), newline);
 }
 
 std::optional<bool> TextTemplate::get_bool(const std::string& name) {

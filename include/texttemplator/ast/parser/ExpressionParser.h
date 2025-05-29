@@ -8,7 +8,6 @@
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/ExprNode.h"
 #include "texttemplator/ast/parser/Operator.h"
-#include "texttemplator/variable/AssocArrVariable.h"
 #include "texttemplator/variable/Memory.h"
 
 
@@ -21,8 +20,6 @@ private:
     logger_ptr_t m_logger;
 
     void check_variable_type(ExprNode* node);
-
-    const_token_list_it_t search_closing_parethesis(const_token_list_it_t token_it);
 
     void create_literal_operand_node(operand_stack_t& operands, const Token* token);
     void create_operator_node(operand_stack_t& operands, BinOperator op, Position position);

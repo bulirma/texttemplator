@@ -23,7 +23,7 @@ bool compare_positions(const TextPosition& p1, const TextPosition& p2) {
 
 TEST_CASE("Lexer Char Consumer: sum operator") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Sum operator test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "+ 2";
     std::vector<std::unique_ptr<Token>> generated_token_list;
@@ -43,7 +43,7 @@ TEST_CASE("Lexer Char Consumer: sum operator") {
 
 TEST_CASE("Lexer Char Consumer: undefined") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Undefined test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "?";
     std::vector<std::unique_ptr<Token>> generated_token_list;

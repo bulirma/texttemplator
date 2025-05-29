@@ -14,7 +14,7 @@
 TEST_CASE("Parser: for block") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test for block logger");
-    logger->set_level(spdlog::level::info);
+    logger->set_level(spdlog::level::warn);
 
     std::string nl(NEWLINE);
     std::string template_text = 
@@ -47,7 +47,7 @@ TEST_CASE("Parser: for block") {
         "    )," + nl +
         ")";
     
-    Lexer lexer(default_directives, logger);
+    Lexer lexer(default_directives, logger, nl);
     std::unique_ptr<token_list_t> tokens;
     try {
         tokens = lexer.tokenize(template_text);
@@ -68,7 +68,7 @@ TEST_CASE("Parser: for block") {
     memory->new_str_var("number_names.9", "nine");
     memory->new_str_var("number_names.10", "ten");
 
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
     Parser parser(*tokens, memory, logger);
 
     std::unique_ptr<ContainerNode> root;
@@ -86,7 +86,7 @@ TEST_CASE("Parser: for block") {
 TEST_CASE("Parser: if block") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string nl(NEWLINE);
     std::string template_text = 
@@ -174,7 +174,7 @@ TEST_CASE("Parser: if block") {
         "    )," + nl +
         ")";
 
-    Lexer lexer(default_directives, logger);
+    Lexer lexer(default_directives, logger, nl);
     std::unique_ptr<token_list_t> tokens;
     try {
         tokens = lexer.tokenize(template_text);
@@ -195,7 +195,6 @@ TEST_CASE("Parser: if block") {
     memory->new_int_var("multiples_of_ten.6", 60);
     memory->new_int_var("multiples_of_ten.7", 70);
 
-    //logger->set_level(spdlog::level::trace);
     Parser parser(*tokens, memory, logger);
 
 

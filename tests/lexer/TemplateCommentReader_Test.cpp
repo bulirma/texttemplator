@@ -2,7 +2,6 @@
 #include "catch2/catch_test_macros.hpp"
 
 #include <cstddef>
-#include <iostream>
 #include <memory>
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_sinks.h>
@@ -39,7 +38,7 @@ bool compare_token_lists(const std::vector<std::unique_ptr<Token>>& tl1,
 TEST_CASE("Lexer Template Comment Reader") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string content_text = "this is some comment";
     std::string text = content_text + std::string(1, MINUS_CHAR) + default_directives.comment_end();
@@ -51,7 +50,7 @@ TEST_CASE("Lexer Template Comment Reader") {
     end.m_column = 24;
     end.m_line = 1;
     TextPosition position;
-    TemplateCommentReader reader(position, &generated_token_list, text, logger,
+    TemplateCommentReader reader(position, &generated_token_list, text, logger, NEWLINE,
                                  default_directives.comment_end());
     Environment env = reader.read();
 

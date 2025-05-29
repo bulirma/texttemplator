@@ -82,6 +82,19 @@ const_token_list_it_t find_control_header_end(const token_list_t& tokens, const_
     return tokens.end();
 }
 
+const_token_list_it_t find_closest_matching_close_parenthesis(const token_list_t& tokens, const_token_list_it_t begin) {
+    ts_t count = 0;
+    for (auto it = begin; it != tokens.end(); ++it) {
+        TokenType type = it->get()->type();
+        if (type == TokenType::PARENTH_OPEN) { ++count; }
+        else if (type == TokenType::PARENTH_CLOSE) {
+            if (count > 0) { --count; }
+            else { return it; }
+        }
+    }
+    return tokens.end();
+}
+
 const_token_list_it_t find_closest_matching_close_bracket(const token_list_t& tokens, const_token_list_it_t begin) {
     ts_t count = 0;
     for (auto it = begin; it != tokens.end(); ++it) {

@@ -1,13 +1,16 @@
 #ifndef _TEXTTEMPLATOR_TEXTTEMPLATE_H_
 #define _TEXTTEMPLATOR_TEXTTEMPLATE_H_
 
+
 #include <string>
 
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/lexer/TemplateDirectives.h"
+#include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Memory.h"
+
 
 class TextTemplate {
 private:
@@ -18,7 +21,9 @@ private:
 public:
     TextTemplate(logger_ptr_t logger = nullptr);
 
-    void parse(const std::string& text_template, const TemplateDirectives& directives = TemplateDirectives());
+    void parse(const std::string& text_template, const TemplateDirectives& directives,
+               const std::string& newline = NEWLINE);
+    void parse(const std::string& text_template, const std::string& newline = NEWLINE);
     
     std::optional<bool> get_bool(const std::string& name);
     void set_bool(const std::string& name, bool value);

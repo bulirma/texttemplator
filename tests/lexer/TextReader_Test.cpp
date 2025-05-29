@@ -1,3 +1,4 @@
+#include "texttemplator/lexer/TokenTextRepr.h"
 #define CATCH_CONFIG_MAIN
 #include "catch2/catch_test_macros.hpp"
 
@@ -37,7 +38,7 @@ bool compare_token_lists(const std::vector<std::unique_ptr<Token>>& tl1,
 TEST_CASE("Lexer Text Reader") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string content_text = "this is some text % with }} special symbols - !~ 3.4";
     std::string text = content_text + default_directives.expression_start();
@@ -50,7 +51,7 @@ TEST_CASE("Lexer Text Reader") {
     end.m_column = 55;
     end.m_line = 1;
     TextPosition position;
-    TextReader reader(position, &generated_token_list, text, logger,
+    TextReader reader(position, &generated_token_list, text, logger, NEWLINE,
                       default_directives.comment_start(),
                       default_directives.block_start(),
                       default_directives.expression_start());

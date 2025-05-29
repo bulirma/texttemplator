@@ -23,7 +23,7 @@ bool compare_positions(const TextPosition& p1, const TextPosition& p2) {
 
 TEST_CASE("Lexer Word Consumer: false literal") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Word test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "false";
     std::vector<std::unique_ptr<Token>> generated_token_list;
@@ -43,7 +43,7 @@ TEST_CASE("Lexer Word Consumer: false literal") {
 
 TEST_CASE("Lexer Word Consumer: undefined") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Undefined test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "xor";
     std::vector<std::unique_ptr<Token>> generated_token_list;

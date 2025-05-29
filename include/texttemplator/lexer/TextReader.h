@@ -15,10 +15,6 @@
 
 
 class TextReader: public Reader {
-    //using Reader::Reader;
-    //using Reader::is_token_at;
-    //using Reader::consume_token;
-
 private:
     const std::string m_comment_start;
     const std::string m_control_start;
@@ -34,6 +30,7 @@ public:
                std::vector<std::unique_ptr<Token>>* token_list_ptr,
                const std::string& text,
                logger_ptr_t logger,
+               const std::string& newline,
                const std::string& comment_block_start,
                const std::string& control_block_start,
                const std::string& expression_start);

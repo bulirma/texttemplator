@@ -6,12 +6,6 @@
 #include <spdlog/sinks/stdout_sinks.h>
 
 #include "texttemplator/Alias.h"
-//#include "texttemplator/ast/node/AssignmentNode.h"
-//#include "texttemplator/ast/node/IntDivNode.h"
-//#include "texttemplator/ast/node/IntNode.h"
-//#include "texttemplator/ast/node/MultNode.h"
-//#include "texttemplator/ast/node/SubtNode.h"
-//#include "texttemplator/ast/node/VarNode.h"
 #include "texttemplator/ast/parser/ExpressionParser.h"
 #include "texttemplator/exception/Exception.h"
 #include "texttemplator/lexer/Lexer.h"
@@ -21,11 +15,11 @@
 TEST_CASE("Expression Parser") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
-    logger->set_level(spdlog::level::info);
+    logger->set_level(spdlog::level::warn);
 
     std::string expression_text = "{[ result = a = b = 3 * (number - 5) // 2 ]}";
     
-    Lexer lexer(default_directives, logger);
+    Lexer lexer(default_directives, logger, NEWLINE);
     std::unique_ptr<token_list_t> tokens;
     try {
         tokens = lexer.tokenize(expression_text);
@@ -37,7 +31,7 @@ TEST_CASE("Expression Parser") {
     std::string number_name = "number";
     memory->new_int_var(number_name, 0);
 
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
     ExpressionParser expr_parser(*tokens, memory, logger);
 
     std::unique_ptr<ExprNode> root;

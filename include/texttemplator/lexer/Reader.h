@@ -2,7 +2,6 @@
 #define _TEXTTEMPLATOR_READER_H_
 
 
-#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -19,6 +18,7 @@ protected:
     token_list_t* m_token_list_ptr;
     const std::string& m_text;
     logger_ptr_t m_logger;
+    const std::string m_newline;
 
     ts_t is_token_at(const std::string& token_text, ts_t index) {
         ts_t supposive_end = index + token_text.size();
@@ -40,8 +40,9 @@ public:
     Reader(TextPosition& position,
            std::vector<std::unique_ptr<Token>>* token_list_ptr,
            const std::string& text,
-           logger_ptr_t logger):
-        m_position(position), m_token_list_ptr(token_list_ptr), m_text(text), m_logger(logger) {}
+           logger_ptr_t logger,
+           const std::string& newline):
+        m_position(position), m_token_list_ptr(token_list_ptr), m_text(text), m_logger(logger), m_newline(newline) {}
 
     virtual ~Reader() {}
 

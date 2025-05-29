@@ -9,8 +9,7 @@
 
 // for parsing keywords or multi-character operators
 class NumberConsumer: public Consumer {
-    //using Consumer::Consumer;
-
+private:
     // can only return non-negative number
     // negative number means there is no number
     // sets flag if floating part follows

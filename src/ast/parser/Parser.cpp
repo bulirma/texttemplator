@@ -5,10 +5,8 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Position.h"
-#include "texttemplator/ast/node/AssignmentNode.h"
 #include "texttemplator/ast/node/ContainerNode.h"
 #include "texttemplator/ast/node/ExprNode.h"
-#include "texttemplator/ast/node/ForNode.h"
 #include "texttemplator/ast/node/IfNode.h"
 #include "texttemplator/ast/node/TextNode.h"
 #include "texttemplator/ast/parser/ParseResult.h"
@@ -33,7 +31,6 @@ ParseContainerResult Parser::parse_container(node_list_t& container, const_token
     const_token_list_it_t it = begin;
     try {
         for (; it != m_tokens.end(); ++it) {
-            //m_logger->info(TokenTypeRepr[static_cast<ts_t>(it->get()->type())]);
             switch (it->get()->type()) {
                 case TokenType::TEXT: {
                     if (m_logger != nullptr) {
@@ -97,10 +94,15 @@ ParseContainerResult Parser::parse_container(node_list_t& container, const_token
                     bool loop = true;
                     bool provide_last_if_subnode = false;
                     ContainerNode* last_subnode = nullptr;
+
+                    // this loop handels a logical block of control directives
                     while (loop) {
                         loop = false;
                         ControlDirectiveParserResult control_result(m_tokens.end());
+
                         if (provide_last_if_subnode) {
+                            // this handles finding the matching nested IfNode
+                            // to which the else a potential else branch can be attached
                             Node* node = dynamic_cast<Node*>(container[container.size() - 1].get());
                             if (node->type() != NodeType::IF) {
                                 throw ParseException::parsing_error_missing_if_statement(
@@ -119,8 +121,11 @@ ParseContainerResult Parser::parse_container(node_list_t& container, const_token
                             control_result = m_control_parser.parse(
                                 last_subnode == nullptr ? container : last_subnode->m_body, it);
                         }
+
                         it = control_result.m_it;
                         trim_left_next_text_node = control_result.m_trim_next_text_node_left;
+
+                        // end of control directive block (either due to `end` or `else`)
                         if (control_result.m_means != YieldResultMeansType::NORMAL) {
                             auto result = ParseContainerResult(it);
                             result.m_means = control_result.m_means;
@@ -128,6 +133,8 @@ ParseContainerResult Parser::parse_container(node_list_t& container, const_token
                             result.m_last_subnode = control_result.m_last_subnode;
                             return result;
                         }
+
+                        // nested contents from AST perspective
                         if (control_result.m_last_subnode != nullptr) {
                             auto container_result = parse_container(control_result.m_last_subnode->m_body,
                                                                     it, trim_left_next_text_node);

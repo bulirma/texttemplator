@@ -4,21 +4,17 @@
 
 #include <array>
 #include <string>
-#include <string_view>
 #include <utility>
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/lexer/Common.h"
 #include "texttemplator/lexer/Consumer.h"
-#include "texttemplator/lexer/Token.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/lexer/TokenType.h"
 
 
 // for parsing single character operators
-class CharConsumer: Consumer {
-    using Consumer::Consumer;
-
+class CharConsumer: public Consumer {
 private:
     constexpr static std::array<std::pair<char, TokenType>, 19> text_tokens = {
         std::make_pair(EQUALITY_MARK_CHAR, TokenType::ASSIGNMENT_OP),

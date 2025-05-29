@@ -23,7 +23,7 @@ bool compare_positions(const TextPosition& p1, const TextPosition& p2) {
 
 TEST_CASE("Lexer Number Consumer: int literal") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Int test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "1234567890";
     std::vector<std::unique_ptr<Token>> generated_token_list;
@@ -43,7 +43,7 @@ TEST_CASE("Lexer Number Consumer: int literal") {
 
 TEST_CASE("Lexer Number Consumer: underscored int literal") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Underscored int test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "1_234_567_890";
     std::vector<std::unique_ptr<Token>> generated_token_list;
@@ -63,7 +63,7 @@ TEST_CASE("Lexer Number Consumer: underscored int literal") {
 
 TEST_CASE("Lexer Number Consumer: float literal") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Float test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "3.14 -";
     std::vector<std::unique_ptr<Token>> generated_token_list;
@@ -83,7 +83,7 @@ TEST_CASE("Lexer Number Consumer: float literal") {
 
 TEST_CASE("Lexer Number Consumer: undefined") {
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Undefined test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "x3";
     std::vector<std::unique_ptr<Token>> generated_token_list;

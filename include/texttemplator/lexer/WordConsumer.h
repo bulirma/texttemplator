@@ -15,9 +15,7 @@
 
 
 // for parsing keywords or multi-character operators
-class WordConsumer: Consumer {
-    using Consumer::Consumer;
-
+class WordConsumer: public Consumer {
 private:
     constexpr static std::array<std::pair<std::string_view, TokenType>, 21> text_tokens = {
         std::make_pair(std::string_view(NOT_OP),        TokenType::NOT_OP),

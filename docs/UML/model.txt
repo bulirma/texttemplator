@@ -1,0 +1,444 @@
+@startuml Memory
+
+class Memory {
+- std::unordered_map<std::size_t, std::unique_ptr<Variable>> m_memory
+- std::unordered_map<std::size_t, std::string> m_var_names
+- std::unique_ptr<MemoryPathAssocNode> m_var_names
+- std::size_t m_id_counter
+- std::size_t new_var_id(MemoryPathAssocNode*, const std::string&)
++ std::size_t new_assoc_var_id(MemoryPathAssocNode*, const std::string&)
++ std::size_t new_nil_var_id(MemoryPathAssocNode*, const std::string&)
++ Variable* get_var(std::size_t)
++ Variable* get_var(const std::string&)
++ void set_var(std::size_t id, std::unique_ptr<Variable>&& var)
++ void set_var(const std::string& name, std::unique_ptr<Variable>&& var)
++ void change_to_assoc_var(std::size_t)
++ void new_int_var(const std::string&, i64_t)
++ void new_float_var(const std::string&, dbl_t)
++ void new_bool_var(const std::string&, bool)
++ void new_str_var(const std::string&, const std::string&)
++ const std::string& get_var_name(std::size_t)
++ void print()
+}
+
+abstract class Variable {
+# std::size_t m_id
++ std::size_t id()
++ VarType type()
+}
+Memory o-- "0..*" Variable
+Memory --> Variable
+
+class IntVariable {
+- std::int64_t m_value
++ void value(std::int64_t)
++ std::int64_t value()
+}
+Variable <|-- IntVariable
+
+class FloatVariable {
+- std::double_t m_value
++ void value(std::double_t)
++ std::double_t value()
+}
+Variable <|-- FloatVariable
+
+class BoolVariable {
+- bool m_value
++ void value(bool)
++ bool value()
+}
+Variable <|-- BoolVariable
+
+class StrVariable {
+- std::string m_value
++ void value(std::string)
++ std::string value()
+}
+Variable <|-- StrVariable
+
+class NilVariable
+Variable <|-- NilVariable
+
+abstract class MemoryPathNode {
+# std::size_t m_var_id
++ std::size_t get_id()
++ void set_id(std::size_t) {
++ bool is_leaf()
++ void print(std::size_t)
+}
+
+class MemoryPathLeaf
+MemoryPathNode <|-- MemoryPathLeaf
+
+class MemoryPathAssocNode {
+- std::optional<std::size_t> try_get_var_id_rec(const std::string&, std::size_t)
+- void set_var_id_rec(const std::string&, std::size_t, std::size_t, std::vector<std::size_t>&)
++ std::optional<std::size_t> try_get_var_id(const std::string&)
+}
+MemoryPathNode <|-- MemoryPathAssocNode
+Memory o-- "1" MemoryPathAssocNode
+
+@enduml
+
+
+
+
+
+@startuml Lexer
+
+class Lexer {
+- const TemplateDirectives& m_template_directives
+- logger_ptr_t m_logger
++ std::unique_ptr<token_list_t> tokenize(const std::string&)
+}
+
+class Token {
+# TokenType m_type
+# std::size_t m_line
+# std::size_t m_start_column
++ Token(TokenType, std::size_t, std::size_t)
++ bool operator==(const Token&)
++ bool operator!=(const Token&)
++ TokenType type() 
++ std::size_t line()
++ std::size_t start_column()
+}
+Lexer --> "0..*" Token
+
+class TextContentToken {
+- std::string m_text
++ const std::string& text()
+}
+Token <|-- TextContentToken
+
+class BoolLitToken {
+- bool m_value
++ bool value()
+}
+Token <|-- BoolLitToken
+
+class IntLitToken {
+- std::int64_t m_value
++ std::int64_t value()
+}
+Token <|-- IntLitToken
+
+class FloatLitToken {
+- std::double_t m_value
++ std::double_t value()
+}
+Token <|-- FloatLitToken
+
+enum Environment {
+TEXT
+TMPL_COMMENT
+CONTROL
+EOS
+}
+Lexer --> Environment
+
+class Reader {
+# TextPosition& m_position
+# token_list_t* m_token_list_ptr
+# const std::string& m_text
+# logger_ptr_t m_logger
+# std::size_t is_token_at(const std::string&, std::size_t)
+# void consume_token(TextPosition&, TokenType, std::size_t)
+# std::tuple<TokenType, std::size_t> search_token(TextPosition&)
+# Environment read()
+}
+
+class ControlReader {
+- const std::string m_control_end
+- const std::string m_expression_end
+- const std::string m_trim_control_end
+- const std::string m_trim_expression_end
+- WordConsumer m_word_consumer
+- CharConsumer m_char_consumer
+- NumberConsumer m_number_consumer
+- bool consume_end(TextPosition&)
+- void consume_white_space(TextPosition&)
+- void consume_line(TextPosition&)
+- bool consume_string(TextPosition&)
+- bool consume_identifier(TextPosition&)
+}
+Reader <|-- ControlReader
+Lexer --> ControlReader
+
+class TextReader {
+- const std::string m_comment_start
+- const std::string m_control_start
+- const std::string m_expression_start
+- const std::string m_trim_comment_start
+- const std::string m_trim_control_start
+- const std::string m_trim_expression_start
+}
+Reader <|-- TextReader
+Lexer --> TextReader
+
+class TemplateCommentReader {
+- const std::string m_comment_end
+- const std::string m_trim_comment_end
+}
+Reader <|-- TemplateCommentReader
+Lexer --> TemplateCommentReader
+
+abstract class Consumer {
+# token_list_t* m_token_list_ptr
+# const std::string& m_text
+# logger_ptr_t m_logger
++ TokenType consume(TextPosition&)
+}
+
+class NumberConsumer {
+- std::int64_t parse_int(TextPosition&,)
+- std::double_t parse_decimal(TextPosition&, std::int64_t)
+}
+Consumer <|-- NumberConsumer
+ControlReader "1" --* NumberConsumer
+
+class WordConsumer
+Consumer <|-- WordConsumer
+ControlReader "1" --* WordConsumer
+
+class CharConsumer
+Consumer <|-- CharConsumer
+ControlReader "1" --* CharConsumer
+
+@enduml
+
+
+
+
+
+
+@startuml Parser
+
+class Parser {
+- token_list_t m_tokens
+- logger_ptr_t m_logger
+- std::shared_ptr<Memory> m_memory
+- std::shared_ptr<ExpressionParser> m_expression_parser
+- ControlDirectiveParser m_control_parser
+- ParseContainerResult parse_container(node_list_t&, const_token_list_it_t, bool&)
++ std::unique_ptr<ContainerNode> parse()
+}
+
+class ControlDirectiveParser {
+- token_list_t m_tokens
+- logger_ptr_t m_logger
+- std::shared_ptr<ExpressionParser> m_expression_parser
+- const_token_list_it_t parse_if_header(node_list_t&, const_token_list_it_t, bool)
+- const_token_list_it_t parse_for_header(node_list_t&, const_token_list_it_t, bool)
+- const_token_list_it_t parse_statements(node_list_t&, const_token_list_it_t)
++ ControlDirectiveParserResult parse(node_list_t&, const_token_list_it_t, IfNode*)
+}
+Parser *-- "1" ControlDirectiveParser
+
+class ExpressionParser {
+- token_list_t m_tokens
+- logger_ptr_t m_logger
+- std::shared_ptr<Memory> m_memory
+- void check_variable_type(ExprNode*)
+- void create_literal_operand_node(operand_stack_t&, const Token*)
+- void create_operator_node(operand_stack_t&, BinOperator, Position)
+- bool is_subscript_range(const_token_list_it_t, const_token_list_it_t)
+- const_token_list_it_t handle_subscript_operand(operand_stack_t&, const_token_list_it_t)
+- const_token_list_it_t handle_identifier(operand_stack_t&, const_token_list_it_t)
+- const_token_list_it_t handle_length_operator(operand_stack_t&, const_token_list_it_t)
++ std::unique_ptr<ExprNode> parse(const_token_list_it_t begin, const_token_list_it_t end);
+}
+Parser *-- "1" ExpressionParser
+ControlDirectiveParser *-- "1" ExpressionParser
+
+@enduml
+
+
+
+
+
+
+@startuml AST_controls
+
+abstract class Node {
+# logger_ptr_t m_logger
+# Position m_position
++ NodeType type()
++ ValidEvalSubResult eval(std::string&)
+}
+
+class ContainerNode {
+# std::vector<Node> m_body
+}
+Node <|-- ContainerNode
+ContainerNode o-- "1..*" Node
+
+class TextNode {
+- std::string m_text
++ void trim_left()
++ void trim_right()
+}
+Node <|-- TextNode
+
+class BreakNode
+Node <|-- BreakNode
+
+class ContinueNode
+Node <|-- ContinueNode
+
+class ForNode {
+- std::unique_ptr<ExprNode> m_init
+- std::unique_ptr<ExprNode> m_condition
+- std::unique_ptr<ExprNode> m_step
+}
+ContainerNode <|-- ForNode
+
+class IfNode {
+- std::unique_ptr<ExprNode> m_condition
+}
+ContainerNode <|-- IfNode
+
+@enduml
+
+
+
+
+
+@startuml AST_expressions
+
+abstract class Node {
+# logger_ptr_t m_logger
+# Position m_position
++ NodeType type()
++ ValidEvalSubResult eval(std::string&)
+}
+
+abstract class ExprNode {
+# bool m_is_silent
+# VarType m_inferred_type
++ bool get_int(std::int64_t&)
++ bool get_float(std::double_t&)
++ bool get_bool(bool&)
++ bool get_str(std::string&)
++ void infer_type()
++ VarType inferred_type()
++ bool is_silent()
+}
+Node <|-- ExprNode
+
+abstract class UnOpExprNode {
+# std::unique_ptr<ExprNode> m_operand
+}
+ExprNode <|-- UnOpExprNode
+UnOpExprNode *-- ExprNode
+
+class IntNode {
+- std::int64_t m_value
+}
+ExprNode <|-- IntNode
+
+class FloatNode {
+- std::double_t m_value
+}
+ExprNode <|-- FloatNode
+
+class BoolNode {
+- bool m_value
+}
+ExprNode <|-- BoolNode
+
+class StrNode {
+- std::string m_text
+}
+ExprNode <|-- StrNode
+
+class NilNode
+ExprNode <|-- NilNode
+
+class VarNode {
+- std::shared_ptr<Memory> m_memory
+}
+ExprNode <|-- VarNode
+
+class RangeNode {
+- std::unique_ptr<ExprNode> m_source
+- std::unique_ptr<ExprNode> m_begin
+- std::unique_ptr<ExprNode> m_end
+}
+ExprNode <|-- RangeNode
+RangeNode o-- ExprNode
+
+class LengthNode
+UnOpExprNode <|-- LengthNode
+
+class NotNode
+UnOpExprNode <|-- NotNode
+
+@enduml
+
+
+
+
+
+@startuml AST_binary_operator_expressions
+
+abstract class Node {
+# logger_ptr_t m_logger
+# Position m_position
++ NodeType type()
++ ValidEvalSubResult eval(std::string&)
+}
+
+abstract class ExprNode {
+# bool m_is_silent
+# VarType m_inferred_type
++ bool get_int(std::int64_t&)
++ bool get_float(std::double_t&)
++ bool get_bool(bool&)
++ bool get_str(std::string&)
++ void infer_type()
++ VarType inferred_type()
++ bool is_silent()
+}
+Node <|-- ExprNode
+
+abstract class BinOpExprNode {
+# std::unique_ptr<ExprNode> m_left
+# std::unique_ptr<ExprNode> m_eight
+}
+ExprNode <|-- BinOpExprNode
+BinOpExprNode o-- ExprNode
+
+class BoolBinOpExprNode_NodeType <<NodeType>>
+BinOpExprNode <|-- BoolBinOpExprNode_NodeType
+
+class AssignmentNode {
+- std::shared_ptr<Memory> m_memory
+}
+BinOpExprNode <|-- AssignmentNode
+
+class SumNode
+BinOpExprNode <|-- SumNode
+
+class SubtNode
+BinOpExprNode <|-- SubtNode
+
+class MultNode
+BinOpExprNode <|-- MultNode
+
+class DivNode
+BinOpExprNode <|-- DivNode
+
+class IntDivNode
+BinOpExprNode <|-- IntDivNode
+
+class ModNode
+BinOpExprNode <|-- ModNode
+
+class IndexNode {
+- std::shared_ptr<Memory> m_memory
+}
+BinOpExprNode <|-- IndexNode
+
+@enduml

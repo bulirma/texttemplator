@@ -276,19 +276,6 @@ const_token_list_it_t ExpressionParser::handle_identifier(operand_stack_t& opera
     return handle_subscript_operand(operands, token_it + 1);
 }
 
-const_token_list_it_t ExpressionParser::search_closing_parethesis(const_token_list_it_t token_it) {
-    ts_t stack_count = 0;
-    for (; token_it != m_tokens.end(); ++token_it) {
-        if (token_it->get()->type() == TokenType::PARENTH_OPEN) {
-            ++stack_count;
-        } else if (token_it->get()->type() == TokenType::PARENTH_CLOSE) {
-            if (stack_count == 0) { break; }
-            ++stack_count;
-        }
-    }
-    return token_it;
-}
-
 const_token_list_it_t ExpressionParser::handle_length_operator(operand_stack_t& operands,
                                                                const_token_list_it_t token_it) {
     const_token_list_it_t end;
@@ -303,7 +290,7 @@ const_token_list_it_t ExpressionParser::handle_length_operator(operand_stack_t& 
             end = token_it + 1;
             break;
         case TokenType::PARENTH_OPEN: {
-            end = search_closing_parethesis(token_it + 1);
+            end = find_closest_matching_close_parenthesis(m_tokens, token_it + 1);
             std::unique_ptr<ExprNode>&& operand_node = parse(token_it + 1, end);
             ++end;
             operands.push(std::move(operand_node));

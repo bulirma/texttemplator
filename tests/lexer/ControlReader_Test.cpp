@@ -39,7 +39,7 @@ bool compare_token_lists(const std::vector<std::unique_ptr<Token>>& tl1,
 TEST_CASE("Lexer Control Reader") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string nl(NEWLINE);
     std::string text =
@@ -112,12 +112,10 @@ TEST_CASE("Lexer Control Reader") {
     end.m_column = 6;
     end.m_line = 7;
     TextPosition position;
-    ControlReader reader(position, &generated_token_list, text, logger,
+    ControlReader reader(position, &generated_token_list, text, logger, NEWLINE,
                          default_directives.block_end(),
                          default_directives.expression_end());
     Environment env = reader.read();
-
-    //logger->info("got end position: {0} ({1}:{2})", position.m_index, position.m_line, position.m_column);
 
     REQUIRE(compare_positions(position, end));
     REQUIRE(env == Environment::TEXT);
@@ -128,7 +126,7 @@ TEST_CASE("Lexer Control Reader") {
 TEST_CASE("Lexer Control Reader: undefined token") {
     TemplateDirectives default_directives;
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("Test undefined logger");
-    logger->set_level(spdlog::level::trace);
+    logger->set_level(spdlog::level::warn);
 
     std::string text = "l[#l - 1] ~ ?";
     std::string l = "l";
@@ -147,7 +145,7 @@ TEST_CASE("Lexer Control Reader: undefined token") {
     end.m_column = 13;
     end.m_line = 1;
     TextPosition position;
-    ControlReader reader(position, &generated_token_list, text, logger,
+    ControlReader reader(position, &generated_token_list, text, logger, NEWLINE,
                          default_directives.block_end(),
                          default_directives.expression_end());
 

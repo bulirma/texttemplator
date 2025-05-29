@@ -4,7 +4,6 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/lexer/Common.h"
-#include "texttemplator/lexer/Token.h"
 #include "texttemplator/lexer/TokenType.h"
 
 
