@@ -71,7 +71,6 @@ NodeType VarNode::type() const {
 void VarNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {
     os << NodeTypeRepr[static_cast<ts_t>(type())] << PARENTH_OPEN;
     Node::print_header(os);
-    os << PIPE << VarTypeRepr[static_cast<ts_t>(m_inferred_type)] << PIPE;
     os << SPACE << TICK << m_memory->get_var_name(m_var_id) << TICK << PARENTH_CLOSE;
 }
 

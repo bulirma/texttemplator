@@ -2,6 +2,9 @@
 #define _TEXTTEMPLATOR_VARIABLE_H_
 
 
+#include <array>
+#include <string_view>
+
 #include "texttemplator/Alias.h"
 
 

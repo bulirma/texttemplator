@@ -41,7 +41,7 @@ TEST_CASE("Expression Parser") {
         logger->error(e.what());
     }
 
-    std::string structure = "assign([1:11]: var([1:4]|I| `result`) = assign([1:15]: var([1:13]|I| `a`) = assign([1:19]: var([1:17]|I| `b`) = mult([1:23]: int([1:21]: 3) * intdiv([1:38]: subt([1:33]: var([1:26]|I| `number`) - int([1:35]: 5)) // int([1:41]: 2))))))";
+    std::string structure = "assign([1:11]: var([1:4] `result`) = assign([1:15]: var([1:13] `a`) = assign([1:19]: var([1:17] `b`) = mult([1:23]: int([1:21]: 3) * intdiv([1:38]: subt([1:33]: var([1:26] `number`) - int([1:35]: 5)) // int([1:41]: 2))))))";
 
     
     std::stringstream ss;

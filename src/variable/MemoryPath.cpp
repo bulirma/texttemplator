@@ -47,7 +47,7 @@ void MemoryPathAssocNode::set_var_id_rec(
     try {
         ts_t pivot = name.substr(name_node).find(DOT_CHAR);
         if (pivot != std::string::npos) {
-            str_t node_name = name.substr(name_node, pivot - name_node);
+            str_t node_name = name.substr(name_node, pivot);
             auto it = m_children.find(node_name);
             if (it == m_children.end()) {
                 m_memory_ptr->new_assoc_var_id(this, node_name);
@@ -58,7 +58,7 @@ void MemoryPathAssocNode::set_var_id_rec(
                 it = m_children.find(node_name);
             }
             MemoryPathAssocNode* node = dynamic_cast<MemoryPathAssocNode*>(it->second.get());
-            node->set_var_id_rec(name, pivot + 1, var_id, deleted_var_ids);
+            node->set_var_id_rec(name, name_node + pivot + 1, var_id, deleted_var_ids);
             return;
         }
         str_t leaf_name = name.substr(name_node);

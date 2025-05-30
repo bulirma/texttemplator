@@ -58,7 +58,7 @@ int main() {
     file.close();
 
     std::shared_ptr<spdlog::logger> logger = spdlog::stdout_logger_st("logger");
-    logger->set_level(spdlog::level::warn);
+    logger->set_level(spdlog::level::trace);
 
     TextTemplate list_template(logger);
 

@@ -43,15 +43,15 @@ TEST_CASE("Control Directive Parser: no end") {
     }
 
     std::string structure =
-        "assign([2:7]: var([2:5]|B| `a`) = bool([2:9]: true))" + nl +
-        "assign([3:7]: var([3:5]|B| `b`) = bool([3:9]: true))" + nl +
-        "assign([4:7]: var([4:5]|B| `c`) = bool([4:9]: true))" + nl +
-        "if([5:5] (var([5:9]|B| `a`))" + nl +
-        "    assign([6:11]: var([6:9]|I| `x`) = int([6:13]: 1))," + nl +
+        "assign([2:7]: var([2:5] `a`) = bool([2:9]: true))" + nl +
+        "assign([3:7]: var([3:5] `b`) = bool([3:9]: true))" + nl +
+        "assign([4:7]: var([4:5] `c`) = bool([4:9]: true))" + nl +
+        "if([5:5] (var([5:9] `a`))" + nl +
+        "    assign([6:11]: var([6:9] `x`) = int([6:13]: 1))," + nl +
         "else" + nl +
-        "    if([7:12] (var([7:16]|B| `b`))" + nl +
-        "        if([8:9] (var([8:13]|B| `a`))" + nl +
-        "            assign([9:15]: var([9:13]|I| `x`) = int([9:17]: 2))," + nl +
+        "    if([7:12] (var([7:16] `b`))" + nl +
+        "        if([8:9] (var([8:13] `a`))" + nl +
+        "            assign([9:15]: var([9:13] `x`) = int([9:17]: 2))," + nl +
         "        )," + nl +
         "    else" + nl +
         "        container([12:5]" + nl +
@@ -121,9 +121,9 @@ TEST_CASE("Control Directive Parser: end") {
     }
 
     std::string structure =
-        "assign([2:7]: var([2:5]|B| `a`) = bool([2:9]: true))" + nl +
-        "assign([3:7]: var([3:5]|B| `b`) = bool([3:9]: true))" + nl +
-        "assign([4:7]: var([4:5]|B| `c`) = bool([4:9]: true))" + nl;
+        "assign([2:7]: var([2:5] `a`) = bool([2:9]: true))" + nl +
+        "assign([3:7]: var([3:5] `b`) = bool([3:9]: true))" + nl +
+        "assign([4:7]: var([4:5] `c`) = bool([4:9]: true))" + nl;
     
     std::shared_ptr<Memory> memory = std::make_shared<Memory>();
 

@@ -8,6 +8,7 @@
 #include "texttemplator/Alias.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 #include "texttemplator/ast/node/Node.h"
+#include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/ast/node/VarNode.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/exception/RuntimeException.h"
@@ -115,7 +116,16 @@ ts_t IndexNode::get_var_id() const {
 
 void IndexNode::infer_type() {
     BinOpExprNode::infer_type();
-    if (m_left->type() != NodeType::VAR) { return; }
+    NodeType left_node_type = m_left->type();
+    switch (left_node_type) {
+        case NodeType::VAR:
+        case NodeType::INDEX:
+        case NodeType::RANGE:
+        case NodeType::STR:
+            break;
+        default:
+            return;
+    }
     VarType left_type = m_left->inferred_type();
     if (left_type == VarType::ASSOC_ARR) {
         str_t varname;
@@ -142,7 +152,13 @@ void IndexNode::infer_type() {
             default:
                 return;
         }
-        Variable* left_var = dynamic_cast<VarNode*>(m_left.get())->get_var();
+        Variable* left_var;
+        if (left_node_type == NodeType::VAR) {
+            left_var = dynamic_cast<VarNode*>(m_left.get())->get_var();
+        } else /* NodeType::INDEX */ {
+            ts_t assoc_var_id = dynamic_cast<IndexNode*>(m_left.get())->get_var_id();
+            left_var = m_memory->get_var(assoc_var_id);
+        }
         AssocArrVariable* left_assoc = dynamic_cast<AssocArrVariable*>(left_var);
         Variable* var = m_memory->get_var(left_assoc->get_var_id(varname));
         m_inferred_type = var->type();

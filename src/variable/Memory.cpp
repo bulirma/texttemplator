@@ -1,10 +1,8 @@
 #include "texttemplator/variable/Memory.h"
 
 #include <algorithm>
-#include <iostream>
 #include <memory>
 #include <new>
-#include <ostream>
 #include <vector>
 
 #include "texttemplator/exception/MemoryException.h"

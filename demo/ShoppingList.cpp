@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
 
     std::filesystem::path bin_path(argv[0]);
     
-    std::ifstream file(std::string(bin_path.parent_path()) + "/shopping-list.html");
+    std::ifstream file(bin_path.parent_path().string() + "/shopping-list.html");
     if (!file) {
         std::cerr << "cannot open the file" << std::endl;
         return 1;

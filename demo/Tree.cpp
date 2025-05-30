@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
 
     std::filesystem::path bin_path(argv[0]);
     
-    std::ifstream file(std::string(bin_path.parent_path()) + "/tree.handlebars");
+    std::ifstream file(bin_path.parent_path().string() + "/tree.handlebars");
     if (!file) {
         std::cerr << "cannot open the file" << std::endl;
         return 1;

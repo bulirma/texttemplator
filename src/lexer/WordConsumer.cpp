@@ -22,7 +22,7 @@ TokenType WordConsumer::consume(TextPosition& position) {
             ts_t supposive_end = position.m_index + length;
             if (substr_eq(std::string(text_token.first), m_text, position.m_index, supposive_end)) {
                 if (text_token.second != TokenType::COMMENT_LINE) {
-                    std::unique_ptr<Token>&& token = text_token.second == TokenType::BOOL_LIT ?
+                    std::unique_ptr<Token> token = text_token.second == TokenType::BOOL_LIT ?
                         std::make_unique<BoolLitToken>(position.m_line, position.m_column, text_token.first == TRUE) :
                         std::make_unique<Token>(text_token.second, position.m_line, position.m_column);
                     m_token_list_ptr->push_back(std::move(token));
