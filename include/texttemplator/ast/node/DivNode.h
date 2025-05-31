@@ -20,7 +20,7 @@ public:
     bool get_int(i64_t& number) const override;
     bool get_float(dbl_t& number) const override;
 
-    void infer_type() override;
+    VarType value_type() const override;
 
     NodeType type() const override;
 };

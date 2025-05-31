@@ -2,6 +2,7 @@
 #define _TEXTTEMPLATOR_MESSAGE_H_
 
 
+constexpr char RUNTIME_EXCEPTION[]                      = "Runtime exception";
 constexpr char PARSE_EXCEPTION[]                        = "Parse exception";
 constexpr char MEMORY_EXCEPTION[]                       = "Memory exception";
 constexpr char TOKENZATION_ERROR[]                      = "Tokenization error";
@@ -45,6 +46,7 @@ constexpr char LEFT_OPERAND_UNASSIGNABLE_MSG[]          = "Cannot assign to left
 constexpr char INVALID_TOKEN_MSG[]                      = "Invalid token";
 constexpr char VAR_EXPECTED_AS_ASSIGN_IDX_TARGET_MSG[]  = "Indexed token of assignment target must be a variable";
 constexpr char IDX_VAR_MUST_BE_ASSOC_MSG[]              = "Indexed varible must be associative array";
+constexpr char INVALID_EXPRESSION_MSG[]                 = "Expression is not valid (bad operation)";
 constexpr char UNDEFINED_TYPE_MSG[]                     = "Undefined type (inferation failed)";
 constexpr char VALUE_NOT_AVAILABLE_MSG[]                = "Value not available";
 constexpr char NOT_STRFIABLE_MSG[]                      = "Given type is not stringifiable";

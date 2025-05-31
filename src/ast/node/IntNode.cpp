@@ -19,8 +19,8 @@ bool IntNode::get_float(dbl_t& number) const {
     return true;
 }
 
-void IntNode::infer_type() {
-    m_inferred_type = VarType::INT;
+VarType IntNode::value_type() const {
+    return VarType::INT;
 }
 
 NodeType IntNode::type() const {

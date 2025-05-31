@@ -14,7 +14,7 @@ public:
 
     bool get_bool(bool& value) const override;
 
-    void infer_type() override;
+    VarType value_type() const override;
 
     virtual void print_tree(std::ostream& os, ts_t indent_level = 0) const override;
 

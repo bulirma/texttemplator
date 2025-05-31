@@ -83,28 +83,6 @@ void ExpressionParser::create_literal_operand_node(operand_stack_t& operands,
     }
 }
 
-void ExpressionParser::check_variable_type(ExprNode* node) {
-    if (node->type() == NodeType::VAR) {
-        VarNode* varnode = dynamic_cast<VarNode*>(node);
-        varnode->infer_type();
-        if (varnode->inferred_type() == VarType::NIL) {
-            throw ParseException::parsing_error_operator_does_not_accept_nil(node->position());
-        }
-        return;
-    }
-    if (node->type() == NodeType::INDEX) {
-        IndexNode* indexnode = dynamic_cast<IndexNode*>(node);
-        indexnode->infer_type();
-        if (indexnode->inferred_type() == VarType::NIL) {
-            throw ParseException::parsing_error_operator_does_not_accept_nil(node->position());
-        }
-        return;
-    }
-    if (node->type() == NodeType::NIL) {
-        throw ParseException::parsing_error_operator_does_not_accept_nil(node->position());
-    }
-}
-
 void ExpressionParser::create_operator_node(operand_stack_t& operands, BinOperator op, Position position) {
     std::unique_ptr<BinOpExprNode>&& operator_node = nullptr;
     try {
@@ -185,10 +163,6 @@ void ExpressionParser::create_operator_node(operand_stack_t& operands, BinOperat
             operator_node->m_left->type() != NodeType::INDEX) {
             throw ParseException::parsing_error_left_operand_unassignable(operator_node->position());
         }
-        operator_node->infer_type();
-    } else if (!accepts_nil(op)) {
-        check_variable_type(operator_node->m_left.get());
-        check_variable_type(operator_node->m_right.get());
     }
     operands.push(std::move(operator_node));
 }
@@ -211,13 +185,13 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
     Position allocation_position = Position::from_token(*(token_it->get()));
     try {
         while (token_it->get()->type() == TokenType::BRACKET_OPEN) {
+            allocation_position = Position::from_token(*(token_it->get()));
             if (operands.empty()) {
                 throw ParseException::expression_parsing_error_missing_operand(
                     Position::from_token(*(token_it->get())));
             }
             std::unique_ptr<ExprNode> source_node = std::move(operands.top());
             operands.pop();
-            source_node->infer_type();
             const_token_list_it_t end = find_closest_matching_close_bracket(m_tokens, token_it + 1);
             if (end == m_tokens.end()) {
                 throw ParseException::expression_parsing_error_missing_closing_bracket(allocation_position);
@@ -234,8 +208,6 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                 if (end_node == nullptr) {
                     end_node = std::make_unique<NilNode>(m_logger, allocation_position);
                 }
-                begin_node->infer_type();
-                end_node->infer_type();
                 operands.push(std::make_unique<RangeNode>(m_logger, allocation_position,
                     std::move(source_node), std::move(begin_node), std::move(end_node)));
             } else {
@@ -243,9 +215,9 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                 if (index_node == nullptr) {
                     throw ParseException::expression_parsing_error_missing_subscript_operand(allocation_position);
                 }
-                index_node->infer_type();
-                operands.push(std::make_unique<IndexNode>(m_logger, allocation_position, m_memory,
-                    std::move(source_node), std::move(index_node)));
+                std::unique_ptr<IndexNode> index_expr_node = std::make_unique<IndexNode>(
+                    m_logger, allocation_position, m_memory, std::move(source_node), std::move(index_node));
+                operands.push(std::move(index_expr_node));
             }
             token_it = end + 1;
         }
@@ -389,10 +361,6 @@ std::unique_ptr<ExprNode> ExpressionParser::parse(const_token_list_it_t begin, c
     operands.pop();
     if (!operands.empty()) {
         throw ParseException::expression_parsing_error_unused_operands(operands.top().get()->position());
-    }
-
-    if (root_node->inferred_type() == VarType::UNDEFINED) {
-        root_node->infer_type();
     }
 
     return root_node;

@@ -2,6 +2,7 @@
 
 #include "texttemplator/Alias.h"
 #include "texttemplator/Util.h"
+#include "texttemplator/ast/node/IndexNode.h"
 #include "texttemplator/variable/Variable.h"
 
 
@@ -14,6 +15,12 @@ MultNode::MultNode(logger_ptr_t logger,
         BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
 
 bool MultNode::get_int(i64_t& number) const {
+    if (m_left->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_left.get())->init();
+    }
+    if (m_right->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_right.get())->init();
+    }
     i64_t left, right;
     bool la = m_left->get_int(left);
     bool ra = m_right->get_int(right);
@@ -25,6 +32,12 @@ bool MultNode::get_int(i64_t& number) const {
 }
 
 bool MultNode::get_float(dbl_t& number) const {
+    if (m_left->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_left.get())->init();
+    }
+    if (m_right->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_right.get())->init();
+    }
     dbl_t left, right;
 
     // implicit conversion for int as well
@@ -39,6 +52,12 @@ bool MultNode::get_float(dbl_t& number) const {
 }
 
 bool MultNode::get_str(str_t& text) const {
+    if (m_left->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_left.get())->init();
+    }
+    if (m_right->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_right.get())->init();
+    }
     str_t t;
     i64_t n;
     if (m_left->get_str(t) && m_right->get_int(n)) {
@@ -52,34 +71,27 @@ bool MultNode::get_str(str_t& text) const {
     return false;
 }
 
-void MultNode::infer_type() {
-    BinOpExprNode::infer_type();
-    VarType left_type = m_left->inferred_type();
-    VarType right_type = m_right->inferred_type();
+VarType MultNode::value_type() const {
+    VarType left_type = m_left->value_type();
+    VarType right_type = m_right->value_type();
     if (left_type == VarType::INT) {
         if (right_type == VarType::INT) {
-            m_inferred_type = VarType::INT;
-            return;
+            return VarType::INT;
         }
         if (right_type == VarType::FLOAT) {
-            m_inferred_type = VarType::FLOAT;
-            return;
+            return VarType::FLOAT;
         }
         if (right_type == VarType::STRING) {
-            m_inferred_type = VarType::STRING;
-            return;
+            return VarType::STRING;
         }
-        return;
-    }
-    if (left_type == VarType::FLOAT) {
+    } else if (left_type == VarType::FLOAT) {
         if (right_type == VarType::INT || right_type == VarType::FLOAT) {
-            m_inferred_type = VarType::FLOAT;
+            return VarType::FLOAT;
         }
-        return;
+    } else if (left_type == VarType::STRING && right_type == VarType::INT) {
+        return VarType::STRING;
     }
-    if (left_type == VarType::STRING && right_type == VarType::INT) {
-        m_inferred_type = VarType::STRING;
-    }
+    throw RuntimeException::type_error_invalid_expression(m_position);
 }
 
 NodeType MultNode::type() const {

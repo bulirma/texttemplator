@@ -15,24 +15,14 @@ class IndexNode: public BinOpExprNode {
 private:
     std::shared_ptr<Memory> m_memory;
 
-    //AssocArrVariable* m_memory;
-    //Variable* m_variable_ptr;
     AssocArrVariable* get_left_assoc() const;
 
 public:
-    //IndexNode(AssocArrVariable* memory,
-    //          std::unique_ptr<ExprNode>&& left,
-    //          std::unique_ptr<ExprNode>&& right);
     IndexNode(logger_ptr_t logger,
               Position position,
               std::shared_ptr<Memory> memory,
               std::unique_ptr<ExprNode>&& left,
               std::unique_ptr<ExprNode>&& right);
-
-    //bool is_intifiable() const override;
-    //bool is_floatifiable() const override;
-    //bool is_boolifiable() const override;
-    //bool is_stringifiable() const override;
 
     bool get_int(i64_t& number) const override;
     bool get_float(dbl_t& number) const override;
@@ -41,7 +31,9 @@ public:
 
     ts_t get_var_id() const;
 
-    void infer_type() override;
+    void init();
+
+    VarType value_type() const override;
 
     NodeType type() const override;
 

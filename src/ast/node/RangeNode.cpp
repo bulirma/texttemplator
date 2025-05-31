@@ -1,9 +1,9 @@
 #include "texttemplator/ast/node/RangeNode.h"
 
 #include <algorithm>
-#include <stdexcept>
 
 #include "texttemplator/Alias.h"
+#include "texttemplator/ast/node/IndexNode.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
 #include "texttemplator/variable/Variable.h"
@@ -17,6 +17,15 @@ RangeNode::RangeNode(logger_ptr_t logger,
     ExprNode(logger, position), m_source(std::move(source)), m_begin(std::move(begin)), m_end(std::move(end)) {}
 
 bool RangeNode::get_str(str_t& text) const {
+    if (m_source->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_source.get())->init();
+    }
+    if (m_begin->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_begin.get())->init();
+    }
+    if (m_end->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_end.get())->init();
+    }
     str_t source;
     i64_t begin, end;
 
@@ -24,7 +33,7 @@ bool RangeNode::get_str(str_t& text) const {
     if (!sa) { return false; }
     bool ba = m_begin->get_int(begin);
     if (!ba) { return false; }
-    if (m_end->inferred_type() == VarType::NIL) {
+    if (m_end->value_type() == VarType::NIL) {
         end = source.size();
     } else {
         bool ea = m_end->get_int(end);
@@ -52,29 +61,20 @@ bool RangeNode::get_str(str_t& text) const {
     return true;
 }
 
-void RangeNode::infer_type() {
-    if (m_source == nullptr || m_begin == nullptr || m_end == nullptr) {
-        throw std::logic_error("when inferring type, the subnodes have to exist");
+VarType RangeNode::value_type() const {
+    VarType source_type = m_source->value_type();
+    VarType begin_type = m_begin->value_type();
+    VarType end_type = m_end->value_type();
+    if (source_type != VarType::STRING) {
+        throw RuntimeException::type_error_invalid_expression(m_position);
     }
-    if (m_source->inferred_type() == VarType::UNDEFINED) {
-        m_source->infer_type();
+    if (begin_type != VarType::INT) {
+        throw RuntimeException::type_error_invalid_expression(m_position);
     }
-    if (m_begin->inferred_type() == VarType::UNDEFINED) {
-        m_begin->infer_type();
+    if (end_type != VarType::INT && end_type != VarType::NIL) {
+        throw RuntimeException::type_error_invalid_expression(m_position);
     }
-    if (m_end->inferred_type() == VarType::UNDEFINED) {
-        m_end->infer_type();
-    }
-    if (m_source->inferred_type() != VarType::STRING) {
-        return;
-    }
-    if (m_begin->inferred_type() != VarType::INT) {
-        return;
-    }
-    if (m_end->inferred_type() != VarType::INT && m_end->inferred_type() != VarType::NIL) {
-        return;
-    }
-    m_inferred_type = VarType::STRING;
+    return VarType::STRING;
 }
 
 NodeType RangeNode::type() const {

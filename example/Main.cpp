@@ -100,6 +100,8 @@ int main() {
 
     try {
         list_template.parse(content);
+        list_template.print_AST(std::cout);
+        std::cout << std::endl;
         std::string output = list_template.eval();
 
         std::cout << output;

@@ -15,7 +15,6 @@ class ExprNode: public Node {
 
 protected:
     bool m_is_silent;
-    VarType m_inferred_type;
 
     inline void set_silent(bool silent = true) {
         m_is_silent = silent;
@@ -23,7 +22,7 @@ protected:
 
 public:
     ExprNode(logger_ptr_t logger, Position position):
-        Node(logger, position), m_is_silent(false), m_inferred_type(VarType::UNDEFINED) {}
+        Node(logger, position), m_is_silent(false) {}
 
     inline void silence() {
         m_is_silent = true;
@@ -45,9 +44,11 @@ public:
         return false;
     }
 
+    virtual VarType value_type() const = 0;
+
     virtual bool get_str(str_t& text) const {
         bool available = false;
-        switch (m_inferred_type) {
+        switch (value_type()) {
             case VarType::INT: {
                 i64_t number;
                 available = get_int(number);
@@ -72,20 +73,11 @@ public:
         return available;
     }
 
-    virtual void infer_type() = 0;
-    inline VarType inferred_type() const {
-        return m_inferred_type;
-    }
-
-    VarType expr_type() const {
-        return m_inferred_type;
-    }
-
     ValidEvalSubResult eval(str_t& output) override {
         if (m_is_silent) { return ValidEvalSubResult::FINISHED; }
         str_t text;
         bool available = false;
-        switch (m_inferred_type) {
+        switch (value_type()) {
             case VarType::INT: {
                 i64_t number;
                 available = get_int(number);

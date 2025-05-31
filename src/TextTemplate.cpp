@@ -115,6 +115,10 @@ void TextTemplate::set_str(const std::string& name, const std::string& value) {
 //    set_str(_name, value);
 //}
 
+void TextTemplate::print_AST(std::ostream& os) const {
+    m_template_root->print_tree(os);
+}
+
 std::string TextTemplate::eval() {
     std::string output;
     m_template_root->eval(output);

@@ -33,7 +33,7 @@ public:
 
     Variable* get_var() const;
 
-    void infer_type() override;
+    VarType value_type() const override;
     
     NodeType type() const override;
 

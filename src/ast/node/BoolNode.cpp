@@ -11,8 +11,8 @@ bool BoolNode::get_bool(bool& value) const {
     return true;
 }
 
-void BoolNode::infer_type() {
-    m_inferred_type = VarType::BOOL;
+VarType BoolNode::value_type() const {
+    return VarType::BOOL;
 }
 
 void BoolNode::print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level) const {

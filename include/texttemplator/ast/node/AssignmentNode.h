@@ -8,6 +8,7 @@
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/node/VarNode.h"
 #include "texttemplator/variable/Memory.h"
+#include "texttemplator/variable/Variable.h"
 
 
 class AssignmentNode: public BinOpExprNode {
@@ -28,7 +29,7 @@ public:
     bool get_bool(bool& value) const override;
     bool get_str(str_t& text) const override;
 
-    void infer_type() override;
+    VarType value_type() const override;
 
     NodeType type() const override;
     ValidEvalSubResult eval(str_t& output) override;

@@ -2,7 +2,6 @@
 #define _TEXTTEMPLATOR_MOD_NODE_H_
 
 
-#include "texttemplator/ast/node/Node.h"
 #include "texttemplator/ast/parser/Parser.h"
 #include "texttemplator/ast/node/BinOpExprNode.h"
 
@@ -20,7 +19,7 @@ public:
 
     bool get_int(i64_t& number) const override;
 
-    void infer_type() override;
+    VarType value_type() const override;
 
     NodeType type() const override;
 };

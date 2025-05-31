@@ -10,13 +10,13 @@ class RuntimeException: public Exception {
 private:
     RuntimeException(const std::string& error, const std::string& message) {
         std::ostringstream oss;
-        fill_name(oss, PARSE_EXCEPTION, error);
+        fill_name(oss, RUNTIME_EXCEPTION, error);
         fill_content(oss, message);
         m_message = oss.str();
     }
 
     RuntimeException(const std::string& error, const Position& position, const std::string& message) {
-        handle_position_exception(PARSE_EXCEPTION, error, message, position, false);
+        handle_position_exception(RUNTIME_EXCEPTION, error, message, position, false);
     }
 
 public:
@@ -27,6 +27,10 @@ public:
 
     inline static RuntimeException type_error_indexed_var_must_be_assoc_array(const Position& position) {
         return RuntimeException(TYPE_ERROR, position, IDX_VAR_MUST_BE_ASSOC_MSG);
+    }
+    
+    inline static RuntimeException type_error_invalid_expression(const Position& position) {
+        return RuntimeException(TYPE_ERROR, position, INVALID_EXPRESSION_MSG);
     }
     
     inline static RuntimeException type_error_undefined_type(const Position& position) {

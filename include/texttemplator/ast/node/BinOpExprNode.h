@@ -27,18 +27,6 @@ public:
                   std::unique_ptr<ExprNode>&& right):
         ExprNode(logger, position), m_left(std::move(left)), m_right(std::move(right)) {}
 
-    virtual void infer_type() override {
-        if (m_left == nullptr || m_right == nullptr) {
-            throw std::logic_error("when inferring type, the subnodes have to exist");
-        }
-        if (m_left->inferred_type() == VarType::UNDEFINED) {
-            m_left->infer_type();
-        }
-        if (m_right->inferred_type() == VarType::UNDEFINED) {
-            m_right->infer_type();
-        }
-    }
-
     virtual void print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level = 0) const override {
         std::string op;
         switch (type()) {

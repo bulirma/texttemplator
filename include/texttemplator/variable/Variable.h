@@ -8,10 +8,10 @@
 #include "texttemplator/Alias.h"
 
 
-enum class VarType { UNDEFINED, INT, FLOAT, BOOL, STRING, ASSOC_ARR, NIL };
+enum class VarType { INT, FLOAT, BOOL, STRING, ASSOC_ARR, NIL };
 
 constexpr std::array<std::string_view, static_cast<std::size_t>(VarType::NIL) + 1> VarTypeRepr = {
-    "U", "I", "F", "B", "S", "A", "N"
+    "I", "F", "B", "S", "A", "N"
 };
 
 class Variable {

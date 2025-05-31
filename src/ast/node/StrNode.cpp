@@ -2,6 +2,7 @@
 
 #include "texttemplator/ast/node/Node.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
+#include "texttemplator/variable/Variable.h"
 
 
 StrNode::StrNode(logger_ptr_t logger, Position position, const str_t& value):
@@ -12,8 +13,8 @@ bool StrNode::get_str(str_t& text) const {
     return true;
 }
 
-void StrNode::infer_type() {
-    m_inferred_type = VarType::STRING;
+VarType StrNode::value_type() const {
+    return VarType::STRING;
 }
 
 NodeType StrNode::type() const {

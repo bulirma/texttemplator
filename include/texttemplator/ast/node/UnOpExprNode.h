@@ -18,15 +18,6 @@ public:
                  Position position,
                  std::unique_ptr<ExprNode>&& operand): ExprNode(logger, position), m_operand(std::move(operand)) {}
 
-    virtual void infer_type() override {
-        if (m_operand == nullptr) {
-            throw std::logic_error("when inferring type, the subnodes have to exist");
-        }
-        if (m_operand->inferred_type() == VarType::UNDEFINED) {
-            m_operand->infer_type();
-        }
-    }
-
     virtual void print_tree(std::ostream& os, [[maybe_unused]] ts_t indent_level = 0) const override {
         std::string op;
         switch (type()) {

@@ -44,76 +44,8 @@ bool AssignmentNode::get_str(str_t& text) const {
     return m_right->get_str(text);
 }
 
-void AssignmentNode::infer_type() {
-    if (m_right->inferred_type() == VarType::UNDEFINED) {
-        m_right->infer_type();
-    }
-    VarNode* left = nullptr;
-    IndexNode* left_indexnode = nullptr;
-    if (m_left->type() == NodeType::VAR) {
-        left = dynamic_cast<VarNode*>(m_left.get()); 
-        left->infer_type();
-    } else if (m_left->type() == NodeType::INDEX) {
-        left_indexnode = dynamic_cast<IndexNode*>(m_left.get()); 
-        if (left_indexnode->m_left->type() != NodeType::VAR) {
-            throw RuntimeException::type_error_var_expected_as_assignment_indexed_target(m_position);
-        }
-        VarNode* left_var = dynamic_cast<VarNode*>(left_indexnode->m_left.get());
-        //if (left_var->inferred_type() == VarType::NIL || left_var->inferred_type() == VarType::UNDEFINED) {
-        if (left_var->inferred_type() == VarType::NIL) {
-            m_memory->change_to_assoc_var(left_var->var_id());
-            left_var->m_inferred_type = VarType::ASSOC_ARR;
-        } else if (left_var->inferred_type() != VarType::ASSOC_ARR) {
-            throw RuntimeException::type_error_indexed_var_must_be_assoc_array(m_position);
-        }
-    } else {
-        throw std::logic_error("Left node of an assignment can be either VarNode or IndexNode");
-    }
-    m_left->infer_type();
-    VarType left_value_type = m_left->inferred_type();
-    VarType right_value_type = m_right->inferred_type();
-    ts_t var_id = left != nullptr ? left->var_id() : left_indexnode->get_var_id();
-    if ((left != nullptr && left_value_type == VarType::NIL) || left_value_type != right_value_type) {
-        std::unique_ptr<Variable>&& variable = nullptr;
-        switch (right_value_type) {
-            case VarType::INT:
-                variable = std::make_unique<IntVariable>(var_id);
-                break;
-            case VarType::FLOAT:
-                variable = std::make_unique<FloatVariable>(var_id);
-                break;
-            case VarType::BOOL:
-                variable = std::make_unique<BoolVariable>(var_id);
-                break;
-            case VarType::STRING:
-                variable = std::make_unique<StrVariable>(var_id);
-                break;
-            case VarType::ASSOC_ARR: {
-                if (m_right->type() == NodeType::VAR) {
-                    VarNode* right = dynamic_cast<VarNode*>(m_right.get());
-                    left->m_var_id = right->var_id();
-                } else {
-                    IndexNode* right = dynamic_cast<IndexNode*>(m_right.get());
-                    left->m_var_id = right->get_var_id();
-                }
-                break;
-            }
-            case VarType::NIL:
-                if (left_value_type == VarType::NIL) {
-                    break;
-                }
-                variable = std::make_unique<NilVariable>(var_id);
-                break;
-            case VarType::UNDEFINED:
-                throw RuntimeException::type_error_undefined_type(m_position);
-                break;
-        }
-        if (variable != nullptr) {
-            m_memory->set_var(var_id, std::move(variable));
-        }
-    }
-    m_inferred_type = right_value_type;
-    m_left->m_inferred_type = m_inferred_type;
+VarType AssignmentNode::value_type() const {
+    return m_right->value_type();
 }
 
 NodeType AssignmentNode::type() const {
@@ -133,19 +65,18 @@ ValidEvalSubResult AssignmentNode::eval(str_t& output) {
             throw RuntimeException::type_error_var_expected_as_assignment_indexed_target(m_position);
         }
         VarNode* left_var = dynamic_cast<VarNode*>(left_indexnode->m_left.get());
-        //if (left_var->inferred_type() == VarType::NIL || left_var->inferred_type() == VarType::UNDEFINED) {
-        if (left_var->inferred_type() == VarType::NIL) {
+        VarType left_var_type = left_var->value_type();
+        if (left_var_type == VarType::NIL) {
             m_memory->change_to_assoc_var(left_var->var_id());
-            left_var->m_inferred_type = VarType::ASSOC_ARR;
-        } else if (left_var->inferred_type() != VarType::ASSOC_ARR) {
+        } else if (left_var_type != VarType::ASSOC_ARR) {
             throw RuntimeException::type_error_indexed_var_must_be_assoc_array(m_position);
         }
     } else {
         throw std::logic_error("Left node of an assignment can be either VarNode or IndexNode");
     }
 
-    VarType left_value_type = m_left->inferred_type();
-    VarType right_value_type = m_right->inferred_type();
+    VarType left_value_type = m_left->value_type();
+    VarType right_value_type = m_right->value_type();
     ts_t var_id = left != nullptr ? left->var_id() : left_indexnode->get_var_id();
     if (left_value_type != right_value_type) {
         std::unique_ptr<Variable>&& variable = nullptr;
@@ -200,9 +131,6 @@ ValidEvalSubResult AssignmentNode::eval(str_t& output) {
                 variable = std::make_unique<NilVariable>(var_id);
                 break;
             }
-            case VarType::UNDEFINED:
-                throw RuntimeException::type_error_undefined_type(m_position);
-                break;
         }
         m_memory->set_var(var_id, std::move(variable));
     } else {
@@ -259,9 +187,6 @@ ValidEvalSubResult AssignmentNode::eval(str_t& output) {
             }
             case VarType::NIL:
                 // should just pass
-                break;
-            case VarType::UNDEFINED:
-                throw RuntimeException::type_error_undefined_type(m_position);
                 break;
         }
     }

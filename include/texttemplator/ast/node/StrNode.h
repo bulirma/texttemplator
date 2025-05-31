@@ -16,7 +16,7 @@ public:
 
     bool get_str(str_t& text) const override;
 
-    void infer_type() override;
+    VarType value_type() const override;
 
     NodeType type() const override;
 

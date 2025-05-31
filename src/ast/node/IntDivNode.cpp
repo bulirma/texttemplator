@@ -1,6 +1,8 @@
 #include "texttemplator/ast/node/IntDivNode.h"
 
+#include "texttemplator/ast/node/IndexNode.h"
 #include "texttemplator/exception/RuntimeException.h"
+#include "texttemplator/variable/Variable.h"
 
 
 IntDivNode::IntDivNode(logger_ptr_t logger, Position position): BinOpExprNode(logger, position) {}
@@ -12,6 +14,12 @@ IntDivNode::IntDivNode(logger_ptr_t logger,
     BinOpExprNode(logger, position, std::move(left), std::move(right)) {}
 
 bool IntDivNode::get_int(i64_t& number) const {
+    if (m_left->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_left.get())->init();
+    }
+    if (m_right->type() == NodeType::INDEX) {
+        dynamic_cast<IndexNode*>(m_right.get())->init();
+    }
     dbl_t left, right;
 
     // implicit conversion for int as well
@@ -28,15 +36,15 @@ bool IntDivNode::get_int(i64_t& number) const {
     return false;
 }
 
-void IntDivNode::infer_type() {
-    BinOpExprNode::infer_type();
-    VarType left_type = m_left->inferred_type();
-    VarType right_type = m_right->inferred_type();
+VarType IntDivNode::value_type() const {
+    VarType left_type = m_left->value_type();
+    VarType right_type = m_right->value_type();
     if (left_type == VarType::INT || left_type == VarType::FLOAT) {
         if (right_type == VarType::INT || right_type == VarType::FLOAT) {
-            m_inferred_type = VarType::INT;
+            return VarType::INT;
         }
     }
+    throw RuntimeException::type_error_invalid_expression(m_position);
 }
 
 NodeType IntDivNode::type() const {

@@ -13,8 +13,8 @@ bool FloatNode::get_float(dbl_t& number) const {
     return true;
 }
 
-void FloatNode::infer_type() {
-    m_inferred_type = VarType::FLOAT;
+VarType FloatNode::value_type() const {
+    return VarType::FLOAT;
 }
 
 NodeType FloatNode::type() const {

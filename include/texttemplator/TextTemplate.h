@@ -2,6 +2,7 @@
 #define _TEXTTEMPLATOR_TEXTTEMPLATE_H_
 
 
+#include <ostream>
 #include <string>
 
 
@@ -48,6 +49,8 @@ public:
 
     //std::optional<std::string> get_str(const std::string&& name);
     //void set_str(const std::string&& name, const std::string& value);
+    
+    void print_AST(std::ostream& os) const;
 
     std::string eval();
 };
