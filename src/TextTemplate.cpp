@@ -64,7 +64,7 @@ void TextTemplate::set_float(const std::string& name, dbl_t value) {
 
 std::optional<std::string> TextTemplate::get_str(const std::string& name) {
     Variable* var = m_memory->get_var(name);
-    if (var->type() == VarType::FLOAT) {
+    if (var->type() == VarType::STRING) {
         std::string value = dynamic_cast<StrVariable*>(var)->value();
         return value;
     }

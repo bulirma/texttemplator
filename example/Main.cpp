@@ -95,12 +95,13 @@ int main() {
         list_template.set_str(name_name, first);
         ++items;
     }
+
     listfile.close();
     list_template.set_int("items.count", items);
 
     try {
         list_template.parse(content);
-        list_template.print_AST(std::cout);
+        //list_template.print_AST(std::cout);
         std::cout << std::endl;
         std::string output = list_template.eval();
 

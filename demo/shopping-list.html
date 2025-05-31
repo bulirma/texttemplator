@@ -31,7 +31,7 @@
         <ul>
             {[ for (i = 0, i < items['count'], i = i + 1) ]}
                 {[- item = items[i] ]}
-                <li data-"{{ item['customer'] }}">
+                <li data-customer="{{ item['customer'] }}">
                     <span style="background-color:#{{ item['customer_color'] }};">{{ item['customer'][:customer_l] }}</span>
                     <span>{{ item['name'] }}</span>
                     <button>Obtained</button>

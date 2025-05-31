@@ -150,6 +150,12 @@ void Memory::change_to_assoc_var(ts_t id) {
     m_memory[id] = std::make_unique<AssocArrVariable>(this, assoc_node, id);
 }
 
+void Memory::assign_assoc_var(ts_t target_id, ts_t source_id) {
+    Variable* source = get_var(source_id);
+    AssocArrVariable* source_assoc = dynamic_cast<AssocArrVariable*>(source);
+    set_var(target_id, std::make_unique<AssocArrVariable>(this, source_assoc->m_memory_node, target_id));
+}
+
 void Memory::new_int_var(const str_t& name, i64_t value) {
     try {
         set_var(name, std::make_unique<IntVariable>(m_id_counter, value));

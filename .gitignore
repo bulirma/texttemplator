@@ -1,6 +1,7 @@
 build/
 .cache/
 cmake_lists/
+demo/demo-*
 breakpoints.txt
 compile_commands.json
 note.txt

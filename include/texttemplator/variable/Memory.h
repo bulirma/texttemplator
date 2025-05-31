@@ -32,6 +32,7 @@ public:
     void set_var(const str_t& name, std::unique_ptr<Variable>&& var);
 
     void change_to_assoc_var(ts_t id);
+    void assign_assoc_var(ts_t target_id, ts_t source_id);
 
     void new_int_var(const str_t& name, i64_t value);
     void new_float_var(const str_t& name, dbl_t value);

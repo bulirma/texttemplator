@@ -118,13 +118,15 @@ ValidEvalSubResult AssignmentNode::eval(str_t& output) {
                 break;
             }
             case VarType::ASSOC_ARR: {
+                ts_t right_id;
                 if (m_right->type() == NodeType::VAR) {
                     VarNode* right = dynamic_cast<VarNode*>(m_right.get());
-                    left->m_var_id = right->var_id();
+                    right_id = right->var_id();
                 } else {
                     IndexNode* right = dynamic_cast<IndexNode*>(m_right.get());
-                    left->m_var_id = right->get_var_id();
+                    right_id = right->get_var_id();
                 }
+                m_memory->assign_assoc_var(left->m_var_id, right_id);
                 break;
             }
             case VarType::NIL: {
@@ -132,7 +134,9 @@ ValidEvalSubResult AssignmentNode::eval(str_t& output) {
                 break;
             }
         }
-        m_memory->set_var(var_id, std::move(variable));
+        if (variable != nullptr) {
+            m_memory->set_var(var_id, std::move(variable));
+        }
     } else {
         switch (right_value_type) {
             case VarType::INT: {
@@ -176,13 +180,15 @@ ValidEvalSubResult AssignmentNode::eval(str_t& output) {
                 break;
             }
             case VarType::ASSOC_ARR: {
+                ts_t right_id;
                 if (m_right->type() == NodeType::VAR) {
                     VarNode* right = dynamic_cast<VarNode*>(m_right.get());
-                    left->m_var_id = right->var_id();
+                    right_id = right->var_id();
                 } else {
                     IndexNode* right = dynamic_cast<IndexNode*>(m_right.get());
-                    left->m_var_id = right->get_var_id();
+                    right_id = right->get_var_id();
                 }
+                m_memory->assign_assoc_var(left->m_var_id, right_id);
                 break;
             }
             case VarType::NIL:

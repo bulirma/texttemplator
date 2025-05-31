@@ -75,6 +75,10 @@ public:
 
     ValidEvalSubResult eval(str_t& output) override {
         if (m_is_silent) { return ValidEvalSubResult::FINISHED; }
+        if (m_logger != nullptr) {
+            m_logger->debug("evaluating expression ({0}) at {1}:{2}",
+                            NodeTypeRepr[static_cast<ts_t>(type())] ,m_position.m_line, m_position.m_column);
+        }
         str_t text;
         bool available = false;
         switch (value_type()) {
