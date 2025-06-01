@@ -61,6 +61,7 @@ class ParseException {
 + {static} ParseException parsing_error_left_operand_unassignable(const Position&)
 + {static} ParseException parsing_error_missing_if_statement(const Position&)
 + {static} ParseException parsing_error_invalid_token(const Position&)
++ {static} ParseException parsing_error_required_condition_expression(const Position&)
 }
 Exception <|-- ParseException
 

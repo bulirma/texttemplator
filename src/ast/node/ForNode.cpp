@@ -37,7 +37,9 @@ void ForNode::print_tree(std::ostream& os, ts_t indent_level) const {
 ValidEvalSubResult ForNode::eval(str_t& output) {
     Node::log_begin_eval();
     str_t trash;
-    m_init->eval(trash);
+    if (m_init != nullptr) {
+        m_init->eval(trash);
+    }
 
     bool condition;
     bool ca = m_condition->get_bool(condition);
@@ -51,7 +53,9 @@ ValidEvalSubResult ForNode::eval(str_t& output) {
         if (result == ValidEvalSubResult::BREAK) {
             break;
         }
-        m_step->eval(trash);
+        if (m_init != nullptr) {
+            m_step->eval(trash);
+        }
         ca = m_condition->get_bool(condition);
         if (!ca) {
             throw RuntimeException::type_error_value_not_available(m_position);

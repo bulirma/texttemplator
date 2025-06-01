@@ -40,6 +40,9 @@ const_token_list_it_t ControlDirectiveParser::parse_if_header(node_list_t& conta
     }
 
     std::unique_ptr<ExprNode> condition_node = m_expression_parser->parse(begin + 1, condition_end);
+    if (condition_node == nullptr) {
+        throw ParseException::parsing_error_required_condition_expression(Position::from_token(*(begin->get())));
+    }
     condition_node->silence();
     std::unique_ptr<IfNode> if_node;
     try {
@@ -77,6 +80,9 @@ const_token_list_it_t ControlDirectiveParser::parse_for_header(node_list_t& cont
         m_logger->trace("parsing condition expression");
     }
     std::unique_ptr<ExprNode> condition_node = m_expression_parser->parse(init_end + 1, condition_end);
+    if (condition_node == nullptr) {
+        throw ParseException::parsing_error_required_condition_expression(Position::from_token(*(begin->get())));
+    }
     condition_node->silence();
     if (m_logger != nullptr) {
         m_logger->trace("parsing step expression");
