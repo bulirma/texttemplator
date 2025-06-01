@@ -89,6 +89,8 @@ inline bool is_expr_node(NodeType type) {
         case NodeType::CONTAINER:
         case NodeType::IF:
         case NodeType::FOR:
+        case NodeType::BREAK:
+        case NodeType::CONTINUE:
             return false;
         default:
             return true;

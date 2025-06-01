@@ -32,10 +32,6 @@ public:
     inline static RuntimeException type_error_invalid_expression(const Position& position) {
         return RuntimeException(TYPE_ERROR, position, INVALID_EXPRESSION_MSG);
     }
-    
-    inline static RuntimeException type_error_undefined_type(const Position& position) {
-        return RuntimeException(TYPE_ERROR, position, UNDEFINED_TYPE_MSG);
-    }
 
     inline static RuntimeException type_error_value_not_available(const Position& position) {
         return RuntimeException(TYPE_ERROR, position, VALUE_NOT_AVAILABLE_MSG);

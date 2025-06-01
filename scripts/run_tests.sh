@@ -10,3 +10,4 @@
 ./build/dev/parser-expression-parser_test
 ./build/dev/parser-control-directive-parser_test
 ./build/dev/parser-parser_test
+./build/dev/general-texttemplate_test

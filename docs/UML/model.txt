@@ -13,6 +13,7 @@ class Memory {
 + void set_var(std::size_t id, std::unique_ptr<Variable>&& var)
 + void set_var(const std::string& name, std::unique_ptr<Variable>&& var)
 + void change_to_assoc_var(std::size_t)
++ void assign_assoc_var(std::size_t, std::size_t);
 + void new_int_var(const std::string&, i64_t)
 + void new_float_var(const std::string&, dbl_t)
 + void new_bool_var(const std::string&, bool)
@@ -77,6 +78,7 @@ class MemoryPathAssocNode {
 + std::optional<std::size_t> try_get_var_id(const std::string&)
 }
 MemoryPathNode <|-- MemoryPathAssocNode
+MemoryPathAssocNode *-- "1..*" MemoryPathNode
 Memory o-- "1" MemoryPathAssocNode
 
 @enduml
@@ -225,6 +227,30 @@ class Parser {
 + std::unique_ptr<ContainerNode> parse()
 }
 
+enum YieldResultMeansType {
+NORMAL
+END
+ELSE
+}
+YieldResultMeansType <-- Parser
+
+struct ParseContainerResult {
++ const_token_list_it_t m_it
++ YieldResultMeansType m_means
++ bool m_block_continue
++ ContainerNode* m_last_subnode
+}
+ParseContainerResult <-- Parser
+
+struct ControlDirectiveParserResult {
++ const_token_list_it_t m_it;
++ YieldResultMeansType m_means;
++ bool m_is_block_end;
++ bool m_trim_next_text_node_left;
++ ContainerNode* m_last_subnode;
+}
+ControlDirectiveParserResult <-- Parser
+
 class ControlDirectiveParser {
 - token_list_t m_tokens
 - logger_ptr_t m_logger
@@ -235,6 +261,8 @@ class ControlDirectiveParser {
 + ControlDirectiveParserResult parse(node_list_t&, const_token_list_it_t, IfNode*)
 }
 Parser *-- "1" ControlDirectiveParser
+YieldResultMeansType <-- ControlDirectiveParser
+ControlDirectiveParserResult <-- ControlDirectiveParser
 
 class ExpressionParser {
 - token_list_t m_tokens
@@ -264,12 +292,15 @@ ControlDirectiveParser *-- "1" ExpressionParser
 abstract class Node {
 # logger_ptr_t m_logger
 # Position m_position
+# void print_header(std::ostream&)
+# void print_indent(std::ostream&, std::size_t)
 + NodeType type()
 + ValidEvalSubResult eval(std::string&)
 }
 
 class ContainerNode {
 # std::vector<Node> m_body
+# void print_body_tree(std::ostream&, std::size_t)
 }
 Node <|-- ContainerNode
 ContainerNode o-- "1..*" Node
@@ -316,13 +347,12 @@ abstract class Node {
 
 abstract class ExprNode {
 # bool m_is_silent
-# VarType m_inferred_type
+# void set_silent(bool)
 + bool get_int(std::int64_t&)
 + bool get_float(std::double_t&)
 + bool get_bool(bool&)
 + bool get_str(std::string&)
-+ void infer_type()
-+ VarType inferred_type()
++ VarType value_type()
 + bool is_silent()
 }
 Node <|-- ExprNode

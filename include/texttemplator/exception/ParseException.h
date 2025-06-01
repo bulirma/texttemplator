@@ -93,10 +93,6 @@ public:
     inline static ParseException parsing_error_invalid_token(const Position& position) {
         return ParseException(PARSING_ERROR, position, INVALID_TOKEN_MSG);
     }
-
-    //inline static ParseException parsing_error_unmatched_expression_opening(const Position& position) {
-    //    return ParseException(PARSING_ERROR, position, UNMATCHED_OPEN_EXPR_MSG);
-    //}
 };
 
 

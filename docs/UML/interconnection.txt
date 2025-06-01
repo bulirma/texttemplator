@@ -1,0 +1,62 @@
+@startuml Interconnection
+
+class TextTemplate {
+- std::shared_ptr<Memory> m_memory
+- logger_ptr_t m_logger
+- std::unique_ptr<ContainerNode> m_template_root
++ void parse(const std::string&, const TemplateDirectives&, const std::string&)
++ void parse(const std::string&, const std::string&)
++ std::optional<bool> get_bool(const std::string&)
++ void set_bool(const std::string&, bool)
++ std::optional<i64_t> get_int(const std::string&)
++ void set_int(const std::string&, i64_t)
++ std::optional<dbl_t> get_float(const std::string&)
++ void set_float(const std::string&, dbl_t)
++ std::optional<std::string> get_str(const std::string&)
++ void set_str(const std::string&, const std::string&)
++ void print_AST(std::ostream&)
++ std::string eval()
+}
+
+class Memory
+Memory *-- "1" TextTemplate
+
+struct Position
+
+struct TextPosition
+Position <|-- TextPosition
+
+class Node
+Position *-- "1" Node
+
+class ContainerNode
+Node <|-- ContainerNode
+ContainerNode o-- "1" TextTemplate
+
+class MemoryException
+
+class ParseException
+
+class RuntimeException
+
+class Token
+
+class Lexer
+Token <-- Lexer
+MemoryException <-- Lexer
+ParseException <-- Lexer
+RuntimeException <-- Lexer
+Lexer <-- TextTemplate
+TextPosition <-- Lexer
+
+class Parser
+Token <-- Parser
+MemoryException <-- Parser
+ParseException <-- Parser
+RuntimeException <-- Parser
+Node <-- Parser
+Parser <-- TextTemplate
+Memory *-- "1" Parser
+Position <-- Parser
+
+@enduml

@@ -184,6 +184,7 @@ const_token_list_it_t ExpressionParser::handle_subscript_operand(operand_stack_t
                                                                  const_token_list_it_t token_it) {
     Position allocation_position = Position::from_token(*(token_it->get()));
     try {
+        // looping over the 'sequence' of subscript operators
         while (token_it->get()->type() == TokenType::BRACKET_OPEN) {
             allocation_position = Position::from_token(*(token_it->get()));
             if (operands.empty()) {

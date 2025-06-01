@@ -6,7 +6,6 @@
 
 
 class SumNode: public BinOpExprNode {
-
 public:
     SumNode(logger_ptr_t logger, Position position);
 

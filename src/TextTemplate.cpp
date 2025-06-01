@@ -75,46 +75,6 @@ void TextTemplate::set_str(const std::string& name, const std::string& value) {
     m_memory->new_str_var(name, value);
 }
 
-//std::optional<bool> TextTemplate::get_bool(const std::string&& name) {
-//    std::string _name = std::move(name);
-//    return get_bool(_name);
-//}
-//
-//void TextTemplate::set_bool(const std::string&& name, bool value) {
-//    std::string _name = std::move(name);
-//    set_bool(_name, value);
-//}
-//
-//std::optional<i64_t> TextTemplate::get_int(const std::string&& name) {
-//    std::string _name = std::move(name);
-//    return get_int(_name);
-//}
-//
-//void TextTemplate::set_int(const std::string&& name, i64_t value) {
-//    std::string _name = std::move(name);
-//    set_int(_name, value);
-//}
-//
-//std::optional<dbl_t> TextTemplate::get_float(const std::string&& name) {
-//    std::string _name = std::move(name);
-//    return get_float(_name);
-//}
-//
-//void TextTemplate::set_float(const std::string&& name, dbl_t value) {
-//    std::string _name = std::move(name);
-//    set_float(_name, value);
-//}
-//
-//std::optional<std::string> TextTemplate::get_str(const std::string&& name) {
-//    std::string _name = std::move(name);
-//    return get_str(_name);
-//}
-//
-//void TextTemplate::set_str(const std::string&& name, const std::string& value) {
-//    std::string _name = std::move(name);
-//    set_str(_name, value);
-//}
-
 void TextTemplate::print_AST(std::ostream& os) const {
     m_template_root->print_tree(os);
 }

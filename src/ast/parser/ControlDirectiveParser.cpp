@@ -179,6 +179,7 @@ const_token_list_it_t ControlDirectiveParser::parse_statements(node_list_t& cont
                 } catch (const std::bad_alloc& e) {
                     throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
                 }
+                ++it;
                 break;
             }
             case TokenType::CONTINUE: {
@@ -194,6 +195,7 @@ const_token_list_it_t ControlDirectiveParser::parse_statements(node_list_t& cont
                 } catch (const std::bad_alloc& e) {
                     throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
                 }
+                ++it;
                 break;
             }
             case TokenType::IDENTIFIER:
@@ -345,6 +347,7 @@ ControlDirectiveParserResult ControlDirectiveParser::parse(node_list_t& containe
                 } catch (const std::bad_alloc& e) {
                     throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
                 }
+                ++it;
                 break;
             }
             case TokenType::CONTINUE: {
@@ -360,6 +363,7 @@ ControlDirectiveParserResult ControlDirectiveParser::parse(node_list_t& containe
                 } catch (const std::bad_alloc& e) {
                     throw MemoryException::allocation_error_not_enough_memory(allocation_position, e.what());
                 }
+                ++it;
                 break;
             }
             case TokenType::IDENTIFIER:

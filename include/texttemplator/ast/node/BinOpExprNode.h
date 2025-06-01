@@ -10,14 +10,15 @@
 #include "texttemplator/ast/node/NodeType.h"
 #include "texttemplator/exception/Message.h"
 #include "texttemplator/lexer/TokenTextRepr.h"
-#include "texttemplator/variable/Variable.h"
 
 
 class BinOpExprNode: public ExprNode {
     friend class ExpressionParser;
+
 protected:
     std::unique_ptr<ExprNode> m_left;
     std::unique_ptr<ExprNode> m_right;
+
 public:
     BinOpExprNode(logger_ptr_t logger, Position position):
         ExprNode(logger, position), m_left(nullptr), m_right(nullptr) {}

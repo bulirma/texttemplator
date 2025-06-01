@@ -13,7 +13,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(LIBRARY_NAME "${PROJECT_NAME}")
 set(LIBRARY_SOURCES
     src/Util.cpp
-    src/Alias.cpp
     src/TextTemplate.cpp
 
     # Context
@@ -91,7 +90,6 @@ set_target_properties(${LIBRARY_NAME} PROPERTIES VERSION ${PROJECT_VERSION})
 target_link_libraries(${LIBRARY_NAME} PRIVATE spdlog)
 
 
-add_executable(example example/Main.cpp)
 add_executable(demo-tree demo/Tree.cpp)
 add_executable(demo-shopping-list demo/ShoppingList.cpp)
 
@@ -105,8 +103,8 @@ add_executable(context-memory_test tests/context/Memory_Test.cpp)
 add_executable(parser-expression-parser_test tests/parser/ExpressionParser_Test.cpp)
 add_executable(parser-control-directive-parser_test tests/parser/ControlDirectiveParser_Test.cpp)
 add_executable(parser-parser_test tests/parser/Parser_Test.cpp)
+add_executable(general-texttemplate_test tests/general/TextTemplate_Test.cpp)
 
-target_link_libraries(example PRIVATE ${LIBRARY_NAME} spdlog)
 target_link_libraries(demo-tree PRIVATE ${LIBRARY_NAME} spdlog)
 target_link_libraries(demo-shopping-list PRIVATE ${LIBRARY_NAME} spdlog)
 
@@ -120,6 +118,7 @@ target_link_libraries(context-memory_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2
 target_link_libraries(parser-expression-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(parser-control-directive-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 target_link_libraries(parser-parser_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
+target_link_libraries(general-texttemplate_test PRIVATE ${LIBRARY_NAME} Catch2::Catch2WithMain spdlog)
 
 include(CTest)
 include(Catch)
@@ -134,3 +133,4 @@ catch_discover_tests(context-memory_test)
 catch_discover_tests(parser-expression-parser_test)
 catch_discover_tests(parser-control-directive-parser_test)
 catch_discover_tests(parser-parser_test)
+catch_discover_tests(general-texttemplate_test)
